@@ -1,0 +1,47 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian • MAB 01</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ec;color:#163c39;font:16px/1.65 "Segoe UI",Arial,sans-serif}header{background:#103b38;color:white;padding:19px 5%;display:flex;align-items:center;justify-content:space-between}strong{font:28px Georgia;letter-spacing:.6px}button,select{font:inherit;color:inherit;background:white;border:1px solid #bdccc4;border-radius:9px;padding:8px 13px;cursor:pointer}header button{background:none}main{max-width:1240px;margin:auto;padding:26px;display:grid;grid-template-columns:310px 1fr;gap:22px}section,aside{background:#fff;border:1px solid #dedfd6;border-radius:18px;padding:21px;min-width:0}small{color:#757960;font-weight:bold}h1{font-size:24px;margin:6px 0}select{width:100%;margin:5px 0 12px}input{accent-color:#116a60;width:18px;height:18px}nav{display:flex;flex-wrap:wrap;gap:6px}button[aria-pressed=true]{background:#12554f;color:white}svg{display:block;width:100%;min-width:535px;direction:ltr}text{font:600 14px Arial;fill:#173e3d;text-anchor:middle}.room{cursor:pointer}.room:hover rect,.room:focus rect{stroke:#e15a34;stroke-width:3}#map{overflow:auto}#info{background:#edf5f0;padding:14px;border-radius:12px;margin-top:15px}#info b{font-size:20px}ol{padding-inline-start:22px;margin:8px 0}li::marker{color:#b3401f}footer{border-top:1px solid #eee;padding-top:10px;font-size:14px} @media(max-width:870px){main{grid-template-columns:1fr;padding:10px}aside,section{padding:14px}#info{font-size:14px}}
+</style>
+<header dir=ltr><strong>Meridian <span style="font:12px Arial;color:#b9d9ca"> / MAB 01</span></strong><button id=lang>English</button></header>
+<main><aside><small id=tag></small><h1 id=title1></h1><label><span id=from></span><select id=start></select></label><label><span id=to></span><select id=goal dir=ltr></select></label><label><input id=access type=checkbox> <span id=step></span></label><div id=info aria-live=polite></div></aside>
+<section><nav id=tabs></nav><div id=map></div><footer id=note></footer></section></main>
+<script>
+const $=id=>document.getElementById(id),rooms=[],start=$('start'),goal=$('goal'),acc=$('access')
+let ar=true,floor=0
+const L=(a,b)=>ar?a:b
+for(let f=0;f<2;f++)[[40,120],[160,120],[400,120],[520,120],[40,140],[180,140],[360,280]].forEach(([x,w],i)=>rooms.push({id:i===6?'LAB-'+(f+1)+'01':'A-'+(f+1)+'0'+(i+1),f,x,w,c:x+w/2,n:i<4,lab:i===6}))
+goal.innerHTML=rooms.map(r=>'<option>'+r.id+'</option>').join('');goal.value='A-204'
+function setup(){
+let v=start.value;start.innerHTML=[L('مواقف السيارات','Car park'),L('المدخل الجنوبي','South entrance'),L('المدخل الغربي','West entrance')].map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('');start.value=v||'0'
+document.documentElement.dir=ar?'rtl':'ltr';document.documentElement.lang=ar?'ar':'en'
+for(let [k,v] of Object.entries({lang:L('English','العربية'),tag:L('المرحلة 04   /   مخطط تجريبي','PHASE 04   /   DESIGN STUDY'),title1:L('مبنى مريديان الأكاديمي','Meridian Academic Building'),from:L('نقطة الانطلاق','Starting point'),to:L('باب الوجهة','Destination door'),step:L('مسار دون درجات','Step-free route'),note:L('البرتقالي للمسار، والأخضر للبداية. اختر باباً أو اسحب الخريطة أفقياً على الهاتف. مبنى خيالي لا يمثّل حرم الجامعة.','Orange marks the route, green the start. Select a door or scroll horizontally on mobile. Fictional building, not a campus map.')}))$(k).textContent=v
+draw()}
+function draw(){
+let r=rooms.find(o=>o.id===goal.value),s=+start.value,h=acc.checked?380:300,core=L(acc.checked?'المصعد':'الدرج',acc.checked?'lift':'stairs'),a=[[340,490],[340,360],[40,210]][s],door=[r.c,r.n?190:230],end=[[r.c,210],door],via=[[h,210],[h,190]],lower=[a,...(s===2?[]:[[340,210]]),...(r.f?via:end)],upper=r.f?[...via.slice().reverse(),...end]:[],path=floor?upper:lower
+let dist=ps=>ps.slice(1).reduce((d,p,i)=>d+Math.hypot(p[0]-ps[i][0],p[1]-ps[i][1])/10,0),m=dist(lower)+dist(upper)
+let floors=[L('الأرضي','Ground'),L('الأول','First')]
+$('tabs').innerHTML=floors.map((v,i)=>'<button aria-pressed="'+(floor===i)+'" onclick="floor='+i+';draw()">'+v+'</button>').join('')+'<button onclick="originView()">'+L('بداية المسار','Route start')+'</button>'
+let steps=[s===0?L('مرّ بجانب النافورة وادخل من الجنوب.','Pass the fountain and enter from the south.'):s===1?L('اتجه شمالاً حتى التقاطع.','Walk north to the crossing.'):L('ادخل من الغرب واتجه شرقاً.','Enter from the west and head east.')]
+if(r.f)steps.push(s===2?L(acc.checked?'تجاوز التقاطع ثم انعطف يساراً.':'انعطف يساراً قبل التقاطع.',acc.checked?'Turn left after the crossing.':'Turn left before the crossing.'):L(acc.checked?'عند التقاطع اتجه يميناً ثم يساراً.':'عند التقاطع اتجه يساراً ثم يميناً.',acc.checked?'Turn right at the crossing, then left.':'Turn left at the crossing, then right.'))
+if(r.f)steps.push(L('استخدم '+core+' للوصول للأول، ثم اختر تبويب «الأول».','Take the '+core+' to level one, then select First.'))
+let west=r.c<(r.f?h:s===2?40:340)
+steps.push(L('اتجه '+(west?'غرباً':'شرقاً')+' إلى الباب على '+(west===r.n?'يمينك':'يسارك')+'.','Head '+(west?'west':'east')+' to the door on your '+(west===r.n?'right':'left')+'.'))
+$('info').innerHTML='<b dir=ltr>'+r.id+' · '+m+' m</b><br>'+floors[r.f]+' · '+L('مسافة أفقية فقط','Horizontal distance only')+'<ol>'+steps.map(x=>'<li>'+x+'</li>').join('')+'</ol>'
+const rect=(x,y,w,d,k,stroke='#a2b8ae')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+d+'" fill="'+k+'" stroke="'+stroke+'"/>',txt=(x,y,t)=>'<text x="'+x+'" y="'+y+'">'+t+'</text>',dot=(x,y,k,b=7)=>'<circle cx="'+x+'" cy="'+y+'" r="'+b+'" fill="'+k+'" stroke="white" stroke-width="2"/>'
+let g=txt(340,28,'60 m × 30 m   /   '+floors[floor])+txt(610,30,'N ↑')+rect(40,60,600,300,'#faf6eb','#1b504a')
+for(let o of rooms.filter(x=>x.f===floor)){
+let y=o.n?60:230
+g+='<g class="room" tabindex="0" role="button" aria-label="'+o.id+'" onclick="pick(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();pick(this)}">'+rect(o.x,y,o.w,130,o===r?'#ffe1bc':o.lab?'#e2e6f4':'#dfede7')+txt(o.c,y+65,o.id)+txt(o.c,y+86,o.lab?L('مختبر','Lab'):L('قاعة','Room'))+rect(o.c-8,o.n?187:227,16,6,'#28504d')+'</g>'}
+g+=rect(280,60,40,130,'#eadcc6')+rect(360,60,40,130,'#eadcc6')+txt(300,174,L('درج','Stair'))+txt(380,174,L('مصعد','Lift'))+txt(380,126,'↑ ↓')
+for(let y=98;y<150;y+=6)g+=rect(287,y,26,2,'#907e61','none')
+g+=rect(320,60,40,10,'#24564e')+rect(634,190,6,40,'#24564e')
+if(!floor){g+=rect(280,361,210,95,'#f3efdf','none')+dot(430,410,'#84cbd1',24)+txt(430,450,L('نافورة','Fountain'))+txt(287,381,L('جنوب','South'))+txt(63,252,L('غرب','West'))+rect(275,470,130,41,'#dee5e5')+txt(300,495,'P')+dot(...a,'#08725a',10)}
+else g+=rect(40,190,5,40,'#24564e')+rect(320,356,40,4,'#24564e')
+g+=rect(50,410,100,4,'#224d47')+txt(100,400,'10 m')
+if(path.length)g+='<polyline points="'+path.join(' ')+'" stroke="#d34a1f" stroke-width="5" stroke-linejoin="round" fill="none"/>'+(floor===r.f?dot(...door,'#d34a1f',9):'')+(r.f?dot(h,190,'#7349a1',8):'')
+$('map').innerHTML='<svg viewBox="0 0 680 530" xmlns="http://www.w3.org/2000/svg">'+g+'</svg>'}
+function pick(el){goal.value=el.getAttribute('aria-label');draw()}
+function originView(){floor=0;draw()}
+start.onchange=goal.onchange=acc.onchange=originView;$('lang').onclick=()=>{ar=!ar;setup()};setup()
+</script></html>

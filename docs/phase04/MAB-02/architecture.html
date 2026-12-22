@@ -1,0 +1,54 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Meridian / MAB 02</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f1e9;color:#193f3e;font:16px/1.6 "Segoe UI",Arial,sans-serif}header{display:flex;align-items:center;justify-content:space-between;padding:14px 4%;background:#103c3b;color:#fff}header b{font:30px Georgia}header span{color:#e2bf8c;font-size:12px;letter-spacing:3px}main{display:grid;grid-template-columns:305px minmax(0,1fr);max-width:1530px;margin:auto;padding:20px;gap:16px}article,aside{min-width:0;background:#fffcf6;border:1px solid #dfd6c7;border-radius:17px;padding:18px}small{color:#976035;font-weight:bold}h1{font-size:24px;margin:4px 0 14px}button,select{color:inherit;background:transparent;font:inherit;cursor:pointer;border:1px solid #cfc5b6;border-radius:8px;padding:6px 12px}select{width:100%;margin:3px 0 10px;background:white}input{accent-color:teal;width:17px;height:17px}nav{display:flex;gap:6px;flex-wrap:wrap}button.active{background:#134f4c;color:white}#guide{margin:14px 0;background:#e8f0e9;padding:14px;border-radius:12px;font-size:15px}#guide b{font-size:19px}ol{padding-inline-start:20px;margin:6px 0}li::marker{color:#a85836}footer{font-size:14px;color:#526967}svg{width:100%;display:block;direction:ltr}text{font:bold 15px Arial;text-anchor:middle;fill:#254443}.unit{cursor:pointer}.unit:hover rect,.unit:focus rect{stroke:#b54829;stroke-width:3}#plan{overflow:auto}#plan svg{min-width:655px}#front{border-top:1px solid #d8cfbf;margin-top:10px}a{color:#165953} @media(max-width:950px){main{grid-template-columns:1fr;padding:8px}article,aside{padding:11px}header span{letter-spacing:1px}}
+</style>
+<header dir=ltr><b>Meridian</b><span>MAB 02 / NEXCORE LABS</span><button id=lang>English</button></header>
+<main><aside><small id=tag></small><h1 id=head></h1><label><span id=from></span><select id=start></select></label><label><span id=dest></span><select id=goal dir=ltr></select></label><label><input type=checkbox id=lift><span id=step></span></label><div id=guide aria-live=polite></div><footer id=note></footer><a href="../MAB.html" id=prior></a></aside><article><nav id=tabs></nav><div id=plan></div><footer id=legend></footer><div id=front></div></article></main>
+<script>
+const $=id=>document.getElementById(id),S=$('start'),G=$('goal'),A=$('lift'),L=(a,b)=>ar?a:b
+let ar=true,f=0,on=true
+const rooms=[[315,200,315,170],[480,200,480,170],[645,200,645,170],[720,320,750,320],[640,440,640,470],[320,440,320,470],[240,265,210,265]]
+const ring=[[240,200],...rooms.slice(0,3),[720,200],rooms[3],[720,440],rooms[4],[480,440],rooms[5],[240,440],[240,320],rooms[6]]
+const id=(i,l)=> (i===6?'LAB-':'A-')+(l+1)+'0'+(i===6?1:i+1)
+G.innerHTML=[0,1].flatMap(l=>rooms.map((_,i)=>'<option value="'+(7*l+i)+'">'+id(i,l)+'</option>')).join('');G.value=10
+const len=p=>p.reduce((d,v,i)=>i?d+Math.hypot(v[0]-p[i-1][0],v[1]-p[i-1][1]):0,0)
+function arc(a,b){let ways=[1,-1].map(k=>{let p=[ring[a]];for(let j=a;j!==b;){j=(j+k+ring.length)%ring.length;p.push(ring[j])}return p});return len(ways[0])<=len(ways[1])?ways[0]:ways[1]}
+function journey(n,s,lift){
+let i=n%7,u=n>=7,d=ring.indexOf(rooms[i]),start=s===2?11:8,pre=[[[480,617],[480,570]],[[480,570]],[[80,320]]][s],door=rooms[i].slice(2),h=lift?4:0,c=[lift?720:240,170]
+return u?[[...pre,...arc(start,h),c],[c,...arc(h,d),door]]:[[...pre,...arc(start,d),door],[]]}
+const R=(x,y,w,h,k,b='none',r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+k+'" stroke="'+b+'" rx="'+r+'"/>',T=(x,y,v,size=15,k='#254443')=>'<text x="'+x+'" y="'+y+'" style="font-size:'+size+'px;fill:'+k+'">'+v+'</text>',C=(x,y,r,k)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+k+'"/>',P=(d,k,b='none',w=1)=>'<path d="'+d+'" fill="'+k+'" stroke="'+b+'" stroke-width="'+w+'"/>',svg=(h,g)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 '+h+'">'+g+'</svg>'
+function palm(x,y){return '<g transform="translate('+x+' '+y+')">'+C(3,4,20,'#afbf98')+Array.from({length:10},(_,i)=>'<path transform="rotate('+36*i+')" d="M0 0 Q-12 -14 0 -25 Q8 -13 0 0" fill="'+(i%2?'#33745a':'#62965c')+'"/>').join('')+C(0,0,3,'#e3bb69')+'</g>'}
+function setup(){let v=S.value;S.innerHTML=[L('المواقف','Parking'),L('البوابة الجنوبية','South gate'),L('المدخل الغربي','West entry')].map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('');S.value=v||0
+document.documentElement.dir=ar?'rtl':'ltr';document.documentElement.lang=ar?'ar':'en'
+for(let [k,t] of Object.entries({lang:L('English','العربية'),tag:L('دراسة معمارية  /  ٠٢','ARCHITECTURAL STUDY  /  02'),head:L('مبنى فناء النخيل','Palm Court Building'),from:L('نقطة الانطلاق','Start'),dest:L('الوجهة','Destination'),step:L('دون درجات · عبر المصعد','Step-free · use lift'),note:L('تصميم افتراضي للمراجعة، لا يمثل مبنى حقيقياً في الجامعة. المسافة أفقية ولا تشمل الصعود.','Fictional design study. Distances exclude vertical travel.'),prior:L('مقارنة بالمخطط الأول','Compare with MAB 01'),legend:L('البرتقالي للمسار · البنفسجي للانتقال بين الطابقين · اضغط على أي قاعة لاختيارها','Orange route · Purple floor transfer · Select any room on the plan')}))$(k).textContent=t;draw()}
+function pick(i){G.value=i;draw()}
+function draw(){
+let n=+G.value,i=n%7,u=+(n>=7),s=+S.value,l=A.checked,paths=journey(n,s,l),p=paths[f],floors=[L('الأرضي','Ground'),L('الأول','First')],east=L('رواق الفسيفساء','Mosaic arcade'),west=L('رواق النخيل','Palm arcade'),north=L('الرواق الشمالي','North arcade'),south=L('رواق البوابة','Gate arcade'),names=[north,north,north,north,north,east,east,south,south,south,west,west,west]
+$('tabs').innerHTML=floors.map((v,j)=>'<button class="'+(j===f?'active':'')+'" onclick="f='+j+';draw()">'+v+'</button>').join('')+'<button onclick="on=!on;draw()">'+(on?L('إخفاء المسار','Hide route'):L('إظهار المسار','Show route'))+'</button>'
+let seq=[S.selectedOptions[0].text];for(let j=0;j<=u;j++){for(let v of paths[j]){let k=ring.indexOf(v);if(k>=0&&![0,4,6,10].includes(k)&&seq.at(-1)!==names[k])seq.push(names[k])}if(!j&&u)seq.push(l?L('المصعد إلى الأول','Lift to first'):L('الدرج إلى الأول','Stairs to first'))}
+seq.push(L('باب ','Door ')+id(i,u));$('guide').innerHTML='<b dir=ltr>'+id(i,u)+' · '+(paths.reduce((d,a)=>d+len(a),0)/10).toFixed(1)+' m</b> · '+floors[u]+(on?'<ol>'+seq.map(v=>'<li>'+v+'</li>').join('')+'</ol>':'')+(f>u?L('الوجهة في الأرضي','Destination on ground'):'')
+let g=R(0,0,960,650,'#fffcf6')+T(480,35,L('٨٠ × ٥٠ م   ·   '+floors[f],'80 × 50 m   /   '+floors[f]),19)+P('M913 79l10 -32 10 32 -10 -6Z','#234e49')+T(923,38,'N')+R(80,70,800,500,'#f4e6d3','#946c51')+R(210,170,540,300,'#fffbeb')+R(270,230,420,180,'#f3dcb5','#c5ac80')
+for(let x of [285,504])for(let y of [244,337]){g+=R(x,y,171,59,'#c9d9b4','#99b395',12);for(let dx of [30,139])g+=palm(x+dx,y+29)}
+g+=C(480,320,51,'#fbf3dc')+C(480,320,38,'#155c62')+C(480,320,33,'#7fc7c4')+C(480,320,19,'#bfebe0')+C(480,320,8,'white')+T(480,326,f?L('فناء مفتوح','Open court'):L('نافورة','Fountain'),14)
+for(let x=270;x<=690;x+=42)for(let y of [230,410])g+=R(x-5,y-5,10,10,'#b98560','#784f36')
+for(let y=260;y<410;y+=30)for(let x of [270,690])g+=R(x-5,y-5,10,10,'#b98560','#784f36')
+g+=T(373,325,west,14)+T(587,325,east,14)
+for(let j=0;j<5;j++)g+=P('M704 '+(255+j*12)+'l6 -6 6 6 -6 6Z','#217c80')
+let boxes=[[270,70,110,100],[380,70,200,100],[580,70,110,100],[750,170,130,300],[560,470,320,100],[80,470,320,100],[80,170,130,120]]
+boxes.forEach(([x,y,w,h],j)=>{let [a,b,c,d]=rooms[j],t=id(j,f);g+='<g class="unit" role="button" tabindex="0" aria-label="'+t+'" onclick="pick('+(7*f+j)+')" onkeydown="if(event.key===\'Enter\')pick('+(7*f+j)+')">'+R(x,y,w,h,n===7*f+j?'#ffcf94':j===6?'#dce9e6':'#f0d6ca','#946c51')+T(x+w/2,y+h/2,t,18)+T(x+w/2,y+h/2+22,j===6?L('مختبر','Lab'):L('قاعة','Room'),14)+R(c-(a===c?9:3),d-(a===c?3:9),a===c?18:6,a===c?6:18,'#234c49')+'</g>'})
+g+=R(80,70,190,100,'#e2c29f','#946c51')+R(690,70,190,100,'#d1e3da','#946c51')+T(155,126,L('الدرج الغربي','West stairs'))+T(804,126,L('المصعد الشرقي','East lift'))+R(699,92,42,55,'#fffcf6','#32665a')+T(720,125,'↑ ↓',20)
+for(let y=88;y<158;y+=8)g+=R(218,y,43,4,'#fff4de')
+g+=R(80,350,130,120,'#e6dfc3','#946c51')+T(145,414,L('استراحة','Lounge'))+R(400,470,160,100,'#edcbae','#946c51')+R(80,290,130,60,'#fff7e6')
+if(!f)g+=R(450,470,60,102,'#fff7e6')+T(143,308,L('غرب','West'),13)+T(415,598,L('مدخل الجنوب','South gate'))+R(444,602,72,34,'#d2e4dd','none',6)+T(459,624,'P')+palm(293,610)+palm(667,610)
+else g+=T(480,526,L('شرفة البوابة','Gate terrace'))+T(145,325,L('شرفة','Balcony'))
+g+=R(80,612,100,4,'#294a40')+T(130,605,'10 m')
+if(on&&p.length){let points=p.map(q=>q.slice(0,2).join(',')).join(' ');for(let [width,color] of [[10,'white'],[5,'#c3441c']])g+='<polyline points="'+points+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linejoin="round"/>';for(let [j,q] of p.entries()){if(j){let a=p[j-1],ang=Math.atan2(q[1]-a[1],q[0]-a[0])*180/Math.PI;g+='<path transform="translate('+((q[0]+a[0])/2)+' '+((q[1]+a[1])/2)+') rotate('+ang+')" d="M-5 -7L6 0L-5 7" stroke="#c3441c" stroke-width="3" fill="none"/>'}}
+for(let j of [0,p.length-1])g+=C(p[j][0],p[j][1],11,'white')+C(p[j][0],p[j][1],8,j===0?(f?'#7856a6':'#126657'):f===u?'#c3441c':'#7856a6')}
+$('plan').innerHTML=svg(650,g)
+let e=T(480,27,L('واجهة المدخل الجنوبي  ·  دراسة ثنائية الأبعاد','South elevation  /  Concept sketch'),17)+R(40,83,880,111,'#eed2bd')+R(40,77,880,6,'#b6865f')
+for(let x=55;x<915;x+=50)for(let y of [94,148])e+=P('M'+x+' '+(y+45)+'v-23q0 -13 18 -22q18 9 18 22v23Z','#345c57','#fffbeb',5)
+e+=R(393,49,174,146,'#dfb59c','#ae7756')+R(385,43,190,9,'#bb865d')+P('M422 195V129Q422 99 480 72Q538 99 538 129V195','#1d6768','#fff4db',10)+R(454,136,52,59,'#855033','#efc180')+R(479,136,2,59,'#d3a15c')+R(26,195,908,4,'#896749')
+$('front').innerHTML=svg(212,e)}
+S.onchange=G.onchange=A.onchange=()=>{f=0;draw()};$('lang').onclick=()=>{ar=!ar;setup()};setup()
+</script></html>
+

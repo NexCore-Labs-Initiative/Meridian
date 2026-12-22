@@ -13,3 +13,11 @@ Three.js r160 is bundled under the [MIT license](THREE-LICENSE.txt).
 ## Phase 03 · متطلبات البرمجيات
 
 [العربية](docs/SRS.ar.md) · [English](docs/SRS.en.md)
+
+## Phase 04 · التصميم المعتمد
+
+[مبنى فناء النخيل · Palm Court](docs/phase04/MAB-02/README.md)
+
+Open [MAB 02](docs/phase04/MAB-02/index.html) locally with its accompanying files. The fictional plan supports Arabic and English. The earlier MAB 01 is retained for comparison.
+
+![Palm Court](docs/phase04/MAB-02/ground.png)
