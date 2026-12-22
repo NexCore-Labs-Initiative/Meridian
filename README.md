@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="brand/Meridian-Logo-Kit/Meridian-Lockup-Ink.png" width="320" alt="Meridian">
+</p>
+
+[الهوية البصرية · Brand assets](brand/) · [تحميل حزمة الشعار · Download logo kit](brand/Meridian-Logo-Kit.zip?raw=true)
+
 # Meridian — Virtual SQU
 
 **NexCore Labs · Phase 05 · Prototype under review**
