@@ -1,0 +1,78 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian · Virtual SQU</title>
+<style>
+body{margin:0;overflow:hidden;background:linear-gradient(#528fc0,#d3ebed 43%,#ffe4bc 54%);font:15px Segoe UI,sans-serif;color:white;user-select:none}
+canvas{touch-action:none;cursor:grab}header,footer,aside{position:absolute;pointer-events:none}
+header{top:0;padding:32px;width:100%;background:linear-gradient(#10354a66,transparent)}
+small{font:bold 11px Arial;letter-spacing:2px}h1{font:42px Georgia;margin:6px 0}aside,footer{background:#103437ed;border-radius:16px;padding:16px 22px}
+aside{right:26px;top:26px;text-align:center}footer{bottom:24px;left:50%;transform:translateX(-50%);white-space:nowrap}button{pointer-events:auto;background:#ffe0a3;color:#133b40;border:none;border-radius:9px;padding:9px 16px;margin-left:18px;cursor:pointer}
+@media(max-width:720px){header{padding:15px}aside{top:132px;left:15px;right:auto;padding:8px}footer{font-size:12px;padding:8px}button{margin-left:4px}}
+</style>
+<header><small>NEXCORE LABS　 /　 CONCEPT 01</small><h1>Meridian</h1>Virtual SQU　·　Fictional courtyard</header>
+<aside><small id="zone"></small><div id="guide"></div></aside>
+<footer>WASD or arrows to walk　 ·　 Drag to look<button onclick="reset()">Restart</button></footer>
+<script src="three.js"></script><script>
+const T=THREE,s=new T.Scene,c=new T.PerspectiveCamera(68,innerWidth/innerHeight,.05,180),r=new T.WebGLRenderer({antialias:true,alpha:true})
+document.body.append(r.domElement)
+function size(){c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.setSize(innerWidth,innerHeight)}
+onresize=size;size()
+s.fog=new T.FogExp2(0xffebcf,.014)
+s.add(new T.HemisphereLight(0xfffaff,0xffd9bc,1.75))
+let sun=new T.DirectionalLight(0xffedcd,2.2);sun.position.set(-18,24,14);s.add(sun)
+sun.castShadow=r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
+Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,far:85});sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.025
+r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
+const walls=[],cream=0xf5deb4,white=0xfff0d5,teal=0x156b70,bronze=0xb57a35,glass=0x183f49,materials={}
+function mesh(g,x,y,z,k){let m=new T.Mesh(g,materials[k]??=new T.MeshStandardMaterial({color:k}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;s.add(m);return m}
+function box(x,y,z,w,h,d,k,solid=false){if(solid)walls.push([x,z,w/2+.32,d/2+.32]);return mesh(new T.BoxGeometry(w,h,d),x,y,z,k)}
+function rod(x,y,z,a,b,h,k){return mesh(new T.CylinderGeometry(a,b,h,16),x,y,z,k)}
+box(0,-.12,0,62,.22,62,0xd6b993)
+for(let i=-20;i<=20;i+=2){box(i,0,0,.018,.01,42,0xb59c80);box(0,0,i,42,.01,.018,0xb59c80)}
+for(let i=0;i<32;i++){let a=i*2.4;rod(65*Math.sin(a),1,65*Math.cos(a),1,22,15+14*Math.sin(i*19)**2,0x99796c).castShadow=false}
+function pillar(x,z){box(x,2,z,.56,4,.56,white,true);for(let y of [.25,3.55])box(x,y,z,.84,.48,.84,cream);box(x,3.28,z,.72,.08,.72,bronze)}
+function arch(x,z,side=false){
+let q=new T.Shape();q.moveTo(-2,3);q.absarc(0,3,2,Math.PI,0,true);q.lineTo(2,5.65);q.lineTo(-2,5.65);q.closePath()
+mesh(new T.ExtrudeGeometry(q,{depth:.48,bevelEnabled:false}),x,0,z,white).rotation.y=side?Math.PI/2:0}
+for(let j of [-1,1]){
+box(j*17,4,0,6,8,36,cream,true)
+for(let y of [5.7,7.95])box(j*17,y,0,6.5,.19,36,white)
+for(let i=-16;i<=16;i+=4){pillar(j*10,i);box(j*14,2.2,i, .2,3,1.8,glass);box(j*14,6.8,i,.2,1.5,2,glass);if(i<16)arch(j*10-.24,i+2,true)}
+box(j*12,5.65,0,4.8,.3,32,cream);box(j*10,5.92,0,.65,.14,32,teal)
+box(j*2,.01,0,.1,.02,36,teal)
+for(let z of [-9,0,9]){
+let x=j*6
+box(x,.16,z,4,.32,6,white,true);box(x,.34,z,3.65,.09,5.65,0x618348)
+rod(x,2.65,z,.16,.31,4.6,0x845635)
+for(let i=0;i<15;i++){let a=i*2.4,h=1+i%3*.45
+let path=new T.CatmullRomCurve3([new T.Vector3(),new T.Vector3(1,h,0),new T.Vector3(2.4,h-.9,0)])
+let g=new T.TubeGeometry(path,10,.24,6);g.scale(1,.32,1)
+mesh(g,x,4.9,z,i%2?0x387442:0x608732).rotation.y=a}
+}}
+box(0,4,-20,32,8,6,cream,true)
+for(let x=-12;x<=12;x+=4){pillar(x,-14);if(x<12)arch(x+2,-14.24);box(x,2,-16.95,2,3.8,.2,glass)}
+box(0,5.7,-15.5,26,.35,4,white);box(0,6,-14,.0+26,.18,.4,teal)
+rod(0,8,-19,4.4,4.4,1.5,white);rod(0,8.8,-19,4.6,4.6,.22,bronze)
+mesh(new T.SphereGeometry(4.4,48,24,0,Math.PI*2,0,Math.PI/2),0,8.9,-19,teal)
+rod(0,13.6,-19,.02,.16,1.4,bronze)
+for(let x of [-10,10]){rod(x,6,-19,1.3,1.6,12,white);for(let y of [9,11.8])rod(x,y,-19,1.7,1.7,.28,bronze);rod(x,12.8,-19,0,1.55,1.8,teal)}
+const marker=mesh(new T.RingGeometry(.86,1.04,48),2,.05,-14,teal);marker.rotation.x=-Math.PI/2
+let yaw,pitch,keys={},drag=false
+function reset(){yaw=0;pitch=.09;c.position.set(0,1.7,14);keys={}}
+reset()
+onkeydown=e=>keys[e.code]=1;onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};drag=false}
+r.domElement.onpointerdown=e=>{drag=true;r.domElement.setPointerCapture(e.pointerId)}
+onpointerup=onpointercancel=()=>drag=false
+onpointermove=e=>{if(drag){yaw-=e.movementX*.004;pitch=T.MathUtils.clamp(pitch-e.movementY*.004,-1,1)}}
+let clock=new T.Clock()
+function free(x,z){return Math.abs(x)<13.6&&z<15.6&&z>-16.4&&!walls.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)}
+function draw(){
+let p=c.position,v=new T.Vector3(+(keys.KeyD||keys.ArrowRight||0)-(keys.KeyA||keys.ArrowLeft||0),0,+(keys.KeyS||keys.ArrowDown||0)-(keys.KeyW||keys.ArrowUp||0)).normalize().multiplyScalar(Math.min(.05,clock.getDelta())*4).applyAxisAngle(new T.Vector3(0,1,0),yaw)
+if(free(p.x+v.x,p.z))p.x+=v.x;if(free(p.x,p.z+v.z))p.z+=v.z
+c.rotation.set(pitch,yaw,0,'YXZ')
+let d=Math.hypot(p.x-2,p.z+14)
+zone.textContent=Math.abs(p.x)>10?'SIDE ARCADE':p.z<-12?'NORTH PORTICO':'PALM COURT'
+guide.textContent=d<2?'You reached the arch':'Teal ring · north arch · '+Math.ceil(d)+' m'
+r.render(s,c);requestAnimationFrame(draw)}
+draw()
+</script>
+
