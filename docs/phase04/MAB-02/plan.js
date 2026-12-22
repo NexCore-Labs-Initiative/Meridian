@@ -29,8 +29,9 @@ function setup(){
 }
 function draw(){
  $('closure').textContent=L('محاكاة تعطّل المصعد','Simulate lift closure')
- routeTo=routesFrom(building,building.starts[+S.value],{stepFree:A.checked,closed:new Set($('closed').checked?['lift']:[])})
- const route=routeTo(room(n)),viaLift=route?.links.some(e=>e.kind==='lift')
+ state=(trip||Navigation.create(building.starts[+S.value],room(n))).update({stepFree:A.checked,closed:new Set($('closed').checked?['lift']:[])})
+ routeTo=state.routeTo
+ const route=state.path
  const u=+(n>=7),i=n%7,paths=splitPath(route),p=paths[f],names=[L('الشمال','North arcade'),L('رواق الفسيفساء','Mosaic arcade'),L('رواق البوابة','Gate arcade'),L('رواق النخيل','Palm arcade')],loc=[0,0,0,1,2,2,3]
  $('tabs').classList.toggle('first',!!f);['ground','first'].forEach((k,j)=>$(k).setAttribute('aria-pressed',j===f))
  $('sel').textContent=i===6?L('مختبر','Laboratory'):L('قاعة دراسية','Classroom')
@@ -39,11 +40,9 @@ function draw(){
  cancelAnimationFrame(el.frame)
  if(!route)el.value="—";else if(!isFinite(old)||matchMedia('(prefers-reduced-motion: reduce)').matches)el.value=m.toFixed(1)+' m'
  else {let start=performance.now();function tick(t){let k=Math.min(1,Math.max(0,(t-start)/400));el.value=(old+(m-old)*(1-(1-k)**3)).toFixed(1)+' m';if(k<1)el.frame=requestAnimationFrame(tick)}el.frame=requestAnimationFrame(tick)}
- $('action').textContent=!on?L('إظهار المسار','Show route'):f!==u?L('عرض الوجهة','View destination'):L('إخفاء المسار','Hide route')
+
  $('sheet').textContent=$('panel').classList.contains('open')?L('إغلاق','Close'):L('التفاصيل','Details')
- let seq=[S.selectedOptions[0].text]
- for(let j=0;j<=u;j++){for(let v of paths[j]){let k=ring.indexOf(v);if(k>=0&&![0,4,6,10].includes(k)){let name=names[k<4?0:k<6?1:k<10?2:3];if(seq.at(-1)!==name)seq.push(name)}}if(!j&&u)seq.push(viaLift?L('المصعد الشرقي','East lift'):L('الدرج الغربي','West stairs'))}
- seq.push(room(n));if(!route)seq=[L("لا يوجد مسار متاح بهذه الخيارات","No route with these options")];$('steps').innerHTML=on?seq.map((a,j)=>'<li><span>0'+(j+1)+'</span>'+a+'</li>').join(''):'';$('pathLabel').hidden=!on
+ guidance()
  let g=R(80,70,800,500,'#1c1f24')+R(210,170,540,300,'#25282e')+R(270,230,420,180,'#101216')
  for(let a of [285,504])for(let b of [244,337])g+=R(a,b,171,59,'#16181c')+palm(a+30,b+29)+palm(a+139,b+29)
  for(let r of [44,36,29,8])g+=C(480,320,r,'#101216')
@@ -59,9 +58,14 @@ function draw(){
  boxes.forEach(([a,b,w,h],j)=>{
  let k=j+7*f,d=dist(k),q=Math.min(4,Math.floor(d/30)),color=q<3?'#0c0d10':'#eceae4',[aa,bb,c,e]=rooms[j]
  g+='<g role="button" class="unit" tabindex="0" aria-pressed="'+(n===k)+'" aria-label="'+room(k)+'" data-room="'+k+'">'+R(a+2,b+2,w-4,h-4,tones[q]||'#25282e',n===k?'#eceae4':'none')+T(a+w/2,b+h/2-3,room(k),color,'code')+T(a+w/2,b+h/2+20,isFinite(d)?d.toFixed(1)+' m':'—',color,'value')+R(c-(aa===c?9:3),e-(aa===c?3:9),aa===c?18:6,aa===c?6:18,'#101216')+'</g>'})
- if(on&&p.length){let d='M'+p.map(v=>v.slice(0,2).join(' ')).join('L');g+=P(d,'#101216',9)+P(d,'#eceae4',3)+C(...p[0],7,'#101216','#eceae4')}
+ if(on&&p.length){let d='M'+p.map(v=>v.slice(0,2).join(' ')).join('L');g+=P(d,'#101216',9)+P(d,'#eceae4',3)+C(...p[0].slice(0,2),7,'#101216','#eceae4')}
  let marker=f===u?rooms[i].slice(2):p.length?p.at(-1):null
  if(marker)g+=C(...marker,14,'#0c0d10','#c5ccd4')+C(...marker,8,'#c5ccd4')
+ const current=building.points.get(state.here)
+ if(trip&&current.floor===f&&!state.arrived){
+   const [cx,cy]=current.xy
+   g+=C(cx,cy,17,'#101216','#eceae4')+C(cx,cy,9,'#eceae4')
+ }
  let prev=[...document.querySelectorAll('.unit rect:first-child')].map(v=>v.getAttribute('fill'))
  $('map').innerHTML='<svg viewBox="40 35 880 630" xmlns="http://www.w3.org/2000/svg">'+g+'</svg>'
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('.unit rect:first-child').forEach((v,j)=>{if(prev[j])v.animate([{fill:prev[j]},{fill:v.getAttribute('fill')}],{duration:400,easing:'ease'})})
@@ -69,11 +73,11 @@ function draw(){
 }
 function transform(){$('map').firstChild.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'}
 function zoom(k){z=Math.max(1,Math.min(4,k));if(z===1)x=y=0;transform()}
-function pick(k){n=k;f=+(n>=7);on=true;$('results').replaceChildren();$('q').value='';draw()}
+function pick(k){trip=null;notice="";n=k;f=0;on=true;$('results').replaceChildren();$('q').value='';draw()}
 $('ground').onclick=()=>{f=0;draw()};$('first').onclick=()=>{f=1;draw()}
 $('lang').onclick=()=>{ar=!ar;setup()};$('sheet').onclick=()=>{$('panel').classList.toggle('open');$('panel').scrollTop=0;draw()}
-S.onchange=A.onchange= $('closed').onchange=()=>{f=0;on=true;draw()}
-$('action').onclick=()=>{if(on&&f!==+(n>=7))f=+(n>=7);else on=!on;$('panel').classList.remove('open');$('panel').scrollTop=0;draw()}
+S.onchange=resetTrip
+A.onchange=$('closed').onchange=()=>{notice=trip?'update':'';f=building.points.get(state.here).floor;on=true;draw()}
 $('in').onclick=()=>zoom(z*1.35);$('out').onclick=()=>zoom(z/1.35);$('fit').onclick=()=>zoom(1)
 let drag,moved=false
 $('map').onpointerdown=e=>{drag=[e.clientX,e.clientY,x,y];moved=false}

@@ -1,0 +1,40 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{const b=await chromium.launch({channel:'msedge'})
+try{for(let width of [1400,390]){
+ const p=await b.newPage({viewport:{width,height:width===390?844:900},reducedMotion:'reduce'})
+ p.setDefaultTimeout(2500)
+ let errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ await p.goto(require('url').pathToFileURL(require('path').resolve(__dirname,'../docs/phase04/MAB-02/index.html')).href)
+ await p.evaluate(()=>document.fonts.ready)
+ const click=k=>p.click('#'+k),read=k=>p.innerText('#'+k)
+ if(width===390)await click('lang')
+ else if(process.env.MAB_PREVIEWS)await p.screenshot({path:'ground.png'})
+ await p.fill('#q','A204');await p.press('#q','Enter')
+ assert.equal(await read('eta'),'1:38')
+ await click('action');await click('action');await click('action')
+ console.log(width,await read('instruction'))
+ await p.selectOption('#other','0:9')
+ console.log(await read('status'),await read('instruction'))
+ assert.match(await read('status'),/Rerouted|أعدنا/)
+ assert.ok(await p.evaluate(()=>[...document.querySelectorAll('#map circle')].every(c=>c.r.baseVal.value<50)))
+ if(process.env.MAB_PREVIEWS)await p.screenshot({path:width===390?'mobile.png':'reroute.png'})
+ if(width===390)await click('sheet')
+ await p.check('#lift');await p.check('#closed')
+ assert.equal(await read('eta'),'—')
+ await p.uncheck('#closed')
+ if(width===390)await click('sheet')
+ let first=false
+ for(let j=0;j<25&&!/Arrived|وصلت/.test(await read('status'));j++){
+  await click('action')
+  if(!first&&await p.getAttribute('#first','aria-pressed')==='true'){
+   first=true;if(width===1400&&process.env.MAB_PREVIEWS)await p.screenshot({path:'first.png'})
+  }
+ }
+ assert.ok(first)
+ assert.match(await read('status'),/A-204/)
+ assert.equal(await read('eta'),'0:00')
+ await click('action');assert.equal(await read('eta'),'1:38')
+ assert.deepEqual(errors,[])
+ console.log('passed',width)
+}}finally{await b.close()}})()

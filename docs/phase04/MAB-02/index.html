@@ -6,12 +6,26 @@
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}@media(max-width:900px){main{grid-template-columns:1fr 275px}aside{padding:17px}input[type=search]{width:155px}nav button{width:78px}}
 @media(max-width:720px){header{height:58px;padding:0 12px}header b{font-size:24px}nav{top:66px}nav button{height:28px;width:85px}nav:before{height:28px}main{display:block;height:calc(100dvh - 58px);position:relative}article{height:calc(100% - 142px)}aside{position:absolute;bottom:0;width:100%;height:150px;border-radius:16px 16px 0 0;border-top:1px solid var(--edge);padding:16px 20px;overflow:hidden;transition:height .25s}aside.open{height:80%;overflow:auto}#sheet{display:block;float:right;color:var(--muted);padding:6px}h2{font-size:24px;margin:4px 0}.metric{margin:12px 0 22px}.bar{top:57px;left:14px;right:14px}h1{font-size:24px}#map{inset:108px 0 72px}.float{bottom:20px}.key{left:12px;width:177px;padding:7px 10px}.tools{right:12px}.tools button{width:32px}.row{gap:5px}.key .meta{font-size:11px}#ramp{margin:5px 0}.scale{font-size:10px}#map .code{font-size:23px}#map text{font-size:18px} .bar small{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-#map .value{font:400 14px var(--mono)}@media(max-width:720px){#map .value{font-size:19px}#map .code{font-size:22px}}@media(max-width:380px){input[type=search]{width:128px}header b{font-size:21px}}@media(max-height:680px) and (max-width:720px){#map{inset:86px 0 65px}.bar{top:48px}} </style>
+#map .value{font:400 14px var(--mono)}@media(max-width:720px){#map .value{font-size:19px}#map .code{font-size:22px}}@media(max-width:380px){input[type=search]{width:128px}header b{font-size:21px}}@media(max-height:680px) and (max-width:720px){#map{inset:86px 0 65px}.bar{top:48px}}
+.metric{margin:12px 0}#instruction,#status{line-height:1.45;margin:6px 0}#controls{padding-bottom:10px}#controls .row{margin-top:6px}#controls .row button{padding:5px 0;color:var(--muted);font-size:14px}#action:disabled{opacity:.45;cursor:default}li{padding:5px 0;line-height:1.45}#other{margin-bottom:0}
+@media(max-width:720px){
+aside:not(.open){height:222px;overflow:auto}article{height:calc(100% - 214px)}
+aside:not(.open) #where,aside:not(.open) #sel,aside:not(.open) #position{display:none}
+aside:not(.open) h2{margin:0;font-size:18px}aside:not(.open) .metric{margin:2px 0;font-size:13px}
+aside:not(.open) #action{padding:8px}aside:not(.open) #instruction,aside:not(.open) #status{font-size:13px;margin:2px 0}
+aside:not(.open) #other{padding:6px}aside:not(.open) #controls .row{margin-top:1px}}
+</style>
 <header><b>Meridian</b><nav id=tabs><button id=ground></button><button id=first></button></nav><div class=row><button id=lang></button><form id=search><svg width=18 height=18 stroke="#9a9b96" fill=none><circle cx=7 cy=7 r=5/><path d="M11 11l5 5"/></svg><input type=search id=q autocomplete=off><div id=results></div></form></div></header>
 <main><article><div id=map></div><div class=bar><div><small id=tag></small><h1 id=heading></h1></div><svg width=32 height=54><text x=16 y=13 text-anchor=middle fill="#eceae4" font-size=12>N</text><path d="M16 20L7 48L16 41L25 48Z" fill="#eceae4"/><path d="M16 25V40L23 46Z" fill="#101216"/></svg></div>
 <div class="float key"><div class=meta id=key></div><div id=ramp></div><div class=scale><span>0</span><span>30</span><span>60</span><span>90</span><span>120</span><span>150+</span></div></div>
 <div class="float tools"><button id=out>−</button><button id=in>+</button><button id=fit><svg width=17 height=17 stroke=currentColor fill=none><path d="M1 6V1H6M11 1H16V6M16 11V16H11M6 16H1V11"/></svg></button></div></article>
 <aside id=panel><button id=sheet></button><small id=sel></small><h2 id=code dir=ltr></h2><div id=where class=meta></div><div class=metric><span id=distance></span><output id=meters dir=ltr></output></div>
-<section><label><span id=from class=meta></span><select id=start></select></label><label class=row><input type=checkbox id=lift><span id=step></span></label><label class=row style="margin-top:12px"><input type=checkbox id=closed><span id=closure></span></label></section><button id=action></button>
+<div id=controls>
+<div class=metric><span id=timeLabel></span><output dir=ltr id=eta></output></div>
+<div aria-live=polite><div id=position class=meta></div><div id=status></div><div id=instruction></div></div>
+<button id=action></button>
+<select id=other aria-label="Alternate direction / اتجاه آخر"></select>
+<div class=row><button id=toggle></button><button id=restart></button></div></div>
+<section><label><span id=from class=meta></span><select id=start></select></label><label class=row><input type=checkbox id=lift><span id=step></span></label><label class=row style="margin-top:12px"><input type=checkbox id=closed><span id=closure></span></label></section>
 <section style="border:0"><small id=pathLabel></small><ol id=steps></ol></section><footer><span id=note></span><br><a href="../MAB.html" id=prior></a></footer></aside></main>
-<script src="building.js"></script><script src="routing.js"></script><script src="plan.js"></script></html>
+<script src="building.js"></script><script src="routing.js"></script><script src="navigation.js"></script><script src="guidance.js"></script><script src="plan.js"></script></html>

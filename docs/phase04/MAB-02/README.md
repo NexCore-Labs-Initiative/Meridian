@@ -13,3 +13,15 @@
 - في كل طابق تقع القاعات 01–03 شمالاً و04 شرقاً و05–06 جنوباً والمختبر غرباً. يتوقف المسار عند الباب. الفناء ليس ممراً علوياً.
 - يختار المحرك أقصر طريق متاح عبر الدرج أو المصعد. فعّل «دون درجات» لاستبعاد الدرج، ثم حاكِ تعطّل المصعد لاختبار انقطاع الطريق. المسافة المعروضة أفقية فقط. المخطط تجريبي.
 - قبل النمذجة راجع وضوح المعالم، والفروق المطلوبة بين الطابقين، وتوزيع الأبواب، ومسافات المشي. لا يشمل هذا المقترح محرك إعادة التوجيه أو نموذجاً مجسماً.
+
+## Phase 05 · تجربة المشي
+
+ابحث عن A-204 من المواقف، ثم اضغط «ابدأ الرحلة». عند رواق البوابة اختر طريقاً آخر نحو A-106. لاحظ كيف تتغيّر المسافة والإرشادات من موقعك دون العودة للمواقف. بدّل اللغة أثناء المشي أو جرّب تعطّل المصعد. عند الوصول تظهر رسالة برمز الباب. يتحرك المؤشر بين نقاط الشبكة الافتراضية فقط.
+
+[مثال على إعادة التوجيه](reroute.png) · [الهاتف](mobile.png)
+
+Use **Start walk** and **Next step** to advance one graph edge. At a junction use **Take another turn** to leave the route. Directions are relative to the previous segment, with compass headings after floor transitions. A new start or room resets the trip. Language, accessibility settings and closures preserve position.
+
+ETA is rounded up to seconds using horizontal metres divided by 1.2 m/s plus 18 seconds per stair transfer or 25 seconds per lift transfer. These are illustrative assumptions including a nominal lift wait. Routing still minimizes distance, not time. No GPS or live lift status is used.
+
+From the repository root run `node tests/routing.cjs` and `node tests/navigation.cjs`. With Playwright and Microsoft Edge installed run `node tests/walk.cjs` for the desktop and mobile viewport checks.

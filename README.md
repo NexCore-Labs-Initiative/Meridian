@@ -28,4 +28,4 @@ Open [MAB 02](docs/phase04/MAB-02/index.html) locally with its accompanying file
 
 Dijkstra computes the shortest available paths from a selected node. Edge costs are in decimetres. Both vertical links use a provisional 4 m cost. The distance displayed excludes vertical travel and waiting. Step-free mode accepts only explicitly verified links in the fictional dataset. Run `node tests/routing.cjs` from the repository root.
 
-جرّب المسار من المواقف إلى A-204. عند إغلاق المصعد يتغيّر المسار إلى الدرج. إذا اشترطت طريقاً دون درجات تظهر رسالة تعذّر الوصول. لا يشمل الإصدار الحالي تتبّع المشي أو إعادة التوجيه التلقائي عند الانحراف.
+جرّب المسار من المواقف إلى A-204. عند إغلاق المصعد يتغيّر المسار إلى الدرج. إذا اشترطت طريقاً دون درجات تظهر رسالة تعذّر الوصول. يمكنك الآن المشي خطوة بخطوة واختيار منعطف مختلف لإعادة حساب المسار من موقعك الافتراضي. [دليل التجربة والاختبارات](docs/phase04/MAB-02/README.md)
