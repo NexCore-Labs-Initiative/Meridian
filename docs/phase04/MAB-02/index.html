@@ -14,7 +14,7 @@ aside:not(.open) #where,aside:not(.open) #sel,aside:not(.open) #position{display
 aside:not(.open) h2{margin:0;font-size:18px}aside:not(.open) .metric{margin:2px 0;font-size:13px}
 aside:not(.open) #action{padding:8px}aside:not(.open) #instruction,aside:not(.open) #status{font-size:13px;margin:2px 0}
 aside:not(.open) #other{padding:6px}aside:not(.open) #controls .row{margin-top:1px}}
-</style>
+#map{user-select:none;overscroll-behavior:contain;-webkit-user-select:none}#map.dragging,#map.dragging .unit{cursor:grabbing}#map svg{transform-origin:center;will-change:transform}</style>
 <header><b>Meridian</b><nav id=tabs><button id=ground></button><button id=first></button></nav><div class=row><button id=lang></button><form id=search><svg width=18 height=18 stroke="#9a9b96" fill=none><circle cx=7 cy=7 r=5/><path d="M11 11l5 5"/></svg><input type=search id=q autocomplete=off><div id=results></div></form></div></header>
 <main><article><div id=map></div><div class=bar><div><small id=tag></small><h1 id=heading></h1></div><svg width=32 height=54><text x=16 y=13 text-anchor=middle fill="#eceae4" font-size=12>N</text><path d="M16 20L7 48L16 41L25 48Z" fill="#eceae4"/><path d="M16 25V40L23 46Z" fill="#101216"/></svg></div>
 <div class="float key"><div class=meta id=key></div><div id=ramp></div><div class=scale><span>0</span><span>30</span><span>60</span><span>90</span><span>120</span><span>150+</span></div></div>
@@ -28,4 +28,4 @@ aside:not(.open) #other{padding:6px}aside:not(.open) #controls .row{margin-top:1
 <div class=row><button id=toggle></button><button id=restart></button></div></div>
 <section><label><span id=from class=meta></span><select id=start></select></label><label class=row><input type=checkbox id=lift><span id=step></span></label><label class=row style="margin-top:12px"><input type=checkbox id=closed><span id=closure></span></label></section>
 <section style="border:0"><small id=pathLabel></small><ol id=steps></ol></section><footer><span id=note></span><br><a href="../MAB.html" id=prior></a></footer></aside></main>
-<script src="building.js"></script><script src="routing.js"></script><script src="navigation.js"></script><script src="guidance.js"></script><script src="plan.js"></script></html>
+<script src="building.js"></script><script src="routing.js"></script><script src="navigation.js"></script><script src="guidance.js"></script><script src="controls.js"></script><script src="plan.js"></script></html>

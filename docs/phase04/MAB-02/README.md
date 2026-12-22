@@ -25,3 +25,9 @@ Use **Start walk** and **Next step** to advance one graph edge. At a junction us
 ETA is rounded up to seconds using horizontal metres divided by 1.2 m/s plus 18 seconds per stair transfer or 25 seconds per lift transfer. These are illustrative assumptions including a nominal lift wait. Routing still minimizes distance, not time. No GPS or live lift status is used.
 
 From the repository root run `node tests/routing.cjs` and `node tests/navigation.cjs`. With Playwright and Microsoft Edge installed run `node tests/walk.cjs` for the desktop and mobile viewport checks.
+
+## Map controls · التحكم بالخريطة
+
+اسحب بالماوس أو بإصبع واحد لتحريك الخريطة. استخدم العجلة عند موضع المؤشر أو باعد بين إصبعين للتكبير وقرّبهما للتصغير. زر الاحتواء يعيد الخريطة إلى الوسط.
+
+Drag with a mouse or one finger. Scroll over the map or pinch to zoom around the pointer or midpoint. Use Fit to recenter. Run `node tests/gestures.cjs` from the repository root with Playwright and Edge.

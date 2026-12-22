@@ -1,5 +1,5 @@
 const $=k=>document.getElementById(k),S=$('start'),A=$('lift'),L=(a,b)=>ar?a:b
-let ar=false,f=0,n=3,on=true,z=1,x=0,y=0
+let ar=false,f=0,n=3,on=true
 const tones=['#c5d4d8','#8eacb4','#5b8490','#355e6c','#1c3d48']
 const boxes=[[270,70,110,100],[380,70,200,100],[580,70,110,100],[750,170,130,300],[560,470,320,100],[80,470,320,100],[80,170,130,120]]
 let routeTo
@@ -69,21 +69,17 @@ function draw(){
  let prev=[...document.querySelectorAll('.unit rect:first-child')].map(v=>v.getAttribute('fill'))
  $('map').innerHTML='<svg viewBox="40 35 880 630" xmlns="http://www.w3.org/2000/svg">'+g+'</svg>'
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('.unit rect:first-child').forEach((v,j)=>{if(prev[j])v.animate([{fill:prev[j]},{fill:v.getAttribute('fill')}],{duration:400,easing:'ease'})})
- transform()
+ viewport.render()
 }
-function transform(){$('map').firstChild.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'}
-function zoom(k){z=Math.max(1,Math.min(4,k));if(z===1)x=y=0;transform()}
 function pick(k){trip=null;notice="";n=k;f=0;on=true;$('results').replaceChildren();$('q').value='';draw()}
 $('ground').onclick=()=>{f=0;draw()};$('first').onclick=()=>{f=1;draw()}
 $('lang').onclick=()=>{ar=!ar;setup()};$('sheet').onclick=()=>{$('panel').classList.toggle('open');$('panel').scrollTop=0;draw()}
 S.onchange=resetTrip
 A.onchange=$('closed').onchange=()=>{notice=trip?'update':'';f=building.points.get(state.here).floor;on=true;draw()}
-$('in').onclick=()=>zoom(z*1.35);$('out').onclick=()=>zoom(z/1.35);$('fit').onclick=()=>zoom(1)
-let drag,moved=false
-$('map').onpointerdown=e=>{drag=[e.clientX,e.clientY,x,y];moved=false}
-window.onpointermove=e=>{if(!drag||z===1)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.hypot(dx,dy)>4)moved=true;let limit=(v,b)=>Math.max(-b,Math.min(v,b));x=limit(drag[2]+dx,$('map').clientWidth*(z-1)/2);y=limit(drag[3]+dy,$('map').clientHeight*(z-1)/2);transform()}
-window.onpointerup=window.onpointercancel=()=>drag=null
-$('map').onclick=e=>{let r=e.target.closest('.unit');if(r&&!moved)pick(+r.dataset.room)}
+const viewport=mapControls($('map'),pick)
+$('in').onclick=()=>viewport.zoom(1.35)
+$('out').onclick=()=>viewport.zoom(1/1.35)
+$('fit').onclick=()=>viewport.fit()
 $('map').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(+e.target.dataset.room);document.querySelector('[data-room="'+n+'"]').focus()}}
 function results(){let v=$('q').value.toUpperCase().replace(/[^A-Z0-9]/g,''),ks=Array.from({length:14},(_,j)=>j).filter(j=>room(j).replace('-','').includes(v));$('results').innerHTML=ks.map(j=>'<button type=button onclick="pick('+j+')">'+room(j)+'</button>').join('')||'<div style="padding:12px">'+L('لا نتائج','No rooms found')+'</div>';return ks}
 $('q').onfocus=$('q').oninput=results;$('search').onsubmit=e=>{e.preventDefault();let ks=results();if(ks.length===1)pick(ks[0])}

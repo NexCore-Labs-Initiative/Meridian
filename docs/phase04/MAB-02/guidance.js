@@ -35,7 +35,6 @@ function walk(to){
  on=true
  $('panel').classList.remove('open')
  $('panel').scrollTop=0
- zoom(1)
  draw()
 }
 function guidance(){
