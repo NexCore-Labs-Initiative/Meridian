@@ -21,3 +21,11 @@ Three.js r160 is bundled under the [MIT license](THREE-LICENSE.txt).
 Open [MAB 02](docs/phase04/MAB-02/index.html) locally with its accompanying files. The fictional plan supports Arabic and English. The earlier MAB 01 is retained for comparison.
 
 ![Palm Court](docs/phase04/MAB-02/ground.png)
+
+## Phase 05 · محرك المسارات
+
+[Building graph](docs/phase04/MAB-02/building.js) · [Routing engine](docs/phase04/MAB-02/routing.js) · [Tests](tests/routing.cjs)
+
+Dijkstra computes the shortest available paths from a selected node. Edge costs are in decimetres. Both vertical links use a provisional 4 m cost. The distance displayed excludes vertical travel and waiting. Step-free mode accepts only explicitly verified links in the fictional dataset. Run `node tests/routing.cjs` from the repository root.
+
+جرّب المسار من المواقف إلى A-204. عند إغلاق المصعد يتغيّر المسار إلى الدرج. إذا اشترطت طريقاً دون درجات تظهر رسالة تعذّر الوصول. لا يشمل الإصدار الحالي تتبّع المشي أو إعادة التوجيه التلقائي عند الانحراف.
