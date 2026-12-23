@@ -1,10 +1,10 @@
 const $=k=>document.getElementById(k),S=$('start'),A=$('lift'),L=(a,b)=>ar?a:b
-let ar=false,f=0,n=3,on=true
+let ar=false,f=0,n=null,origin=null,on=true
 const tones=['#c5d4d8','#8eacb4','#5b8490','#355e6c','#1c3d48']
 const boxes=[[270,70,110,100],[380,70,200,100],[580,70,110,100],[750,170,130,300],[560,470,320,100],[80,470,320,100],[80,170,130,120]]
 const locator=locationControl(building.arrivalZones)
 let routeTo
-const room=k=>id(k%7,+(k>=7)),dist=k=>routeTo(room(k))?.metres ?? NaN
+const room=k=>k===null?"":id(k%7,+(k>=7)),dist=k=>routeTo?.(room(k))?.metres ?? NaN
 function splitPath(route){
  const paths=[[],[]]
  for(const key of route?.nodes||[]){
@@ -21,7 +21,14 @@ const P=(d,c='#eceae438',w=1)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w
 function palm(a,b){let g=C(a,b,20);for(let j=0;j<12;j++)g+='<path transform="translate('+a+' '+b+') rotate('+j*30+')" d="M0 0 Q-8 -9 0 -23 Q6 -9 0 0" fill="#eceae40c" stroke="#eceae448"/>';return g}
 function setup(){
  document.documentElement.lang=ar?'ar':'en'
- let v=S.value;S.innerHTML=[L('المواقف','Parking'),L('بوابة الجنوب','South gate'),L('المدخل الغربي','West entrance')].map((t,j)=>'<option value="'+j+'">'+t+'</option>').join('');S.value=v||0
+ document.documentElement.dir=ar?'rtl':'ltr'
+ $('layerName').textContent=L('الطبقات','Layers')
+ $('heatLabel').textContent=L('مسافات المشي','Walking distances')
+ $('end').ariaLabel=L('إنهاء والعودة للخريطة','End and explore')
+ $('scanHere').textContent=L('مسح لوحة قاعة','Scan a room sign')
+ let v=S.value;S.innerHTML=[L('المواقف','Parking'),L('بوابة الجنوب','South gate'),L('المدخل الغربي','West entrance')].map((t,j)=>'<option value="'+j+'">'+t+'</option>').join('');S.prepend(new Option(L('اختر نقطة البداية','Choose a starting point'),''))
+ S.options[0].disabled=true
+ S.value=v
  for(let [k,t] of Object.entries({lang:L('English','العربية'),ground:L('الأرضي','Ground'),first:L('الأول','First'),heading:L('مبنى فناء النخيل','Palm Court'),tag:L('مبنى مريديان الأكاديمي','MAB 02  /  Floor plan'),key:L('مسافة المشي الأفقية (م)','Horizontal distance (m)'),from:L('الانطلاق من','Start from'),step:L('دون درجات','Step-free route'),distance:L('المسافة الأفقية','Horizontal distance'),pathLabel:L('المسار','Route'),note:L('مبنى افتراضي للتجربة فقط.','Fictional building · Design study'),prior:L('المخطط السابق','Compare MAB 01')}))$(k).textContent=t
  $('q').placeholder=L('ابحث عن قاعة','Search rooms');$('q').setAttribute('aria-label',$('q').placeholder)
  for(let [k,t] of Object.entries({in:L('تكبير','Zoom in'),out:L('تصغير','Zoom out'),fit:L('احتواء','Fit map')})){$(k).title=t;$(k).setAttribute('aria-label',t)}
@@ -31,11 +38,22 @@ function setup(){
 function draw(){
  locator.render()
  $('closure').textContent=L('محاكاة تعطّل المصعد','Simulate lift closure')
- state=(trip||Navigation.create(building.starts[+S.value],room(n))).update({stepFree:A.checked,closed:new Set($('closed').checked?['lift']:[])})
+ const opts={stepFree:A.checked,closed:new Set($('closed').checked?['lift']:[])}
+ state=origin && n!==null ? (trip||Navigation.create(origin,room(n))).update(opts)
+   : {here:origin,path:null,routeTo:origin?routesFrom(building,origin,opts):null}
+ const ready=n!==null&&!!origin
+ $('panel').hidden=n===null
+ document.body.classList.toggle('selected',n!==null)
+ $('panel').classList.toggle('pending',!origin)
+ $('summary').hidden=$('controls').hidden=!ready
+ $('toggle').disabled=!state.path
+ $('toggle').textContent=on?L('إخفاء المسار','Hide route'):L('إظهار المسار','Show route')
+ document.querySelector('.key').hidden=!origin||!$('heat').checked
  routeTo=state.routeTo
  const route=state.path
  const u=+(n>=7),i=n%7,paths=splitPath(route),p=paths[f],names=[L('الشمال','North arcade'),L('رواق الفسيفساء','Mosaic arcade'),L('رواق البوابة','Gate arcade'),L('رواق النخيل','Palm arcade')],loc=[0,0,0,1,2,2,3]
  $('tabs').classList.toggle('first',!!f);['ground','first'].forEach((k,j)=>$(k).setAttribute('aria-pressed',j===f))
+ $('panel').classList.toggle('walking',!!trip)
  $('sel').textContent=i===6?L('مختبر','Laboratory'):L('قاعة دراسية','Classroom')
  $('code').textContent=room(n);$('where').textContent=$(['ground','first'][u]).textContent+' · '+names[loc[i]]
  let m=dist(n),el=$('meters'),old=parseFloat(el.value)
@@ -44,7 +62,7 @@ function draw(){
  else {let start=performance.now();function tick(t){let k=Math.min(1,Math.max(0,(t-start)/400));el.value=(old+(m-old)*(1-(1-k)**3)).toFixed(1)+' m';if(k<1)el.frame=requestAnimationFrame(tick)}el.frame=requestAnimationFrame(tick)}
 
  $('sheet').textContent=$('panel').classList.contains('open')?L('إغلاق','Close'):L('التفاصيل','Details')
- guidance()
+ if(ready)guidance()
  let g=R(80,70,800,500,'#1c1f24')+R(210,170,540,300,'#25282e')+R(270,230,420,180,'#101216')
  for(let a of [285,504])for(let b of [244,337])g+=R(a,b,171,59,'#16181c')+palm(a+30,b+29)+palm(a+139,b+29)
  for(let r of [44,36,29,8])g+=C(480,320,r,'#101216')
@@ -58,13 +76,13 @@ function draw(){
  else g+=T(480,524,L('شرفة البوابة','Gate terrace'))+T(145,324,L('شرفة','Balcony'))
  g+=P('M80 604v8h100v-8M130 612v-5','#9a9b96',2)+T(130,634,'10 m')
  boxes.forEach(([a,b,w,h],j)=>{
- let k=j+7*f,d=dist(k),q=Math.min(4,Math.floor(d/30)),color=q<3?'#0c0d10':'#eceae4',[aa,bb,c,e]=rooms[j]
- g+='<g role="button" class="unit" tabindex="0" aria-pressed="'+(n===k)+'" aria-label="'+room(k)+'" data-room="'+k+'">'+R(a+2,b+2,w-4,h-4,tones[q]||'#25282e',n===k?'#eceae4':'none')+T(a+w/2,b+h/2-3,room(k),color,'code')+T(a+w/2,b+h/2+20,isFinite(d)?d.toFixed(1)+' m':'—',color,'value')+R(c-(aa===c?9:3),e-(aa===c?3:9),aa===c?18:6,aa===c?6:18,'#101216')+'</g>'})
+ let k=j+7*f,d=$('heat').checked?dist(k):NaN,q=Math.min(4,Math.floor(d/30)),color=q<3?'#0c0d10':'#eceae4',[aa,bb,c,e]=rooms[j]
+ g+='<g role="button" class="unit" tabindex="0" aria-pressed="'+(n===k)+'" aria-label="'+room(k)+'" data-room="'+k+'">'+R(a+2,b+2,w-4,h-4,tones[q]||'#25282e',n===k?'#eceae4':'none')+T(a+w/2,b+h/2-3,room(k),color,'code')+T(a+w/2,b+h/2+20,!$('heat').checked?'':isFinite(d)?d.toFixed(1)+' m':'—',color,'value')+R(c-(aa===c?9:3),e-(aa===c?3:9),aa===c?18:6,aa===c?6:18,'#101216')+'</g>'})
  if(on&&p.length){let d='M'+p.map(v=>v.slice(0,2).join(' ')).join('L');g+=P(d,'#101216',9)+P(d,'#eceae4',3)+C(...p[0].slice(0,2),7,'#101216','#eceae4')}
- let marker=f===u?rooms[i].slice(2):p.length?p.at(-1):null
+ let marker=n===null?null:f===u?rooms[i].slice(2):p.length?p.at(-1):null
  if(marker)g+=C(...marker,14,'#0c0d10','#c5ccd4')+C(...marker,8,'#c5ccd4')
  const current=building.points.get(state.here)
- if(trip&&current.floor===f&&!state.arrived){
+ if(current&&current.floor===f&&!state.arrived){
    const [cx,cy]=current.xy
    g+=C(cx,cy,17,'#101216','#eceae4')+C(cx,cy,9,'#eceae4')
  }
@@ -74,27 +92,48 @@ function draw(){
  viewport.render()
 }
 function pick(k){
- const here=trip?state.here:null
+ if(trip){origin=state.here;S.value=''}
+ trip=null
  n=k
- if(here){
-   locator.cancel()
-   trip=Navigation.create(here,room(n))
- }
- notice=""
- f=here?building.points.get(here).floor:0
- on=true;$('results').replaceChildren();$('q').value='';draw()}
+ notice=''
+ f=origin?building.points.get(origin).floor:+(k>=7)
+ setSheet('medium')
+ $('q').blur()
+ viewport.fit()
+ on=true;$('results').replaceChildren();$('q').value='';draw()
+ if(!origin)locator.auto()
+}
 $('ground').onclick=()=>{f=0;draw()};$('first').onclick=()=>{f=1;draw()}
-$('lang').onclick=()=>{ar=!ar;setup()};$('sheet').onclick=()=>{$('panel').classList.toggle('open');$('panel').scrollTop=0;draw()}
-S.onchange=()=>{locator.cancel();resetTrip()}
-A.onchange=$('closed').onchange=()=>{notice=trip?'update':'';f=building.points.get(state.here).floor;on=true;draw()}
+$('lang').onclick=()=>{ar=!ar;setup()}
+S.onchange=()=>setOrigin(building.starts[+S.value])
+A.onchange=$('closed').onchange=()=>{notice=trip?'update':'';if(state.here)f=building.points.get(state.here).floor;on=true;draw()}
 const viewport=mapControls($('map'),pick)
 $('in').onclick=()=>viewport.zoom(1.35)
 $('out').onclick=()=>viewport.zoom(1/1.35)
 $('fit').onclick=()=>viewport.fit()
-$('map').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(+e.target.dataset.room);document.querySelector('[data-room="'+n+'"]').focus()}}
+$('map').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(+e.target.dataset.room);document.querySelector('[data-room="'+n+'"]')?.focus()}}
 function results(){let v=$('q').value.toUpperCase().replace(/[^A-Z0-9]/g,''),ks=Array.from({length:14},(_,j)=>j).filter(j=>room(j).replace('-','').includes(v));$('results').innerHTML=ks.map(j=>'<button type=button onclick="pick('+j+')">'+room(j)+'</button>').join('')||'<div style="padding:12px">'+L('لا نتائج','No rooms found')+'</div>';return ks}
 $('q').onfocus=$('q').oninput=results;$('search').onsubmit=e=>{e.preventDefault();let ks=results();if(ks.length===1)pick(ks[0])}
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('form'))$('results').replaceChildren()})
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#search'))$('results').replaceChildren()})
 document.onkeydown=e=>{if(e.key==='Escape')$('results').replaceChildren()}
+function setOrigin(key){
+ locator.cancel()
+ origin=key
+ S.value=building.starts.includes(key)?String(building.starts.indexOf(key)):''
+ trip=trip&&n!==null?Navigation.create(key,room(n)):null
+ notice='';on=true
+ f=building.points.get(key).floor
+ setSheet('medium')
+ viewport.fit();draw()
+}
+$('end').onclick=()=>{
+ if(trip){origin=state.here;S.value=''}
+ locator.cancel()
+ n=null;trip=null;notice=''
+ setSheet('medium')
+ viewport.fit();draw()
+}
+$('scanHere').onclick=()=>$('scan').click()
+$('heat').onchange=draw
+$('toggle').onclick=()=>{on=!on;draw()}
 setup()
-locator.auto()

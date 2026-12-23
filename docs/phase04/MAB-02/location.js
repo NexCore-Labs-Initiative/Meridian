@@ -22,7 +22,7 @@ function locationControl(zones) {
   const button=$('locate')
   function render(){
     const messages={
-      demo:L('مبنى افتراضي. عند تغيير الوجهة تبدأ من موقعك في الجولة.','Virtual building. New routes start where you are in the walk.'),
+      demo:L('الموقع التلقائي غير متاح في المبنى الافتراضي.','Device location is unavailable in this fictional building.'),
       ready:L('تُستخدم قراءة واحدة لتحديد مدخل قريب.','One location check can identify a nearby entrance.'),
       pending:L('جارٍ تحديد موقعك…','Checking your location…'),
       denied:L('لم يُسمح بالموقع. اختر البداية يدوياً.','Location denied. Choose a start manually.'),
@@ -30,8 +30,8 @@ function locationControl(zones) {
       uncertain:L('تعذّر تحديد مدخل موثوق. اختر البداية يدوياً.','No reliable entrance match. Choose a start manually.'),
       matched:L('تم تحديد نقطة البداية من موقعك.','Starting point matched to your location.')
     }
-    button.hidden=!verified.length
-    button.disabled=mode==='pending'
+    button.hidden=false
+    button.disabled=!verified.length||mode==='pending'
     button.textContent=L('استخدم موقعي','Use my location')
     $('locationNote').textContent=messages[mode]
   }
@@ -55,8 +55,7 @@ function locationControl(zones) {
         if(token!==epoch)return
         const node=matchOrigin(pos.coords,verified)
         if(!node)return finish('uncertain')
-        S.value=String(building.starts.indexOf(node))
-        resetTrip()
+        setOrigin(node)
         finish('matched')
       },err=>finish(err.code===1?'denied':'unavailable'),
       {enableHighAccuracy:true,timeout:8000,maximumAge:0})

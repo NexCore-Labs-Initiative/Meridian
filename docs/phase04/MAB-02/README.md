@@ -2,6 +2,14 @@
 
 [المخطط التفاعلي](index.html) · [الأرضي](ground.png) · [الأول](first.png) · [التصميم السابق](../README.md)
 
+## واجهة الخريطة · Phase 06
+
+تفتح الخريطة على الأرضي دون وجهة أو بداية. ابحث عن القاعة أو المسها ثم اختر البداية من القائمة أو امسح لوحة قريبة. يمكنك المسح أولاً والتجول في الخريطة قبل اختيار الوجهة. لا توجد مناطق وصول جغرافية موثقة لهذا المبنى الافتراضي، لذلك يبقى زر موقع الجهاز معطلاً.
+
+اسحب مقبض البطاقة على الهاتف للتصغير أو التوسيع، أو اضغط «التفاصيل». من «الطبقات» يمكنك إخفاء تدرّج المسافات وخط المسار. يغلق زر × الرحلة ويحتفظ بآخر موضع للاستكشاف.
+
+Open the map with no preset trip. Choose a room and a start in either order. Scan first to explore from a confirmed door. Use Layers for distances and route visibility. Swipe the phone sheet or tap Details for directions and accessibility options.
+
 افتح index.html محلياً. اختر A-204 من المواقف وجرّب الدرج ثم المصعد. كرّر التجربة بعد إخفاء الخط. هل تتذكّر أي الرواقين يوصلك إلى المصعد؟
 
 ## أساس الرسم

@@ -11,7 +11,24 @@ try{for(let width of [1400,390]){
  if(width===390)await click('lang')
  else if(process.env.MAB_PREVIEWS)await p.screenshot({path:'ground.png'})
  await p.fill('#q','A204');await p.press('#q','Enter')
+ assert.equal(await p.isVisible('#action'),false)
+ await p.selectOption('#start','0')
  assert.equal(await read('eta'),'1:38')
+ if(width===390){
+  for(const [delta,size] of [[65,'mini'],[-60,'medium'],[-80,'full'],[80,'medium']]){
+   const grip=await p.locator('#grip').boundingBox()
+   await p.mouse.move(182,grip.y+12)
+   await p.mouse.down()
+   await p.mouse.move(182,grip.y+12+delta,{steps:6})
+   await p.mouse.up()
+   assert.equal(await p.getAttribute('#panel','data-size'),size)
+  }
+ }
+ await click('layers');await click('toggle')
+ assert.equal(await p.evaluate(()=>on),false)
+ await click('toggle');await click('heat')
+ assert.equal(await p.isVisible('.key'),false)
+ await click('layers')
  await click('action');await click('action');await click('action')
  console.log(width,await read('instruction'))
  await p.selectOption('#other','0:9')
@@ -19,11 +36,11 @@ try{for(let width of [1400,390]){
  assert.match(await read('status'),/Rerouted|أعدنا/)
  assert.ok(await p.evaluate(()=>[...document.querySelectorAll('#map circle')].every(c=>c.r.baseVal.value<50)))
  if(process.env.MAB_PREVIEWS)await p.screenshot({path:width===390?'mobile.png':'reroute.png'})
- if(width===390)await click('sheet')
+ await click('sheet')
  await p.check('#lift');await p.check('#closed')
  assert.equal(await read('eta'),'—')
  await p.uncheck('#closed')
- if(width===390)await click('sheet')
+ await click('sheet')
  let first=false
  for(let j=0;j<25&&!/Arrived|وصلت/.test(await read('status'));j++){
   await click('action')
@@ -35,6 +52,9 @@ try{for(let width of [1400,390]){
  assert.match(await read('status'),/A-204/)
  assert.equal(await read('eta'),'0:00')
  await click('action');assert.equal(await read('eta'),'1:38')
+ await click('end')
+ assert.equal(await p.isVisible('#panel'),false)
+ assert.equal(await p.evaluate(()=>state.path),null)
  assert.deepEqual(errors,[])
  console.log('passed',width)
 }}finally{await b.close()}})()

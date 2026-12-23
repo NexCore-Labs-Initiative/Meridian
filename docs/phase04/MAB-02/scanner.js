@@ -44,8 +44,8 @@
    candidate=result
    const upper=building.points.get(result).floor===1
    const floor=upper?L('الطابق الأول','First floor'):L('الطابق الأرضي','Ground floor')
-   feedback.textContent=L('هل أنت عند باب ','Are you at ')+result+' · '+floor+L('؟ وجهتك ','? Destination ')+room(n)
-   $('accept').textContent=L('تأكيد موقعي وحساب المسار','Confirm and route')
+   feedback.textContent=L('هل أنت عند باب ','Are you at ')+result+' · '+floor+(n===null?L('؟','?'):L('؟ وجهتك ','? Destination ')+room(n))
+   $('accept').textContent=n===null?L('تأكيد موقعي','Confirm position'):L('تأكيد موقعي وحساب المسار','Confirm and route')
    $('accept').hidden=false
  }
  $('scan').onclick=()=>{
@@ -96,13 +96,7 @@
  }
  $('accept').onclick=()=>{
    if(!candidate)return
-   locator.cancel()
-   trip=Navigation.create(candidate,room(n))
-   f=building.points.get(candidate).floor
-   notice='';on=true
-   $('panel').classList.remove('open')
-   $('panel').scrollTop=0
-   viewport.fit();draw();dialog.close()
+   setOrigin(candidate);dialog.close()
  }
  $('lang').addEventListener('click',labels)
  labels()

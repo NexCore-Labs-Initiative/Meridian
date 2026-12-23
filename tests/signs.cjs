@@ -28,12 +28,17 @@ const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../do
  })
  console.log(codes)
  for(const [i,[code,result]] of codes.entries())assert.equal(result,i<14?code:null)
+ assert.equal(await p.isVisible('#panel'),false)
+ await click('scan');await p.selectOption('#example','A-201');await click('trySign');await click('accept')
+ assert.deepEqual(await p.evaluate(()=>[state.here,f,n,state.path]),['A-201',1,null,null])
+ assert.equal(await p.isVisible('#panel'),false)
+ await p.reload()
  await p.fill('#q','A204');await p.press('#q','Enter')
  await click('lang');await click('sheet');await p.check('#lift');await click('sheet')
  await click('scan');await click('trySign')
  await p.waitForSelector('#accept')
  assert.match(await read('feedback'),/الأرضي/)
- assert.equal(await p.evaluate(()=>state.here),'parking')
+ assert.equal(await p.evaluate(()=>state.here),null)
  await click('exitScan')
  await p.evaluate(()=>{
    Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{

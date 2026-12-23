@@ -57,10 +57,20 @@ const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../do
     await page.tap('#fit')
    }
    await page.waitForFunction(()=>{const t=new DOMMatrix(getComputedStyle(document.querySelector('#map svg')).transform);return t.a===1&&Math.abs(t.e)<.01})
-   assert.equal(await page.innerText('#code'),'A-104')
+   assert.equal(await page.innerText('#code'),'')
    if(mobile)await page.touchscreen.tap(rx,ry)
    else await page.mouse.click(rx,ry)
    assert.equal(await page.innerText('#code'),'A-102')
+   if(mobile){
+    const client=await page.context().newCDPSession(page)
+    const y=(await page.locator('#grip').boundingBox()).y+12
+    for(const [type,offset] of [['touchStart',0],['touchMove',-30],['touchMove',-90],['touchEnd',null]]){
+     await client.send('Input.dispatchTouchEvent',{type,touchPoints:offset===null?[]:[{x:164,y:y+offset}]})
+    }
+    await page.waitForSelector('#panel[data-size=full]')
+    await page.tap('#sheet')
+    assert.equal(await page.getAttribute('#panel','data-size'),'medium')
+   }
    assert.deepEqual(errors,[])
    console.log(mobile?'Touch passed':'Mouse passed')
    await page.close()

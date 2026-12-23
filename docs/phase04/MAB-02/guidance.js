@@ -24,17 +24,17 @@ function cue(prev,a,b,edge){
  const label=door?L('باب ','door ')+b:landmark
  return verb+' · '+edge.horizontal/10+' m · '+label
 }
-function resetTrip(){trip=null;notice='';f=0;on=true;draw()}
+function resetTrip(){trip=null;notice='';f=building.points.get(origin).floor;on=true;draw()}
 function walk(to){
  locator.cancel()
- if(!trip)trip=Navigation.create(building.starts[+S.value],room(n))
+ if(!trip)trip=Navigation.create(origin,room(n))
  if(to){
    const next=trip.move(to)
    notice=next.changed?'reroute':''
  }
  f=building.points.get(trip.update().here).floor
  on=true
- $('panel').classList.remove('open')
+ setSheet('medium')
  $('panel').scrollTop=0
  draw()
 }
@@ -61,8 +61,6 @@ function guidance(){
  $('restart').hidden=!trip||arrived
  $('restart').textContent=L('إعادة','Reset')
  $('restart').onclick=resetTrip
- $('toggle').textContent=on?L('إخفاء الخط','Hide line'):L('إظهار الخط','Show line')
- $('toggle').onclick=()=>{on=!on;draw()}
  $('steps').innerHTML=steps.map((t,j)=>'<li><span>'+String(j+1).padStart(2,'0')+'</span>'+t+'</li>').join('')
  $('pathLabel').hidden=!steps.length
  $('panel').classList.toggle('walking',!!trip)
