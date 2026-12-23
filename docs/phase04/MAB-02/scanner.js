@@ -1,6 +1,6 @@
 ;(()=>{
  const dialog=$('scanner'),video=$('feed'),still=$('still'),feedback=$('feedback')
- let candidate,epoch=0
+ let candidate,epoch=0,poll,fallback
  function labels(){
    for(const [key,value] of Object.entries({
      scanText:L('مسح لوحة','Scan sign'),scanTitle:L('حدّد موقعك','Find your position'),
@@ -16,6 +16,9 @@
  }
  for(const code of SignReader.codes)$('example').add(new Option(code,code))
  function stop(){
+   clearTimeout(poll)
+   clearTimeout(fallback)
+   $('camera').hidden=false
    video.srcObject?.getTracks().forEach(track=>track.stop())
    video.srcObject=null
    video.hidden=$('capture').hidden=true
@@ -29,11 +32,15 @@
    return ++epoch
  }
  const retry=()=>L('تعذّرت القراءة. قرّب لوحة واحدة كاملة وثابتة من الكاميرا.','No reliable match. Fill the frame with one complete, steady sign.')
- async function analyse(source){
+ function frame(source){
    const w=source.videoWidth||source.width,h=source.videoHeight||source.height
-   if(!w||!h){feedback.textContent=retry();return}
+   if(!w||!h)return false
    const k=Math.max(560/w,160/h)
    still.getContext('2d').drawImage(source,(560-w*k)/2,(160-h*k)/2,w*k,h*k)
+   return true
+ }
+ async function analyse(source){
+   if(!frame(source)){feedback.textContent=retry();return}
    stop()
    still.hidden=false
    const token=++epoch
@@ -41,6 +48,11 @@
    const result=await SignReader.read(still).catch(()=>null)
    if(token!==epoch)return
    if(!result){feedback.textContent=retry();return}
+   confirmSign(result)
+ }
+ function confirmSign(result){
+   stop()
+   still.hidden=false
    candidate=result
    const upper=building.points.get(result).floor===1
    const floor=upper?L('الطابق الأول','First floor'):L('الطابق الأرضي','Ground floor')
@@ -48,10 +60,35 @@
    $('accept').textContent=n===null?L('تأكيد موقعي','Confirm position'):L('تأكيد موقعي وحساب المسار','Confirm and route')
    $('accept').hidden=false
  }
+ function autoScan(token){
+   let previous=null,lastTime=-1
+   feedback.textContent=L('جارٍ المسح تلقائيًا…','Scanning automatically…')
+   fallback=setTimeout(()=>{
+     if(token!==epoch)return
+     $('capture').hidden=false
+     feedback.textContent=L('المسح مستمر. ثبّت الهاتف أو اقرأ الرمز يدويًا.','Still scanning. Hold steady or read manually.')
+   },5000)
+   async function sample(){
+     if(token!==epoch||!dialog.open)return
+     if(video.readyState>=2&&video.currentTime!==lastTime&&frame(video)){
+       lastTime=video.currentTime
+       const result=await SignReader.read(still).catch(()=>null)
+       if(token!==epoch||!dialog.open)return
+       if(result&&previous===result){
+         confirmSign(result)
+         return
+       }
+       previous=result
+     }
+     poll=setTimeout(sample,400)
+   }
+   sample()
+ }
  $('scan').onclick=()=>{
    clear();labels();dialog.dir=ar?'rtl':'ltr'
    $('example').value=room(n)==='A-101'?'A-204':'A-101'
    dialog.showModal()
+   openCamera()
  }
  $('exitScan').onclick=()=>dialog.close()
  dialog.onclose=clear
@@ -59,8 +96,10 @@
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden&&dialog.open){clear();$('photo').value=''}
  })
- $('camera').onclick=async()=>{
+ $('camera').onclick=openCamera
+ async function openCamera(){
    const token=clear()
+   $('camera').hidden=true
    feedback.textContent=L('بانتظار الكاميرا…','Waiting for camera…')
    try{
      const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280}}})
@@ -68,7 +107,7 @@
      video.srcObject=stream;video.hidden=false
      await video.play()
      if(token!==epoch)return
-     feedback.textContent='';$('capture').hidden=false
+     autoScan(token)
    }catch{
      if(token!==epoch)return
      stop()
