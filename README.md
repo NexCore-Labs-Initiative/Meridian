@@ -6,7 +6,9 @@
 
 # Meridian — Virtual SQU
 
-**NexCore Labs · Phase 05 · Prototype under review**
+**NexCore Labs · Phase 06 · Map interface and automatic sign scanning**
+
+**[افتح الخريطة على الهاتف · Open the map](https://nexcore-labs-initiative.github.io/Meridian/docs/phase04/MAB-02/index.html)** · **[اعرض اللوحات على اللابتوب · Display room signs](https://nexcore-labs-initiative.github.io/Meridian/docs/phase04/MAB-02/signs.html)**
 
 Practise the route to a classroom door before your first visit. Choose a starting point, follow landmarks across two floors, and see how the route changes when you take a wrong turn.
 
@@ -18,11 +20,33 @@ Practise the route to a classroom door before your first visit. Choose a startin
 >
 > **المبنى خيالي.** هذا نموذج مستقل لا يستخدم بيانات مسح فعلية لجامعة السلطان قابوس. لا تعتمد عليه للتوجيه داخل الجامعة أو في الطوارئ.
 
+<details>
+<summary>لقطات الواجهة السابقة · Phase 05 screenshots</summary>
+
 ![Palm Court ground floor with the route from parking to A-104](docs/phase04/MAB-02/ground.png)
 
 [الطابق الأول · First floor](docs/phase04/MAB-02/first.png) · [تغيير المسار · Rerouting](docs/phase04/MAB-02/reroute.png) · [الهاتف · Mobile](docs/phase04/MAB-02/mobile.png)
 
+</details>
+
 ## العربية
+
+### استكشف المبنى
+
+تفتح الخريطة الداكنة على الطابق الأرضي كاملًا دون بداية أو وجهة محددة. ابحث عن رمز القاعة في شريط البحث العائم أو اضغط عليها في المخطط. يمكنك أيضًا مسح لوحة أولًا واستكشاف الطابق من موقعك المؤكد دون فتح البحث. يظهر المسار بعد تحديد البداية والوجهة معًا.
+
+- على الهاتف، اسحب مقبض بطاقة الرحلة بين ثلاث حالات، مصغّرة ووسطى وموسّعة. اضغط **التفاصيل** لعرض الخطوات وخيارات الوصول. على الكمبيوتر تظهر البطاقة بجانب الخريطة.
+- بدّل الطابق من الأزرار العائمة. من **الطبقات** يمكنك إظهار مسافات المشي وإخفاء خط المسار بشكل مستقل. يغلق زر × في بطاقة الرحلة الوجهة ويحتفظ بآخر موقع للاستكشاف.
+- اختر المواقف أو بوابة الجنوب أو المدخل الغربي يدويًا، أو امسح لوحة باب. زر موقع الجهاز معطّل لأن المبنى الافتراضي لا يملك مناطق وصول جغرافية موثّقة.
+
+### جرّب المسح التلقائي
+
+1. افتح [لوحات القاعات](https://nexcore-labs-initiative.github.io/Meridian/docs/phase04/MAB-02/signs.html) على شاشة ثانية واعرض **A-101**. افتح [الخريطة](https://nexcore-labs-initiative.github.io/Meridian/docs/phase04/MAB-02/index.html) على الهاتف وابحث عن **A-204**.
+2. اضغط أيقونة الكاميرا في شريط البحث واسمح باستخدامها. وسّط رمزًا واحدًا كاملًا داخل الإطار وتجنّب انعكاس الضوء.
+3. يفحص التطبيق إطارًا جديدًا كل 400 مللي ثانية تقريبًا. عند تطابق قراءتين متتاليتين تتوقف الكاميرا ويظهر رمز الباب والطابق. بعد **5 ثوانٍ** بلا تطابق يظهر زر **اقرأ الرمز** للالتقاط اليدوي مع استمرار المسح التلقائي.
+4. راجع النتيجة ثم اضغط **تأكيد موقعي وحساب المسار**. إذا مسحت قبل اختيار الوجهة، اضغط **تأكيد موقعي** فقط. أغلق نافذة المسح لإلغاء النتيجة دون تغيير موقعك أو رحلتك.
+
+تُقرأ الصور على جهازك دون رفعها إلى خادم. القارئ مخصّص للوحات المبنى التجريبية الأربع عشرة، ويستخرج الطابق من بيانات الباب. إذا تعذّر فتح الكاميرا، اختر صورة أو جرّب لوحة جاهزة. استخدم رابط HTTPS أعلاه للكاميرا على الهاتف.
 
 ### تشغيل الخريطة
 
@@ -51,6 +75,23 @@ docs/phase04/MAB-02/index.html
 
 ## English
 
+### Explore the map
+
+The dark map opens on the full ground floor with no preset start or destination. Search for a room in the floating bar or select it on the map. You can also scan first and explore the confirmed floor without opening search. A route appears once both endpoints are known.
+
+- Drag the phone sheet between compact, medium and expanded views. Tap **Details** for directions and accessibility settings. Desktop uses a floating side panel.
+- Switch floors using the floating controls. **Layers** lets you toggle walking distances and the route line independently. Close the trip card with × to explore from your last position.
+- Start manually from Parking, South gate or West entrance, or scan a door sign. Device location is disabled because this fictional building has no verified geographic arrival zones.
+
+### Try automatic sign scanning
+
+1. Display **A-101** on a second screen using the [sign gallery](https://nexcore-labs-initiative.github.io/Meridian/docs/phase04/MAB-02/signs.html). Open the [map](https://nexcore-labs-initiative.github.io/Meridian/docs/phase04/MAB-02/index.html) on your phone and search for **A-204**.
+2. Tap the camera in the search bar and allow camera access. Keep one full code upright in the frame and avoid glare.
+3. The reader checks a fresh frame about every 400 ms. Two consecutive matches stop the camera and show the door and floor. After **5 seconds** without a match, **Read sign** appears for manual capture while automatic scanning continues.
+4. Check the result before tapping **Confirm and route**. If you scanned first, use **Confirm position** and choose a destination later. Closing the scanner discards the result and preserves your trip.
+
+The [on-device reader](docs/phase04/MAB-02/sign-reader.js) recognizes the 14 sample signs. Images stay on your device. The floor comes from the matched door record. Each scan fixes a single position without continuously tracking movement. For live video use HTTPS or localhost with camera permission. You can also choose a photo or try a built-in sign.
+
 ### Run locally
 
 Clone the repository or extract the full ZIP. Open [docs/phase04/MAB-02/index.html](docs/phase04/MAB-02/index.html) from disk with its sibling scripts and fonts intact. GitHub displays HTML source. The local map needs no build, server, sign-in, GPS permission or network connection after download.
@@ -60,7 +101,7 @@ Clone the repository or extract the full ZIP. Open [docs/phase04/MAB-02/index.ht
 1. Search for **A204** or **A-204**. Choose **Parking**. On a phone, open **Details** for start and access settings.
 2. Select **Start walk**, then **Next step** twice. At the gate arcade, the fountain is ahead.
 3. Choose **Take another turn** toward A-106. The next instruction, time and distance update from your new position.
-4. Follow the revised route to the first floor and check the door code on arrival. Use **Hide line** to practise recalling landmarks.
+4. Follow the revised route to the first floor and check the door code on arrival. Use **Layers → Hide route** to practise recalling landmarks.
 5. Restart and enable **Simulate lift closure**. The route uses the stairs. Enable **Step-free route** as well to see the unavailable state. Reopen the lift to restore the route.
 
 ### Map controls
@@ -76,7 +117,7 @@ The + and − controls remain available. Zoom persists while stepping. Language 
 
 ## Routing model · حساب المسار
 
-Palm Court has two floors, 12 classroom doors, two lab doors and three starting points. The courtyard separates the palm and mosaic arcades. Routes end at a door, without entering a classroom or lab.
+Palm Court has two floors, 12 classroom doors, two lab doors and three manual starting points. The courtyard separates the palm and mosaic arcades. Routes end at a door, without entering a classroom or lab.
 
 | Parking → A-204 | Transfer | Horizontal distance | Estimated time |
 | --- | --- | ---: | ---: |
@@ -100,6 +141,8 @@ Estimated seconds are rounded up after dividing horizontal metres by 1.2 m/s and
 | 04 · Architecture | [MAB 01](docs/phase04/README.md) · [MAB 02](docs/phase04/MAB-02/README.md) · [Earlier elevation study](docs/phase04/MAB-02/architecture.html). MAB 02 is the current design. |
 | 05 · Navigation | [Building data](docs/phase04/MAB-02/building.js) · [Routing](docs/phase04/MAB-02/routing.js) · [Walk state](docs/phase04/MAB-02/navigation.js) · [Directions](docs/phase04/MAB-02/guidance.js) · [Map](docs/phase04/MAB-02/plan.js) · [Gestures](docs/phase04/MAB-02/controls.js) |
 
+**Phase 06 · الواجهة والمسح التلقائي** — [Map styles](docs/phase04/MAB-02/map-ui.css) · [Trip sheet](docs/phase04/MAB-02/sheet.js) · [Location](docs/phase04/MAB-02/location.js) · [Scanner](docs/phase04/MAB-02/scanner.js) · [Sample signs](docs/phase04/MAB-02/signs.html)
+
 **Review checkpoint.** Development is paused for feedback. The original 3D courtyard is a separate experiment. Continuous walking through MAB 02, synchronized 2D/3D switching and real campus navigation remain outside this build.
 
 **نقطة التوقف.** التطوير متوقف مؤقتاً للتجربة وجمع الملاحظات. تجربة الساحة ثلاثية الأبعاد مستقلة عن خريطة المبنى. المشي الحر داخل المبنى الجديد والتبديل المتزامن بين العرضين واستخدام بيانات الحرم الحقيقي ما زالت خارج النسخة الحالية.
@@ -120,9 +163,11 @@ The browser suites require Microsoft Edge and Playwright resolvable by Node. If 
 ```sh
 node tests/walk.cjs
 node tests/gestures.cjs
+node tests/location.cjs
+node tests/signs.cjs
 ```
 
-[Walk tests](tests/walk.cjs) cover English desktop and Arabic mobile layouts. [Gesture tests](tests/gestures.cjs) exercise mouse dragging, wheel zoom, pinch, one-finger movement and tap selection. Mobile checks use browser emulation. Physical phone testing is pending.
+[Walk tests](tests/walk.cjs) cover English desktop and Arabic mobile layouts. [Gesture tests](tests/gestures.cjs) exercise mouse dragging, wheel zoom, pinch, one-finger movement and tap selection. [Location tests](tests/location.cjs) cover synthetic arrival zones, permission denial and position continuity. [Scanner tests](tests/signs.cjs) check 14 valid and four unknown codes, automatic recognition, the delayed manual button, confirmation, photo input and routing. Browser tests use emulated touch and simulated video. Test glare, focus and camera permissions on a physical phone using the links above.
 
 ## Bundled software and fonts
 
