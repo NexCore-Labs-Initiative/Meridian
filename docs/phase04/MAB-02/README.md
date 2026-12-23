@@ -20,7 +20,7 @@
 
 [مثال على إعادة التوجيه](reroute.png) · [الهاتف](mobile.png)
 
-Use **Start walk** and **Next step** to advance one graph edge. At a junction use **Take another turn** to leave the route. Directions are relative to the previous segment, with compass headings after floor transitions. A new start or room resets the trip. Language, accessibility settings and closures preserve position.
+Use **Start walk** and **Next step** to advance one graph edge. At a junction use **Take another turn** to leave the route. Directions are relative to the previous segment, with compass headings after floor transitions. Choosing a new room continues from your current virtual position. A new start resets the trip. Language, accessibility settings and closures preserve position.
 
 ETA is rounded up to seconds using horizontal metres divided by 1.2 m/s plus 18 seconds per stair transfer or 25 seconds per lift transfer. These are illustrative assumptions including a nominal lift wait. Routing still minimizes distance, not time. No GPS or live lift status is used.
 
@@ -31,3 +31,9 @@ From the repository root run `node tests/routing.cjs` and `node tests/navigation
 اسحب بالماوس أو بإصبع واحد لتحريك الخريطة. استخدم العجلة عند موضع المؤشر أو باعد بين إصبعين للتكبير وقرّبهما للتصغير. زر الاحتواء يعيد الخريطة إلى الوسط.
 
 Drag with a mouse or one finger. Scroll over the map or pinch to zoom around the pointer or midpoint. Use Fit to recenter. Run `node tests/gestures.cjs` from the repository root with Playwright and Edge.
+
+### Starting position · نقطة البداية
+
+المبنى خيالي، لذا لا يطلب موقع الهاتف. بعد بدء الجولة، ابحث عن قاعة أخرى للمتابعة من آخر نقطة وصلت إليها.
+
+The fictional map has no GPS anchors. For a mapped site, populate `building.arrivalZones` with verified outdoor zones containing `node` (a start ID), `latitude`, `longitude` (decimal degrees), `radius` (metres, at most 50) and `verified: true`. Use HTTPS. The browser can supply a one-time fix automatically if permission was already granted, or on request via Use my location. Only a single matching zone containing the accuracy circle with accuracy at most 20 m qualifies. The app does not store coordinates, track movement or infer indoor floors. A failed match leaves the selected demo/manual origin unchanged. Test with `node tests/location.cjs` from the repository root.

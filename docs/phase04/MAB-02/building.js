@@ -32,6 +32,8 @@ const building = (() => {
   connect('parking','south')
   connect('south','0:8')
   connect('west','0:11')
-  return {points, edges, starts:['parking','south','west']}
+  // No real-world GPS mapping exists for the fictional MAB.
+  const arrivalZones = []
+  return {points, edges, arrivalZones, starts:['parking','south','west']}
 })()
 if (typeof module !== 'undefined') module.exports = building

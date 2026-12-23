@@ -46,7 +46,7 @@ docs/phase04/MAB-02/index.html
 
 - تظهر المسافة الأفقية إلى كل باب بالمتر. اللون الفاتح للأقرب والداكن للأبعد. تعني الشرطة الطويلة (—) أن المسافة أو الوقت غير متاح.
 - اسحب بالماوس أو بإصبع واحد. استخدم العجلة حول المؤشر أو قرّب وباعد بين إصبعين. يعيد زر الاحتواء الخريطة إلى الوسط.
-- تستطيع تبديل اللغة وفحص الطابق الآخر دون فقد موقعك. اختيار وجهة أو بداية جديدة يعيد الرحلة إلى نقطة البداية.
+- تستطيع تبديل اللغة وفحص الطابق الآخر دون فقد موقعك. اختيار قاعة جديدة أثناء الجولة أو بعد الوصول يوجّهك من موقعك الافتراضي الحالي. غيّر نقطة البداية لإعادة الرحلة.
 - يتنقل المؤشر بين نقاط محددة في النموذج. الوقت تقديري وحالة المصعد محاكاة. لا يتتبع التطبيق حركة المستخدم الفعلية.
 
 ## English
@@ -72,7 +72,7 @@ Clone the repository or extract the full ZIP. Open [docs/phase04/MAB-02/index.ht
 | Zoom 1×–5× | Scroll over the point of interest | Pinch around the midpoint |
 | Recenter | Click Fit | Tap Fit |
 
-The + and − controls remain available. Zoom persists while stepping. Language and floor switches preserve your virtual position. Changing the start or destination resets the walk. The map uses lighter teal for shorter horizontal distances and darker teal for longer ones. An em dash means unavailable.
+The + and − controls remain available. Zoom persists while stepping. Language and floor switches preserve your virtual position. Choose another destination during or after a walk to continue from your current virtual position. Changing the start resets the walk. The map uses lighter teal for shorter horizontal distances and darker teal for longer ones. An em dash means unavailable.
 
 ## Routing model · حساب المسار
 

@@ -26,6 +26,7 @@ function cue(prev,a,b,edge){
 }
 function resetTrip(){trip=null;notice='';f=0;on=true;draw()}
 function walk(to){
+ locator.cancel()
  if(!trip)trip=Navigation.create(building.starts[+S.value],room(n))
  if(to){
    const next=trip.move(to)
@@ -47,7 +48,8 @@ function guidance(){
  $('eta').textContent=eta===null?'—':Math.floor(eta/60)+':'+String(eta%60).padStart(2,'0')
  $('timeLabel').textContent=L('وقت تقديري · د:ث','Estimate · min:sec')
  $('instruction').textContent=steps[0]||''
- $('position').textContent=trip?L('موقعك · ','You · ')+place(here):''
+ $('position').textContent=(trip?L('موقعك الافتراضي · ','Virtual position · '):L('البداية · ','From · '))+place(here)
+ $('from').textContent=trip?L('إعادة البدء من','Restart from'):L('نقطة البداية','Start from')
  $('action').textContent=arrived?L('إعادة الرحلة','Restart'):trip?L('الخطوة التالية','Next step'):L('ابدأ الرحلة','Start walk')
  $('action').disabled=!path
  $('action').onclick=()=>arrived?resetTrip():walk(trip?next:null)

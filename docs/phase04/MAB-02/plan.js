@@ -2,6 +2,7 @@ const $=k=>document.getElementById(k),S=$('start'),A=$('lift'),L=(a,b)=>ar?a:b
 let ar=false,f=0,n=3,on=true
 const tones=['#c5d4d8','#8eacb4','#5b8490','#355e6c','#1c3d48']
 const boxes=[[270,70,110,100],[380,70,200,100],[580,70,110,100],[750,170,130,300],[560,470,320,100],[80,470,320,100],[80,170,130,120]]
+const locator=locationControl(building.arrivalZones)
 let routeTo
 const room=k=>id(k%7,+(k>=7)),dist=k=>routeTo(room(k))?.metres ?? NaN
 function splitPath(route){
@@ -28,6 +29,7 @@ function setup(){
  draw()
 }
 function draw(){
+ locator.render()
  $('closure').textContent=L('محاكاة تعطّل المصعد','Simulate lift closure')
  state=(trip||Navigation.create(building.starts[+S.value],room(n))).update({stepFree:A.checked,closed:new Set($('closed').checked?['lift']:[])})
  routeTo=state.routeTo
@@ -71,10 +73,19 @@ function draw(){
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('.unit rect:first-child').forEach((v,j)=>{if(prev[j])v.animate([{fill:prev[j]},{fill:v.getAttribute('fill')}],{duration:400,easing:'ease'})})
  viewport.render()
 }
-function pick(k){trip=null;notice="";n=k;f=0;on=true;$('results').replaceChildren();$('q').value='';draw()}
+function pick(k){
+ const here=trip?state.here:null
+ n=k
+ if(here){
+   locator.cancel()
+   trip=Navigation.create(here,room(n))
+ }
+ notice=""
+ f=here?building.points.get(here).floor:0
+ on=true;$('results').replaceChildren();$('q').value='';draw()}
 $('ground').onclick=()=>{f=0;draw()};$('first').onclick=()=>{f=1;draw()}
 $('lang').onclick=()=>{ar=!ar;setup()};$('sheet').onclick=()=>{$('panel').classList.toggle('open');$('panel').scrollTop=0;draw()}
-S.onchange=resetTrip
+S.onchange=()=>{locator.cancel();resetTrip()}
 A.onchange=$('closed').onchange=()=>{notice=trip?'update':'';f=building.points.get(state.here).floor;on=true;draw()}
 const viewport=mapControls($('map'),pick)
 $('in').onclick=()=>viewport.zoom(1.35)
@@ -86,3 +97,4 @@ $('q').onfocus=$('q').oninput=results;$('search').onsubmit=e=>{e.preventDefault(
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('form'))$('results').replaceChildren()})
 document.onkeydown=e=>{if(e.key==='Escape')$('results').replaceChildren()}
 setup()
+locator.auto()
