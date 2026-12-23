@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meridian · MAB 02 signs</title><link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" href="../../../brand/icons/favicon.svg">
+<style>body{margin:0;display:grid;place-content:center;min-height:100dvh;background:#101216;color:#eceae4;text-align:center;font:16px Figtree,sans-serif}h1{font:500 36px Newsreader,sans-serif}canvas{width:90vw;max-width:980px;margin:6vh auto;display:block}select{font:18px 'IBM Plex Mono',monospace;background:#1c1f24;color:inherit;padding:10px;border-radius:8px}p{margin:6px;color:#c5ccd4}</style>
+<h1>Meridian · MAB 02</h1><label>Door · الباب <select id=door></select></label>
+<div id=plate></div><p lang=ar dir=rtl>وجّه كاميرا الهاتف إلى الرمز وحده داخل المستطيل الفاتح.</p><p>Frame only the code inside the light panel.</p>
+<script src="building.js"></script><script src="sign-reader.js"></script>
+<script>
+const menu=document.getElementById('door')
+for(const code of SignReader.codes)menu.add(new Option(code,code))
+menu.onchange=async()=>document.getElementById('plate').replaceChildren(await SignReader.plate(menu.value))
+menu.onchange()
+</script></html>
