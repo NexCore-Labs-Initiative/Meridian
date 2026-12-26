@@ -43,11 +43,18 @@
 <svg id=plan viewBox="0 0 1045 529"><g id=drawing></g><g id=dot pointer-events="none"></g></svg></div>
 <div class=bar><small id=tag></small><h1 id=heading></h1></div>
 <div id=brand>Meridian</div>
-<div class="float tools"><button id=minus>−</button><button id=plus>+</button><button id=fit><svg width=17 height=17 stroke=currentColor fill=none><path d="M1 6V1H6M11 1H16V6M16 11V16H11M6 16H1V11"/></svg></button></div></article>
+<div class="float tools"><button id=minus>−</button><button id=plus>+</button><button id=recenter hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></button><button id=fit><svg width=17 height=17 stroke=currentColor fill=none><path d="M1 6V1H6M11 1H16V6M16 11V16H11M6 16H1V11"/></svg></button></div></article>
 <aside id=panel hidden>
 <div id=grip><button id=sheet></button><div class=row><h2 id=code dir=ltr></h2><button id=clear>×</button></div></div>
 <div id=controls>
-<div id=location hidden><p id=fix class=meta role=status></p><button hidden id=useDoor></button><button hidden id=forget></button><div id=nearby></div></div>
+<div id=location hidden>
+<div class="tracking-row"><strong id=signal role=status></strong><button id=forget></button></div>
+<p id=fix class=meta></p>
+<div class="tracking-row"><button hidden id=useDoor></button><button id=scanNearby></button></div>
+<details id=around><summary id=nearTitle></summary><div id=nearby></div><p class=meta id=estimate></p></details>
+<button id=compass hidden></button>
+</div>
+<p class=meta id=scanOrigin hidden></p>
 <label><span id=from class=meta></span><select id=start></select></label>
 <label><span id=to class=meta></span><select id=end></select></label>
 <p id=msg role=status></p>

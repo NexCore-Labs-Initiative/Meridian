@@ -12,6 +12,12 @@
 
 The root [index.html](index.html) opens the unofficial College of Science pilot. Only the ground floor is shown. Lab labels identify provisional groups, not individual doors. Entrance suggestions and lab zones need field verification.
 
+### Phase 07 · متابعة الموقع
+
+اضغط «موقعي» لتفعيل المتابعة أثناء فتح الصفحة. النقطة الزرقاء تقدير من الجهاز، والرمادية آخر موقع معروف. يؤكد المستخدم نقطة الانطلاق. عند ضعف الإشارة يمكن مسح لوحة أو اختيار البداية من التفاصيل.
+
+Use **Locate** to follow device estimates on the map. Drag to explore, recenter to resume following, or stop to clear the marker. [Tracking limits and controls](Science/README.md).
+
 ## فناء النخيل · Palm Court demo
 
 **NexCore Labs · Phase 06 · Map interface and automatic sign scanning**

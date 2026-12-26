@@ -49,3 +49,32 @@
  #grip{top:0}
 }
 #lang{min-width:44px;min-height:44px}
+
+.tracking-row,#nearby div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#location{padding-bottom:4px}
+#signal{font-size:14px}
+#signal:before{content:"";display:inline-block;width:9px;height:9px;margin-inline-end:7px;border-radius:50%;background:#8999ae}
+#signal.live:before,#locate[aria-pressed=true]:before{background:#2580ef;border-color:white}
+#location button{font-size:14px;padding:0 10px;min-height:36px}
+#forget{color:var(--muted);text-decoration:underline}
+#location #scanNearby{border:1px solid var(--edge)}
+#fix,#estimate{margin:2px 0 8px}
+#nearby div{padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+#nearby bdi{font:13px var(--mono);white-space:nowrap}
+#around summary{cursor:pointer;margin:8px 0;font-size:14px}
+#recenter{color:#8cbfff}
+#tabs #locate{white-space:nowrap}
+@media(max-width:720px){
+ #brand{font-size:21px}
+ aside:has(#location:not([hidden])) #controls label{display:none}
+ aside.open:has(#location:not([hidden])) #controls label{display:block}
+ aside:has(#location:not([hidden])) #msg{margin-top:5px}
+ #location{padding-bottom:0}
+ #tabs #locate{font-size:12px}
+}
+
+#locate.stale:before{background:#8999ae;border-color:var(--muted)}
+#around[open]{padding-bottom:8px}
+@media(max-width:720px){
+ aside:not(.open) #location.needs-start:not([hidden]) + #scanOrigin + label{display:block}
+}

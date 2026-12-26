@@ -7,13 +7,17 @@
     python -m http.server 8000 --bind 127.0.0.1
 
 - ابحث عن Lab 17 أو اختر مختبرًا من القائمة. التوزيع مؤقت بين Q1 وQ2.
-- يطلب «موقعي» قراءة واحدة من الجهاز. النقطة الزرقاء تقريبية. الدائرة تقدير لدقة الجهاز فقط. أكّد المدخل المقترح أو اختره يدويًا. لا يُستنتج الطابق من القراءة.
+- اضغط «موقعي» لبدء المتابعة الاختيارية أثناء عرض الصفحة. اختر المدخل المقترح إن كان صحيحًا. يبقى المسار ثابتًا من البداية المؤكدة ويتحرك المؤشر مع قراءات الجهاز. اسحب الخريطة للاستكشاف، واضغط «توسيط» للعودة أو «إيقاف» لإنهاء المتابعة.
 - عند مسح لوحة، تحقّق من المنطقة قبل اعتمادها كبداية. القارئ مهيأ للنماذج التجريبية LAB 17 و19 و23 و24 و26 و27. لم يُختبر على لوحات الكلية الفعلية.
 - الصور والقراءات تعالج محليًا. لا يرسل التطبيق الإحداثيات إلى خادم ولا يحتفظ بسجل للموقع. على الهاتف استخدم سياقًا آمنًا يدعم الأذونات. رابط localhost على الكمبيوتر ليس رابطًا للهاتف.
 
 ## واجهة الخريطة
 
 ابحث عن رقم المختبر في الشريط العائم أو اختره من المخطط. اضغط أيقونة الكاميرا لمسح لوحة. من «الطبقات» يمكنك إظهار أسماء المعالم وخط المسار، وفتح بطاقة اختيار البداية والوجهة. اسحب البطاقة على الهاتف لعرض التفاصيل. يغيّر زر اللغة اتجاه الأدوات مع بقاء اتجاه المخطط ثابتًا.
+
+## Phase 07 · Live location
+
+Tracking is opt-in. A blue dot represents the latest device estimate and a muted marker with a dashed ring represents the last known position. The accuracy halo is illustrative on the schematic. No fix for 20 seconds, an unusable reading or loss of visibility marks the fix stale. The watch pauses in the background and restarts on return. Stop or close the trip to clear it. No journey history is persisted. The direction cone uses absolute compass data when available or the direction of travel from a moving device. A confirmed scan identifies the starting zone separately. A GPS reading does not determine an indoor floor, snap to a corridor or advance instructions.
 
 ## Calibration and limits
 

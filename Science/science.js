@@ -43,7 +43,7 @@ const list=[$('start'),$('end')]
 for(const select of list){
  select.add(new Option('اختر نقطة',''))
  for(const p of pins)select.add(new Option(p.name+' · '+p.code,p.code))
- select.onchange=()=>{if(select===list[0])resetFix();syncLab();view(1);render();fitRoute()}
+ select.onchange=()=>{if(select===list[0])clearScanOrigin();syncLab();render();frameSelection()}
 }
 let lab=null
 const labGroups={Q1:[17,19,23],Q2:[24,26,27]}
@@ -80,12 +80,12 @@ for(const number of labNumbers){
  $('labs').append(btn)
 }
 function choose(code){
- if(!list[0].value||list[1].value)resetFix()
+ if(!list[0].value||list[1].value||(lab&&find(code).type==='door'))clearScanOrigin()
  if(lab&&find(code).type==='door')list[0].value=code
  else if(!list[0].value||list[1].value){list[0].value=code;list[1].value=''}
  else list[1].value=code
  syncLab()
- render();fitRoute()
+ render();frameSelection()
 }
 function directions(nodes){
  const steps=[]
@@ -114,7 +114,7 @@ function render(){
  updatePanel(a,b,route,zone)
  $('drawing').innerHTML=floorPlan(a,b,route,lab,zone)
 }
-$('clear').onclick=()=>{manualOpen=false;resetFix();list.forEach(s=>s.value='');syncLab();view(1);render()}
+$('clear').onclick=()=>{manualOpen=false;resetFix();clearScanOrigin();list.forEach(s=>s.value='');syncLab();view(1);render()}
 const svg=$('plan')
 let zoom=1,cx=522.5,cy=264.5,mapDrag
 function view(z){
@@ -123,10 +123,14 @@ function view(z){
  cx=Math.max(w/2,Math.min(1045-w/2,cx))
  cy=Math.max(h/2,Math.min(529-h/2,cy))
  svg.setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '))
+ svg.dispatchEvent(new Event('viewchange'))
+}
+function frameSelection(){
+ if(!followPosition()){view(1);fitRoute()}
 }
 $('minus').onclick=()=>view(zoom/1.4)
 $('plus').onclick=()=>view(zoom*1.4)
-$('fit').onclick=()=>view(1)
+$('fit').onclick=()=>{pauseCenter();view(1)}
 function fitRoute(){
  if(svg.clientWidth>680)return
  const line=$('routeLine')
@@ -144,6 +148,7 @@ function gesture(){
  return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}:a
 }
 function scaleAt(z,from,to=from){
+ pauseCenter()
  const m=svg.getScreenCTM()
  const s=m.a*Math.max(1,Math.min(5,z))/zoom
  const rect=svg.getBoundingClientRect()
@@ -166,6 +171,7 @@ svg.onpointermove=e=>{
  const before=gesture()
  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
  const after=gesture()
+ if(mapDrag&&Math.hypot(after.x-mapDrag.x,after.y-mapDrag.y)<=5)return
  if(mapDrag&&Math.hypot(after.x-mapDrag.x,after.y-mapDrag.y)>5)mapDrag=null
  scaleAt(before.d>1?zoom*after.d/before.d:zoom,before,after)
 }

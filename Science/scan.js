@@ -135,7 +135,7 @@
  }
  $('accept').onclick=()=>{
    if(!candidate)return
-   useStart(labZone(Number(candidate.slice(4))));dialog.close()
+   useStart(labZone(Number(candidate.slice(4))),candidate);dialog.close()
  }
 
  $('lang').addEventListener('click',labels)

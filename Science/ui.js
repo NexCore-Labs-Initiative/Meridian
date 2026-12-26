@@ -74,7 +74,7 @@ function updatePanel(a,b,route,zone){
 function bindUI(){
  labels()
  $('query').onfocus=$('query').oninput=suggestions
- $('lang').onclick=()=>{ar=!ar;closeSearch();resetFix();labels();render()}
+ $('lang').onclick=()=>{ar=!ar;closeSearch();labels();render();refreshPosition()}
  $('manual').onclick=()=>{menu(false);manualOpen=true;setSheet('medium');render();$('start').focus()}
  $('landmarks').onchange=e=>$('map').classList.toggle('no-landmarks',!e.target.checked)
  $('routeVisible').onchange=e=>$('map').classList.toggle('no-route',!e.target.checked)

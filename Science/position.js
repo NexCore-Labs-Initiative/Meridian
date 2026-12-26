@@ -3,20 +3,6 @@
 const reference={lat:23.5918845,lon:58.1678281,x:537,y:307,metresPerPixel:20/66}
 const labZone=n=>Object.keys(labGroups).find(zone=>labGroups[zone].includes(n))
 let requestId=0
-function resetFix(){
- requestId++
- $('location').hidden=true
- $('locate').disabled=false
- $('dot').replaceChildren()
- $('nearby').replaceChildren()
- $('useDoor').hidden=$('forget').hidden=true
- $('useDoor').onclick=null
- $('fix').textContent='معايرة تجريبية للمداخل الخارجية فقط · لا يحدد الموقع الطابق'
-}
-function useStart(code){
- list[0].value=code
- list[0].onchange()
-}
 function projectFix({latitude,longitude,accuracy}){
  const {lat,lon,x,y,metresPerPixel:s}=reference
  if(![latitude,longitude,accuracy].every(Number.isFinite)||accuracy<=0||accuracy>35)return null
@@ -29,53 +15,228 @@ function projectFix({latitude,longitude,accuracy}){
  }).sort((a,b)=>a.distance-b.distance)
  return {px,py,r:accuracy/s,nearby,accuracy}
 }
-function showFix(coords){
- const match=projectFix(coords)
- if(!match){
-  $('fix').textContent=L('القراءة خارج نطاق الرسم أو دقتها منخفضة. اختر مدخلًا أو امسح لوحة مختبر.','Outside the plan or low accuracy. Choose an entrance or scan a sign.')
-  return
+// Live fixes are independent of the confirmed routing origin.
+let active=false,following=false,watch=null,last=null,issue='',scanned='',expiry,animation
+let displayPoint=null,bearing=null,compassAngle=null,compassTimer,orientationOn=false
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+function clearScanOrigin(){
+ scanned=''
+ $('scanOrigin').hidden=true
+}
+function useStart(code,sign=''){
+ list[0].value=code
+ list[0].onchange()
+ scanned=sign
+ refreshPosition()
+}
+function stopSensors(){
+ requestId++
+ if(watch!==null)navigator.geolocation.clearWatch(watch)
+ watch=null
+ clearTimeout(expiry)
+ clearTimeout(compassTimer)
+ window.removeEventListener('deviceorientationabsolute',orient)
+ window.removeEventListener('deviceorientation',orient)
+ orientationOn=false
+ compassAngle=null
+ bearing=null
+}
+function resetFix(){
+ stopSensors()
+ active=following=false
+ cancelAnimationFrame(animation)
+ last=displayPoint=null
+ issue=''
+ $('dot').replaceChildren()
+ $('nearby').replaceChildren()
+ $('around').open=false
+ refreshPosition()
+}
+function pauseCenter(){
+ following=false
+ cancelAnimationFrame(animation)
+ if(last)displayPoint=last.point
+ paintDot()
+}
+function paintDot(){
+ if(!last||!displayPoint)return
+ const [x,y]=displayPoint
+ const scale=svg.getScreenCTM()?.a||1
+ const stale=!!issue
+ const angle=compassAngle??bearing
+ const color=stale?'#8999ae':'#2580ef'
+ const cone=!stale&&Number.isFinite(angle)?
+  '<path transform="rotate('+angle+')" d="M0 0L-19 -32Q0 -44 19 -32Z" fill="#4599ff" fill-opacity=".54"/>':''
+ const radius=Math.max(12,last.r*scale)
+ $('dot').setAttribute('transform','translate('+x+' '+y+') scale('+1/scale+')')
+ $('dot').dataset.state=stale?'last':'live'
+ $('dot').innerHTML='<circle r="'+radius+'" fill="'+color+'" fill-opacity=".14" stroke="'+color+'" stroke-opacity=".7"'+(stale?' stroke-dasharray="4 4"':'')+'/>'+cone+
+  '<circle id="userPoint" r="9" fill="'+color+'" stroke="white" stroke-width="2.5"/>'
+}
+svg.addEventListener('viewchange',paintDot)
+new ResizeObserver(paintDot).observe(svg)
+function movePoint(targetZoom){
+ cancelAnimationFrame(animation)
+ const from=displayPoint||last.point
+ const [x,y]=last.point
+ const start=performance.now(),x0=cx,y0=cy,z0=zoom
+ function step(t){
+  if(!last)return
+  const k=motion.matches?1:1-Math.pow(1-Math.min(1,(t-start)/380),3)
+  displayPoint=[from[0]+(x-from[0])*k,from[1]+(y-from[1])*k]
+  if(following){
+   cx=x0+(x-x0)*k;cy=y0+(y-y0)*k
+   view(z0+(targetZoom-z0)*k)
+  }else paintDot()
+  if(k<1)animation=requestAnimationFrame(step)
  }
- const {r,nearby,accuracy}=match
- const [px,py]=mapPosition(match.px,match.py)
- view(1);render()
- $('dot').innerHTML='<g transform="translate('+px+' '+py+')"><circle r="'+r+'" fill="#429dff30" stroke="#68afff"/><circle r="7" fill="#227bd8" stroke="white" stroke-width="2"/></g>'
- $('forget').hidden=false
+ step(start)
+}
+function followPosition(){
+ if(active||issue)refreshPosition()
+ if(!last||!following)return false
+ movePoint(zoom)
+ return true
+}
+function recenter(){
+ if(!last)return
+ following=true
+ movePoint(svg.clientWidth<700?2.65:1.85)
+}
+function orient(event){
+ const compass=event.webkitCompassHeading
+ if(Number.isFinite(compass)&&event.webkitCompassAccuracy<0)return
+ const north=Number.isFinite(compass)?compass:event.absolute&&Number.isFinite(event.alpha)?360-event.alpha:null
+ if(north===null)return
+ compassAngle=(north+(screen.orientation?.angle||0)+360)%360
+ clearTimeout(compassTimer)
+ compassTimer=setTimeout(()=>{compassAngle=null;paintDot()},5000)
+ paintDot()
+}
+function listenCompass(){
+ if(!window.DeviceOrientationEvent||orientationOn)return
+ orientationOn=true
+ window.addEventListener('deviceorientationabsolute',orient)
+ window.addEventListener('deviceorientation',orient)
+}
+$('compass').onclick=async()=>{
+ const token=requestId
+ try{
+  const permission=await DeviceOrientationEvent.requestPermission(true)
+  if(token!==requestId)return
+  if(permission==='granted'){listenCompass();$('compass').hidden=true;return}
+ }catch{}
+ if(token===requestId)$('compass').textContent=L('تعذّر تشغيل البوصلة','Compass unavailable')
+}
+function refreshPosition(){
+ $('scanOrigin').hidden=!scanned
+ if(scanned)$('scanOrigin').textContent=L('بداية مؤكدة بالمسح · ','Scan-confirmed start · ')+scanned+' · '+list[0].value
+ $('location').hidden=!active&&!issue
+ $('locate').textContent=active?L('توسيط','Recenter'):L('موقعي','Locate')
+ $('locate').ariaPressed=String(active)
+ $('locate').classList.toggle('stale',!!issue)
+ $('recenter').hidden=!last
+ $('recenter').ariaLabel=L('توسيط موقعي','Center on me')
+ $('forget').textContent=active?L('إيقاف','Stop'):L('إغلاق','Dismiss')
+ $('scanNearby').textContent=L('مسح لوحة','Scan sign')
+ $('nearTitle').textContent=L('بالقرب منك','Nearby')
+ $('estimate').textContent=L('مسافات مستقيمة تقريبية. المعايرة غير موثّقة ولا تحدد الطابق.','Approximate straight-line distances. Alignment and floor are unverified.')
+ $('around').hidden=!last||!!issue
+ $('location').classList.toggle('needs-start',!list[0].value)
+ $('useDoor').hidden=true
+ $('useDoor').onclick=null
+ $('compass').hidden=!active||orientationOn||typeof window.DeviceOrientationEvent?.requestPermission!=='function'
+ $('compass').textContent=L('تفعيل البوصلة','Enable compass')
+ $('signal').textContent=issue?(last?L('آخر موقع معروف','Last known position'):L('الموقع غير متاح','Location unavailable')):
+  last?L('موقع تقريبي مباشر','Live estimate'):L('جارٍ تحديد موقعك…','Locating…')
+ $('signal').classList.toggle('live',!!last&&!issue)
+ $('nearby').replaceChildren()
+ const reasons={
+  unavailable:L('استخدم HTTPS واسمح بالموقع أو اختر البداية يدويًا.','Use HTTPS and allow location, or choose manually.'),
+  denied:L('لم يُسمح بالموقع. اختر بداية أو امسح لوحة.','Location denied. Choose a start or scan a sign.'),
+  weak:L('الإشارة ضعيفة أو خارج المخطط. امسح لوحة قريبة.','Weak signal or outside the plan. Scan a sign.'),
+  stale:L('لم تصل قراءة حديثة. امسح لوحة لتأكيد البداية.','No recent fix. Scan a sign to confirm your start.'),
+  paused:L('بانتظار قراءة جديدة بعد العودة.','Waiting for a fresh fix.')
+ }
+ $('fix').textContent=reasons[issue]||L('المتابعة أثناء فتح الخريطة فقط.','Tracking only while the map is visible.')
+ if(!last||issue)return
+ const {accuracy,nearby}=last
  const doors=nearby.filter(p=>p.type==='door')
  const [first,second]=doors
  const suggest=accuracy<=20&&first.distance<=40&&second.distance-first.distance>2*accuracy+10
- $('fix').textContent=ar?'قراءة واحدة · دقة الجهاز نحو '+Math.ceil(accuracy)+' م. المسافات مستقيمة تقريبية ولا تشمل خطأ المعايرة. '+(suggest?'تأكد من المدخل قبل اعتماده.':'لا يمكن ترجيح مدخل بثقة. اختر يدويًا أو امسح لوحة.'):'Device accuracy ≈ '+Math.ceil(accuracy)+' m. Approximate straight-line distances. '+(suggest?'Confirm the entrance.':'Choose manually or scan a sign.')
- if(suggest){
+ const accuracyText=L('دقة الجهاز نحو ','Device accuracy ≈ ')+Math.ceil(accuracy)+L(' م',' m')
+ const detail=list[0].value?L('البداية ','Start ')+list[0].value:(!suggest?L('لا يمكن تأكيد المدخل.','Entrance uncertain.'):L('أقرب مدخل ','Nearest entrance ')+first.code)
+ $('fix').textContent=accuracyText+' · '+detail
+ if(suggest&&!list[0].value){
   $('useDoor').textContent=L('ابدأ من ','Start at ')+first.code
   $('useDoor').hidden=false
   $('useDoor').onclick=()=>useStart(first.code)
  }
  for(const p of [...doors.slice(0,2),nearby.find(p=>p.type==='mark'),nearby.find(p=>p.type==='stairs'),nearby.find(p=>p.type==='room')]){
-  const label=document.createElement('small')
-  label.textContent=nameOf(p)+' · '+p.code+' ≈ '+Math.round(p.distance)+L(' م',' m')
-  $('nearby').append(label)
+  const row=document.createElement('div'),dist=document.createElement('bdi')
+  row.textContent=nameOf(p)+' · '+p.code
+  dist.textContent='≈ '+Math.round(p.distance)+L(' م',' m')
+  row.append(dist);$('nearby').append(row)
  }
 }
-$('forget').onclick=()=>{resetFix();render()}
-$('locate').onclick=()=>{
- resetFix()
- $('location').hidden=false
- setSheet('medium');render()
- const token=requestId
- if(!isSecureContext||!navigator.geolocation){
-  $('fix').textContent=L('الموقع غير متاح. افتح عبر HTTPS أو localhost أو اختر البداية يدويًا.','Use HTTPS or localhost, or choose manually.')
-  return
+function invalidate(reason){
+ issue=reason
+ cancelAnimationFrame(animation)
+ if(last){
+  displayPoint=last.point
+  if(following){[cx,cy]=displayPoint;view(zoom)}
  }
- $('locate').disabled=true
- $('forget').hidden=false
- $('fix').textContent=L('جارٍ تحديد موقعك لمرة واحدة…','Checking your location…')
- function finish(fix){
+ refreshPosition();paintDot()
+}
+function beginWatch(){
+ if(!isSecureContext||!navigator.geolocation?.watchPosition){
+  active=false;invalidate('unavailable');return
+ }
+ const token=++requestId
+ if(typeof window.DeviceOrientationEvent?.requestPermission!=='function')listenCompass()
+ function failed(e){
   if(token!==requestId)return
-  $('locate').disabled=false
-  if(fix)showFix(fix.coords)
-  else $('fix').textContent=L('تعذّر تحديد الموقع. تحقّق من الإذن أو اختر البداية يدويًا.','Check location permission or choose manually.')
+  if(e.code===1){
+   resetFix();invalidate('denied')
+  }else invalidate('weak')
  }
- try{navigator.geolocation.getCurrentPosition(finish,()=>finish(null),{enableHighAccuracy:true,timeout:10000,maximumAge:0})}
- catch{finish(null)}
+ function received(fix){
+  if(token!==requestId||!active)return
+  const time=fix.timestamp??Date.now()
+  if(last&&time<last.time)return
+  const age=Math.max(0,Date.now()-time)
+  if(age>=20000){invalidate('stale');return}
+  const match=projectFix(fix.coords)
+  if(!match||(match.accuracy>20&&last&&last.accuracy<=20)){invalidate('weak');return}
+  const first=!last
+  issue=''
+  last={...match,time,point:mapPosition(match.px,match.py)}
+  bearing=Number.isFinite(fix.coords.heading)&&fix.coords.speed>0?fix.coords.heading:null
+  clearTimeout(expiry)
+  expiry=setTimeout(()=>{if(token===requestId)invalidate('stale')},20000-age)
+  refreshPosition()
+  if(first&&following)recenter()
+  else movePoint(zoom)
+ }
+ try{
+  watch=navigator.geolocation.watchPosition(received,failed,{enableHighAccuracy:true,timeout:12000,maximumAge:0})
+ }catch{stopSensors();active=false;invalidate('unavailable')}
 }
-window.addEventListener('pagehide',resetFix)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)resetFix()})
+$('around').ontoggle=()=>{if($('around').open&&matchMedia('(max-width:720px)').matches)setSheet('full')}
+$('forget').onclick=()=>{resetFix();render()}
+$('scanNearby').onclick=()=>$('scan').click()
+$('recenter').onclick=recenter
+$('locate').onclick=()=>{
+ if(active){setSheet('medium');$('panel').scrollTop=0;recenter();return}
+ resetFix()
+ active=following=true
+ refreshPosition()
+ setSheet('medium');render()
+ beginWatch()
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!active)return
+ if(document.hidden){stopSensors();invalidate('paused')}
+ else if(watch===null)beginWatch()
+})
+window.addEventListener('pagehide',()=>{resetFix();render()})
