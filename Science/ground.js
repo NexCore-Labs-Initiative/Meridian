@@ -40,11 +40,11 @@ function floorPlan(start,end,route,lab,zone){
  }
  function pin(code,content){
   const p=find(code)
-  return `<g class="pin" data-code="${code}" role="button" tabindex="0" aria-pressed="${p===start||p===end}" aria-label="${p.name} ${code}"><title>${p.name} · ${code}</title>${content}</g>`
+  return `<g class="pin" data-code="${code}" role="button" tabindex="0" aria-pressed="${p===start||p===end}" aria-label="${nameOf(p)} ${code}"><title>${nameOf(p)} · ${code}</title>${content}</g>`
  }
  let g=box(138,94,770,334,room)+box(97,94,22,334,room)+box(104,196,46,28,room,'none')
  g+=line('M119 94V196H138M119 428V224H138')
- g+=text(528,32,'شارع المعرفة','street')+text(528,503,'ساحة الكلية','street')
+ g+=text(528,32,L('شارع المعرفة','Knowledge Street'),'street')+text(528,503,L('ساحة الكلية','South plaza'),'street')
  // Unsurveyed wings are left unlabelled. Block boundaries are illustrative.
  const wings=[[138,305],[343,509],[547,718],[756,908]]
  for(const [i,[x,right]] of wings.entries()){
@@ -60,7 +60,7 @@ function floorPlan(start,end,route,lab,zone){
   }
  }
  // Courtyards between the two parallel passages
- const courts=[['1',204,303,250,'الديناصور','الطويل'],['2',345,453,399,'الديناصور','ذو الأشواك'],['3',604,715,655,'ساحة علوم','الحاسب']]
+ const courts=[['1',204,303,250,L('الديناصور','Long'),L('الطويل','dinosaur')],['2',345,453,399,L('الديناصور','Spiny'),L('ذو الأشواك','dinosaur')],['3',604,715,655,L('ساحة علوم','CS'),L('الحاسب','courtyard')]]
  for(const [id,x,right,cx,t1,t2] of courts){
   g+=pin(id,box(x,227,right-x,68,ink)+text(cx,258,t1,'landmark')+text(cx,274,t2,'landmark'))
   for(const y of [227,295]){
@@ -96,7 +96,7 @@ function floorPlan(start,end,route,lab,zone){
   g+=pin(p.code,box(tx-19,ty-15,38,30,'transparent','none')+text(tx,ty+5,p.code,'number')+
    (top||bottom?box(x-10,y-3,20,6,ink):box(x-3,y-9,6,18,ink)))
  }
- g+=line('M121 216h5v-6h5v-6h5','#a7a7a2',1.5)+text(64,241,'درجة','minor')
+ g+=line('M121 216h5v-6h5v-6h5','#a7a7a2',1.5)+text(64,241,L('درجة','Step'),'minor')
  if(route)g+='<polyline id="routeLine" points="'+route.nodes.map(k=>planPoints[k].join(',')).join(' ')+'" fill="none" stroke="#eceae4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
  for(const p of [start,end])if(p){
    const [x,y]=planPoints[p.node]

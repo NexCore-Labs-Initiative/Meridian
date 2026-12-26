@@ -1,5 +1,5 @@
 ;(()=>{
- const L=arabic=>arabic
+
  const dialog=$('scanner'),video=$('feed'),still=$('still'),feedback=$('feedback')
  let candidate,epoch=0,poll,fallback
  function labels(){
@@ -56,8 +56,8 @@
    still.hidden=false
    candidate=result
    const zone=labZone(Number(result.slice(4)))
-   feedback.textContent=result+' · '+zone+' · هل أنت في هذه المنطقة في الأرضي؟ توزيع المختبرات مؤقت.'
-   $('accept').textContent='اعتماد المنطقة كبداية'
+   feedback.textContent=result+' · '+zone+L(' · هل أنت في هذه المنطقة في الأرضي؟ توزيع المختبرات مؤقت.',' · Are you in this ground-floor zone? Lab locations are provisional.')
+   $('accept').textContent=L('اعتماد المنطقة كبداية','Use zone as start')
    $('accept').hidden=false
  }
  function autoScan(token){
@@ -85,7 +85,7 @@
    sample()
  }
  $('scan').onclick=()=>{
-   clear();labels();dialog.dir='rtl'
+   clear();labels();dialog.dir=ar?'rtl':'ltr'
    $('example').value='LAB 17'
    dialog.showModal()
    openCamera()
@@ -138,5 +138,6 @@
    useStart(labZone(Number(candidate.slice(4))));dialog.close()
  }
 
+ $('lang').addEventListener('click',labels)
  labels()
 })()

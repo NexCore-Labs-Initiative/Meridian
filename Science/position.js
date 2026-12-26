@@ -5,6 +5,7 @@ const labZone=n=>Object.keys(labGroups).find(zone=>labGroups[zone].includes(n))
 let requestId=0
 function resetFix(){
  requestId++
+ $('location').hidden=true
  $('locate').disabled=false
  $('dot').replaceChildren()
  $('nearby').replaceChildren()
@@ -31,7 +32,7 @@ function projectFix({latitude,longitude,accuracy}){
 function showFix(coords){
  const match=projectFix(coords)
  if(!match){
-  $('fix').textContent='القراءة خارج نطاق الرسم أو دقتها منخفضة. اختر مدخلًا أو امسح لوحة مختبر.'
+  $('fix').textContent=L('القراءة خارج نطاق الرسم أو دقتها منخفضة. اختر مدخلًا أو امسح لوحة مختبر.','Outside the plan or low accuracy. Choose an entrance or scan a sign.')
   return
  }
  const {r,nearby,accuracy}=match
@@ -42,34 +43,36 @@ function showFix(coords){
  const doors=nearby.filter(p=>p.type==='door')
  const [first,second]=doors
  const suggest=accuracy<=20&&first.distance<=40&&second.distance-first.distance>2*accuracy+10
- $('fix').textContent='قراءة واحدة · دقة الجهاز نحو '+Math.ceil(accuracy)+' م. المسافات مستقيمة تقريبية ولا تشمل خطأ المعايرة. '+(suggest?'تأكد من المدخل قبل اعتماده.':'لا يمكن ترجيح مدخل بثقة. اختر يدويًا أو امسح لوحة.')
+ $('fix').textContent=ar?'قراءة واحدة · دقة الجهاز نحو '+Math.ceil(accuracy)+' م. المسافات مستقيمة تقريبية ولا تشمل خطأ المعايرة. '+(suggest?'تأكد من المدخل قبل اعتماده.':'لا يمكن ترجيح مدخل بثقة. اختر يدويًا أو امسح لوحة.'):'Device accuracy ≈ '+Math.ceil(accuracy)+' m. Approximate straight-line distances. '+(suggest?'Confirm the entrance.':'Choose manually or scan a sign.')
  if(suggest){
-  $('useDoor').textContent='ابدأ من '+first.code
+  $('useDoor').textContent=L('ابدأ من ','Start at ')+first.code
   $('useDoor').hidden=false
   $('useDoor').onclick=()=>useStart(first.code)
  }
  for(const p of [...doors.slice(0,2),nearby.find(p=>p.type==='mark'),nearby.find(p=>p.type==='stairs'),nearby.find(p=>p.type==='room')]){
   const label=document.createElement('small')
-  label.textContent=p.name+' · '+p.code+' ≈ '+Math.round(p.distance)+' م'
+  label.textContent=nameOf(p)+' · '+p.code+' ≈ '+Math.round(p.distance)+L(' م',' m')
   $('nearby').append(label)
  }
 }
-$('forget').onclick=resetFix
+$('forget').onclick=()=>{resetFix();render()}
 $('locate').onclick=()=>{
  resetFix()
+ $('location').hidden=false
+ setSheet('medium');render()
  const token=requestId
  if(!isSecureContext||!navigator.geolocation){
-  $('fix').textContent='الموقع غير متاح. افتح عبر HTTPS أو localhost أو اختر البداية يدويًا.'
+  $('fix').textContent=L('الموقع غير متاح. افتح عبر HTTPS أو localhost أو اختر البداية يدويًا.','Use HTTPS or localhost, or choose manually.')
   return
  }
  $('locate').disabled=true
  $('forget').hidden=false
- $('fix').textContent='جارٍ تحديد موقعك لمرة واحدة…'
+ $('fix').textContent=L('جارٍ تحديد موقعك لمرة واحدة…','Checking your location…')
  function finish(fix){
   if(token!==requestId)return
   $('locate').disabled=false
   if(fix)showFix(fix.coords)
-  else $('fix').textContent='تعذّر تحديد الموقع. تحقّق من الإذن أو اختر البداية يدويًا.'
+  else $('fix').textContent=L('تعذّر تحديد الموقع. تحقّق من الإذن أو اختر البداية يدويًا.','Check location permission or choose manually.')
  }
  try{navigator.geolocation.getCurrentPosition(finish,()=>finish(null),{enableHighAccuracy:true,timeout:10000,maximumAge:0})}
  catch{finish(null)}

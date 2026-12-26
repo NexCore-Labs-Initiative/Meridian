@@ -50,6 +50,8 @@ const labGroups={Q1:[17,19,23],Q2:[24,26,27]}
 const labNumbers=Object.values(labGroups).flat()
 const labOptions=new Map(labNumbers.map(number=>['lab'+number,number]))
 function syncLab(){
+ closeSearch()
+ if($('panel').dataset.size==='mini')setSheet('medium')
  lab=labOptions.get(list[1].value)??null
  $('query').value=lab?'Lab '+lab:''
  $('lookupError').textContent=''
@@ -60,13 +62,13 @@ function selectLab(number){
  $('query').blur()
 }
 $('lookup').onsubmit=e=>{
- e.preventDefault()
+ e.preventDefault();closeSearch()
  const input=$('query').value.trim().replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632))
  const match=input.match(/^(?:lab|مختبر)?[ -]*([0-9]+)$/i)
  if(match&&labNumbers.includes(Number(match[1])))selectLab(Number(match[1]))
  else{
   list[1].value='';lab=null;render()
-  $('lookupError').textContent='المختبر غير مسجّل. اختر رقمًا من القائمة أدناه.'
+  $('lookupError').textContent=L('المختبر غير مسجّل.','Lab not found.')
  }
 }
 for(const number of labNumbers){
@@ -95,38 +97,26 @@ function directions(nodes){
   const [[x0,y0],[x,y],[x1,y1]]=nodes.slice(i-1,i+2).map(key=>graph.points.get(key).xy)
   const cross=(x-x0)*(y1-y)-(y-y0)*(x1-x)
   const dot=(x-x0)*(x1-x)+(y-y0)*(y1-y)
-  const landmark=pin?pin.name+' ('+pin.code+')':''
+  const landmark=pin?nameOf(pin)+' ('+pin.code+')':''
   if(Math.abs(Math.atan2(cross,dot))>Math.PI/3){
-   const turn=cross>0?'انعطف يمينًا':'انعطف يسارًا'
-   steps.push(turn+(landmark?' قرب '+landmark:crossings?' عند التقاطع رقم '+crossings:' عند المنعطف'))
+   const turn=cross>0?L('انعطف يمينًا','Turn right'):L('انعطف يسارًا','Turn left')
+   steps.push(turn+(landmark?L(' قرب ',' near ')+landmark:crossings?L(' عند التقاطع رقم ',' at junction ')+crossings:L(' عند المنعطف',' at the bend')))
    crossings=0
-  }else if(landmark)steps.push('مرّ بجانب '+landmark)
+  }else if(landmark)steps.push(L('مرّ بجانب ','Pass ')+landmark)
  }
  return steps
 }
 function render(){
  Array.from($('labs').children).forEach((btn,i)=>btn.ariaPressed=String(lab===labNumbers[i]))
  const zone=Object.keys(labGroups).find(k=>labGroups[k].includes(lab))
- $('labNote').textContent=lab?'Lab '+lab+' · '+zone+' · '+(zone==='Q1'?'المبنى الأيسر':'المبنى الأيمن')+' · توزيع مؤقت، وموقع الباب غير مؤكد.':'اختر مختبرًا لتوجيهك إلى منطقته. توزيع الأرقام مؤقت، ومواقع الأبواب غير مؤكدة.'
  const a=find(list[0].value),b=find(zone||list[1].value)
  const route=a?.node&&b?.node?routesFrom(graph,a.node)(b.node):null
- $('msg').textContent=!a?'اختر بداية ثم وجهة من الخريطة أو القائمتين. يمكنك الضغط على رمز مختبر لاختيار منطقته.':
- !b?'البداية · '+a.name+' — اختر الوجهة.':!route?'اتصال هذا المدخل بالممر غير مؤكد. لم يُرسم مسار.':
- a===b?'البداية والوجهة متطابقتان.':'معاينة تقريبية بين أقرب نقاط الممر · '+route.nodes.map(k=>pins.find(p=>p.node===k)?.name).filter(Boolean).join(' ← ')+([a,b].some(p=>p.type==='room')?' · موقع الباب غير محدد.':'')
- if(lab){
-  const target='Lab '+lab+' · '+zone
-  if(!a)$('msg').textContent='اختر مدخلًا من الخريطة أو قائمة «من» لعرض المسار إلى '+target
-  else if(route){
-   const via=directions(route.nodes)
-   $('msg').textContent=(a===b?'البداية في المنطقة نفسها': ['ابدأ من '+a.name+' ('+a.code+')',...via,'منطقة '+target].join(' ← '))+' · ينتهي الخط عند الممر المقابل للمنطقة المؤقتة. موضع الباب غير مؤكد.'
-  }
- }
- if(route?.links.includes(stepEdge))$('msg').textContent+=' · تنبيه: درجة بسيطة عند الوصلة الغربية.'
+ updatePanel(a,b,route,zone)
  $('drawing').innerHTML=floorPlan(a,b,route,lab,zone)
 }
-$('clear').onclick=()=>{resetFix();list.forEach(s=>s.value='');syncLab();view(1);render()}
-const svg=$('map')
-let zoom=1,cx=522.5,cy=264.5,drag
+$('clear').onclick=()=>{manualOpen=false;resetFix();list.forEach(s=>s.value='');syncLab();view(1);render()}
+const svg=$('plan')
+let zoom=1,cx=522.5,cy=264.5,mapDrag
 function view(z){
  zoom=Math.max(1,Math.min(5,z))
  const w=1045/zoom,h=529/zoom
@@ -141,9 +131,12 @@ function fitRoute(){
  if(svg.clientWidth>680)return
  const line=$('routeLine')
  if(!line)return
- const box=line.getBBox()
- cx=box.x+box.width/2;cy=box.y+box.height/2
- view(Math.min(2.35,1045/(box.width+205),Math.max(529,1045*svg.clientHeight/svg.clientWidth)/(box.height+146)))
+ const bounds=[line,...svg.querySelectorAll('.pin[aria-pressed=true]')].map(el=>el.getBBox())
+ const left=Math.min(...bounds.map(b=>b.x)),right=Math.max(...bounds.map(b=>b.x+b.width))
+ const top=Math.min(...bounds.map(b=>b.y)),bottom=Math.max(...bounds.map(b=>b.y+b.height))
+ cx=(left+right)/2;cy=(top+bottom)/2
+ const unit=Math.min(svg.clientWidth/1045,svg.clientHeight/529)
+ view(Math.min(2.35,svg.clientWidth/unit/(right-left+65),svg.clientHeight/unit/(bottom-top+65)))
 }
 const fingers=new Map()
 function gesture(){
@@ -165,7 +158,7 @@ svg.onwheel=e=>{
 svg.onpointerdown=e=>{
  if(e.button!==0)return
  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
- drag=fingers.size===1?{...gesture(),code:e.target.closest('.pin')?.dataset}:null
+ mapDrag=fingers.size===1?{...gesture(),code:e.target.closest('.pin')?.dataset}:null
  svg.setPointerCapture(e.pointerId)
 }
 svg.onpointermove=e=>{
@@ -173,14 +166,15 @@ svg.onpointermove=e=>{
  const before=gesture()
  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
  const after=gesture()
- if(drag&&Math.hypot(after.x-drag.x,after.y-drag.y)>5)drag=null
+ if(mapDrag&&Math.hypot(after.x-mapDrag.x,after.y-mapDrag.y)>5)mapDrag=null
  scaleAt(before.d>1?zoom*after.d/before.d:zoom,before,after)
 }
 svg.onpointerup=e=>{
- if(fingers.delete(e.pointerId)&&drag?.code)activate(drag.code)
- drag=null
+ if(fingers.delete(e.pointerId)&&mapDrag?.code)activate(mapDrag.code)
+ mapDrag=null
 }
-svg.onpointercancel=svg.onlostpointercapture=e=>{if(fingers.delete(e.pointerId))drag=null}
+svg.onpointercancel=svg.onlostpointercapture=e=>{if(fingers.delete(e.pointerId))mapDrag=null}
 function activate(data){if(data.lab)selectLab(+data.lab);else if(data.code)choose(data.code)}
 svg.onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.matches('.pin')){e.preventDefault();activate(e.target.dataset)}}
+bindUI()
 render()

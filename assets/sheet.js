@@ -12,7 +12,7 @@ $('sheet').onclick=()=>{
 }
 let drag
 grip.onpointerdown=e=>{
- if(!e.isPrimary||e.button!==0||e.target.closest('#end')||!matchMedia('(max-width:720px)').matches)return
+ if(!e.isPrimary||e.button!==0||e.target.closest('#end,#clear')||!matchMedia('(max-width:720px)').matches)return
  e.target.setPointerCapture(e.pointerId)
  drag={y:e.clientY,height:panel.offsetHeight,id:e.pointerId}
 }
