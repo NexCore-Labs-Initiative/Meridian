@@ -27,7 +27,11 @@
 <svg width=22 height=22 stroke=currentColor stroke-width="1.7" fill=none><circle cx=9 cy=9 r="6.5"/><path d="M14 14l6 6"/></svg>
 <input type=search id=query autocomplete=off enterkeyhint=search>
 <button type=button id=scan><svg width=23 height=23 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.7"><path d="M3 8V5h5l2-2h4l2 2h5v14H3V8Z"/><circle cx="12" cy="12" r="4"/></svg><span hidden id=scanText></span></button>
-<button type=button id=lang></button><div id=results></div><div id=lookupError role=alert></div></form>
+<button type="button" id="lang" aria-label="Switch to Arabic" title="Switch to Arabic">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true" focusable="false">
+<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>
+</svg>
+</button><div id=results></div><div id=lookupError role=alert></div></form>
 <div class=row><nav id=tabs><span id=ground>Ground</span><button id=locate></button></nav>
 <button id=layers aria-expanded=false aria-controls=menu><svg width=19 height=19 viewBox="0 0 24 24" stroke=currentColor stroke-width="1.6" fill=none><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span id=layerName></span></button></div>
 <div id=menu hidden>

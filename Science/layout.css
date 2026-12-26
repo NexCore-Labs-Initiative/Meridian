@@ -48,3 +48,4 @@
  .selected #map{top:140px;bottom:calc(var(--bottom) + 72px)}
  #grip{top:0}
 }
+#lang{min-width:44px;min-height:44px}
