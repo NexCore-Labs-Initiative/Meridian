@@ -1,3 +1,5 @@
+> **Science pilot** · [دليل تشغيل نسخة كلية العلوم محليًا](https://github.com/NexCore-Labs-Initiative/Meridian/tree/main/Science#readme) · The Science folder is for local testing only. The links below refer to the fictional demo.
+
 <p align="center">
   <img src="brand/Meridian-Logo-Kit/Meridian-Lockup-Ink.png" width="320" alt="Meridian">
 </p>

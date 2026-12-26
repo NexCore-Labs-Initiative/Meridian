@@ -1,0 +1,69 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>كلية العلوم · Meridian</title>
+<link rel=stylesheet href="../docs/phase04/MAB-02/fonts/fonts.css">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1580px;background:#0c0d10;color:#eceae4;font:16px/1.6 Figtree,sans-serif;padding:0 3vw}
+header,.row,footer,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid #eceae422;justify-content:space-between}
+b{font:500 32px Newsreader;letter-spacing:-1px}small,p,footer{color:#aaaead}h1{font-size:24px;margin:0}
+button,select{font:inherit;color:inherit;border:1px solid #eceae430;background:#1c1f24;padding:7px 14px;border-radius:8px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#c5ccd4;color:#0c0d10}
+button:focus-visible,select:focus-visible,g:focus-visible{outline:2px solid #9aabba}
+#stage{margin-top:18px;background:#101216;border:1px solid #eceae424;border-radius:16px;overflow:hidden;position:relative}
+svg{display:block;width:100%;direction:ltr;touch-action:none;user-select:none;cursor:grab}
+text{font:16px Figtree,sans-serif;text-anchor:middle;fill:#aaaead;pointer-events:none}
+.pin{cursor:pointer}.pin text{font:500 15px 'IBM Plex Mono',monospace;fill:#0c0d10}
+.pin:hover rect,.active rect{stroke:white;stroke-width:3}
+#tools{position:absolute;bottom:12px;left:12px;direction:ltr;display:flex;gap:4px}
+.legend{font-size:14px;padding:12px 0;gap:20px}
+.legend span:before{content:'';display:inline-block;width:10px;height:10px;margin-left:6px;background:var(--c);border-radius:3px}
+section{padding:15px;background:#16181c;border-radius:12px}
+label{display:flex;align-items:center;gap:10px;flex:1}select{flex:1;min-width:0;max-width:100%}
+p{margin:10px 0 0}footer{justify-content:space-between;font-size:14px;margin:12px 0}a{color:#c5ccd4}
+@media(max-width:850px){svg{height:52dvh}label{flex-basis:100%}header{gap:6px}h1{font-size:20px}.legend{gap:8px}button{font-size:14px;padding:8px}b{font-size:26px}}
+
+[hidden]{display:none!important}
+nav,#labs{display:flex;gap:6px;flex-wrap:wrap}
+#directory{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#labs button{direction:ltr;font:14px 'IBM Plex Mono',monospace;padding:8px 12px}
+#directory small{flex-basis:100%}
+#labs button[aria-pressed=true]{background:#91d6a4}
+
+#lookup{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+#query{flex:1;min-width:0;background:#101216;border:1px solid #eceae438;border-radius:8px;color:#eceae4;font:16px Figtree,sans-serif;padding:12px}
+#lookup button{background:#c5ccd4;color:#0c0d10}
+#lookupError{color:#ef928b}
+#msg{color:#eceae4}
+
+#location{margin-top:12px;padding:10px 14px}
+#nearby{display:flex;flex-wrap:wrap;gap:8px}
+#fix{font-size:14px;margin:5px 0}
+#useDoor,#accept{background:#c5ccd4;color:#0c0d10}
+dialog{background:#16181c;color:#eceae4;border:1px solid #eceae433;border-radius:16px;width:min(94vw,470px);max-height:90dvh}
+dialog::backdrop{background:#000b}
+dialog video,dialog canvas{width:100%;aspect-ratio:3.5;object-fit:cover}
+dialog button,dialog select{margin:5px 0}
+</style>
+<header><div><h1>كلية العلوم · الأرضي</h1><small>جامعة السلطان قابوس · مخطط تجريبي غير رسمي</small></div>
+<nav aria-label="الطابق"><button aria-pressed=true>الأرضي</button><button aria-pressed=false>الأول</button><button aria-pressed=false>الثاني</button></nav><div id=compare style="display:none"><button id=base aria-pressed=false>طابق مع الرسم</button><button id=orig aria-pressed=false>رسم الأرضي</button></div><b>Meridian</b></header>
+<section id=location><div class=row><button id=locate>موقعي</button><button id=scan><span id=scanText></span></button><button hidden id=useDoor></button><button hidden id=forget>إخفاء موقعي</button></div>
+<div id=fix role=status>معايرة تجريبية للمداخل الخارجية فقط · لا يحدد الموقع الطابق</div><div id=nearby></div></section>
+<div id=stage><svg id=map viewBox="0 0 1045 529" aria-label="مخطط تقريبي للطابق الأرضي">
+<image id=photo width="1045" height="529" opacity="0"/>
+<g id=drawing></g><g id=dot pointer-events="none"></g></svg>
+<div id=tools><button id=minus aria-label="تصغير">−</button><button id=fit>احتواء</button><button id=plus aria-label="تكبير">+</button></div></div>
+<div id=ground><div class=legend><span style="--c:#ef928b">مداخل</span><span style="--c:#7eb4ec">ممرات</span><span style="--c:#f1d078">درج · L معه مصعد</span><span style="--c:#91d6a4">مناطق قاعات</span><span style="--c:#c4a2f6">معالم</span></div>
+<section><form id=lookup><input type=search id=query dir=auto placeholder="ابحث عن مختبر · Lab 17" aria-label="رقم المختبر" autocomplete=off><button>اعرض المسار</button></form><div role=alert id=lookupError></div><div class=row><label>من<select id=start></select></label><label>إلى<select id=end></select></label><button id=clear>مسح الاختيار</button></div>
+<p role=status id=msg></p></section>
+<section id=directory><strong>مختبرات الأرضي المحتملة</strong><div id=labs dir=ltr></div><small id=labNote role=status></small></section></div><p id=upper hidden>الممران الطوليان فقط · لم تُحدّد بعد الممرات العرضية أو الأبواب أو نقاط الانتقال في هذا الطابق.</p><footer>الرموز مؤقتة والمسارات للمراجعة فقط</footer>
+<dialog id=scanner aria-labelledby=scanTitle>
+<div class=row><h2 id=scanTitle></h2><button id=exitScan>×</button></div>
+<p id=scanHelp></p>
+<video id=feed playsinline muted autoplay hidden></video><canvas id=still hidden width=560 height=160></canvas>
+<button id=capture hidden></button><p role=status id=feedback></p>
+<button id=accept hidden></button>
+<div class=row><button id=camera></button><button id=upload></button><input type=file hidden id=photo accept="image/*"></div>
+<hr><p id=tryLabel></p><div class=row><select id=example dir=ltr></select><button id=trySign></button></div>
+<small id=signs hidden></small>
+</dialog>
+<script src="../docs/phase04/MAB-02/routing.js"></script><script src="science.js"></script><script src="position.js"></script><script src="reader.js"></script><script src="scan.js"></script></html>
