@@ -1,6 +1,6 @@
 # مبنى فناء النخيل · MAB 02
 
-[المخطط التفاعلي](index.html) · [الأرضي](ground.png) · [الأول](first.png) · [التصميم السابق](../README.md)
+[المخطط التفاعلي](../../../index.html) · [الأرضي](ground.png) · [الأول](first.png) · [التصميم السابق](../README.md)
 
 ## واجهة الخريطة · Phase 06
 
@@ -10,7 +10,7 @@
 
 Open the map with no preset trip. Choose a room and a start in either order. Scan first to explore from a confirmed door. Use Layers for distances and route visibility. Swipe the phone sheet or tap Details for directions and accessibility options.
 
-افتح index.html محلياً. اختر A-204 من المواقف وجرّب الدرج ثم المصعد. كرّر التجربة بعد إخفاء الخط. هل تتذكّر أي الرواقين يوصلك إلى المصعد؟
+افتح ملف index.html من جذر المستودع محلياً. اختر A-204 من المواقف وجرّب الدرج ثم المصعد. كرّر التجربة بعد إخفاء الخط. هل تتذكّر أي الرواقين يوصلك إلى المصعد؟
 
 ## أساس الرسم
 
@@ -48,8 +48,8 @@ The fictional map has no GPS anchors. For a mapped site, populate `building.arri
 
 ### تحديد الموقع من لوحة قاعة · Room sign OCR
 
-قبل اختيار الوجهة أو بعدها، اضغط أيقونة المسح في الأعلى. افتح [لوحة تجريبية](signs.html) على شاشة ثانية. وسّط الرمز كاملاً في الإطار الفاتح وثبّت الهاتف حتى تتطابق قراءتان تلقائيتان. بعد خمس ثوانٍ دون تطابق يظهر «اقرأ الرمز» مع استمرار المسح. تحقّق من الباب والطابق قبل التأكيد. يمكنك أيضاً اختيار صورة أو تجربة لوحة جاهزة. لا تُرسل الصور إلى خادم. هذه قراءة لموضع اللوحة عند المسح فقط وليست تتبعاً مستمراً.
+قبل اختيار الوجهة أو بعدها، اضغط أيقونة المسح في الأعلى. افتح [لوحة تجريبية](../../../signs.html) على شاشة ثانية. وسّط الرمز كاملاً في الإطار الفاتح وثبّت الهاتف حتى تتطابق قراءتان تلقائيتان. بعد خمس ثوانٍ دون تطابق يظهر «اقرأ الرمز» مع استمرار المسح. تحقّق من الباب والطابق قبل التأكيد. يمكنك أيضاً اختيار صورة أو تجربة لوحة جاهزة. لا تُرسل الصور إلى خادم. هذه قراءة لموضع اللوحة عند المسح فقط وليست تتبعاً مستمراً.
 
-Tap **Scan sign** before or after choosing a destination. Two consecutive matches pause scanning for confirmation. After five seconds without a match, **Read sign** becomes available while automatic scanning continues. For live capture use a supported browser on HTTPS or localhost with camera permission. Display [one fictional sign](signs.html) on a second device. Fill the frame with the light area and keep the full code visible. A photo or the built-in sample also works. Confirm the door and floor to route from that door. Cancel to preserve the trip.
+Tap **Scan sign** before or after choosing a destination. Two consecutive matches pause scanning for confirmation. After five seconds without a match, **Read sign** becomes available while automatic scanning continues. For live capture use a supported browser on HTTPS or localhost with camera permission. Display [one fictional sign](../../../signs.html) on a second device. Fill the frame with the light area and keep the full code visible. A photo or the built-in sample also works. Confirm the door and floor to route from that door. Cancel to preserve the trip.
 
 The local reader matches isolated glyphs on the 14 MAB signs. It is designed for upright, dark monospaced letters on light paper. Glare, clutter, different fonts and perspective can cause missed or incorrect matches. The building graph supplies the floor. No GPS or remote OCR service is used. Run `node tests/signs.cjs` from the repository root for synthetic image and camera tests.

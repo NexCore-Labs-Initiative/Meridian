@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
-const graph = require('../docs/phase04/MAB-02/building')
-const routesFrom = require('../docs/phase04/MAB-02/routing')
+const graph = require('../assets/building')
+const routesFrom = require('../assets/routing')
 const doors = [...graph.points.keys()].filter(key => /^(A|LAB)-/.test(key))
 assert.equal(doors.length,14)
 let count = 0

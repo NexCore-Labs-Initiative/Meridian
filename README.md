@@ -10,7 +10,7 @@
 
 **NexCore Labs · Phase 06 · Map interface and automatic sign scanning**
 
-**[افتح الخريطة على الهاتف · Open the map](https://nexcore-labs-initiative.github.io/Meridian/docs/phase04/MAB-02/index.html)** · **[اعرض اللوحات على اللابتوب · Display room signs](https://nexcore-labs-initiative.github.io/Meridian/docs/phase04/MAB-02/signs.html)**
+**[افتح الخريطة على الهاتف · Open the map](https://nexcore-labs-initiative.github.io/Meridian/)** · **[اعرض اللوحات على اللابتوب · Display room signs](https://nexcore-labs-initiative.github.io/Meridian/signs.html)**
 
 Practise the route to a classroom door before your first visit. Choose a starting point, follow landmarks across two floors, and see how the route changes when you take a wrong turn.
 
@@ -43,7 +43,7 @@ Practise the route to a classroom door before your first visit. Choose a startin
 
 ### جرّب المسح التلقائي
 
-1. افتح [لوحات القاعات](https://nexcore-labs-initiative.github.io/Meridian/docs/phase04/MAB-02/signs.html) على شاشة ثانية واعرض **A-101**. افتح [الخريطة](https://nexcore-labs-initiative.github.io/Meridian/docs/phase04/MAB-02/index.html) على الهاتف وابحث عن **A-204**.
+1. افتح [لوحات القاعات](https://nexcore-labs-initiative.github.io/Meridian/signs.html) على شاشة ثانية واعرض **A-101**. افتح [الخريطة](https://nexcore-labs-initiative.github.io/Meridian/) على الهاتف وابحث عن **A-204**.
 2. اضغط أيقونة الكاميرا في شريط البحث واسمح باستخدامها. وسّط رمزًا واحدًا كاملًا داخل الإطار وتجنّب انعكاس الضوء.
 3. يفحص التطبيق إطارًا جديدًا كل 400 مللي ثانية تقريبًا. عند تطابق قراءتين متتاليتين تتوقف الكاميرا ويظهر رمز الباب والطابق. بعد **5 ثوانٍ** بلا تطابق يظهر زر **اقرأ الرمز** للالتقاط اليدوي مع استمرار المسح التلقائي.
 4. راجع النتيجة ثم اضغط **تأكيد موقعي وحساب المسار**. إذا مسحت قبل اختيار الوجهة، اضغط **تأكيد موقعي** فقط. أغلق نافذة المسح لإلغاء النتيجة دون تغيير موقعك أو رحلتك.
@@ -52,10 +52,10 @@ Practise the route to a classroom door before your first visit. Choose a startin
 
 ### تشغيل الخريطة
 
-نزّل المستودع كاملاً وفك الضغط أو استنسخه باستخدام Git. افتح [ملف الخريطة](docs/phase04/MAB-02/index.html) محلياً من المسار التالي، ثم اختر **العربية** في الشريط العلوي.
+نزّل المستودع كاملاً وفك الضغط أو استنسخه باستخدام Git. افتح [ملف الخريطة](index.html) محلياً من المسار التالي، ثم اختر **العربية** في الشريط العلوي.
 
 ```text
-docs/phase04/MAB-02/index.html
+index.html
 ```
 
 احتفظ بالملفات المجاورة ومجلد الخطوط في أماكنها. تعمل الخريطة دون خادم أو اتصال بالإنترنت بعد التنزيل، ودون تسجيل دخول أو إذن موقع. يعرض GitHub الشيفرة عند فتح رابط HTML مباشرة.
@@ -87,16 +87,16 @@ The dark map opens on the full ground floor with no preset start or destination.
 
 ### Try automatic sign scanning
 
-1. Display **A-101** on a second screen using the [sign gallery](https://nexcore-labs-initiative.github.io/Meridian/docs/phase04/MAB-02/signs.html). Open the [map](https://nexcore-labs-initiative.github.io/Meridian/docs/phase04/MAB-02/index.html) on your phone and search for **A-204**.
+1. Display **A-101** on a second screen using the [sign gallery](https://nexcore-labs-initiative.github.io/Meridian/signs.html). Open the [map](https://nexcore-labs-initiative.github.io/Meridian/) on your phone and search for **A-204**.
 2. Tap the camera in the search bar and allow camera access. Keep one full code upright in the frame and avoid glare.
 3. The reader checks a fresh frame about every 400 ms. Two consecutive matches stop the camera and show the door and floor. After **5 seconds** without a match, **Read sign** appears for manual capture while automatic scanning continues.
 4. Check the result before tapping **Confirm and route**. If you scanned first, use **Confirm position** and choose a destination later. Closing the scanner discards the result and preserves your trip.
 
-The [on-device reader](docs/phase04/MAB-02/sign-reader.js) recognizes the 14 sample signs. Images stay on your device. The floor comes from the matched door record. Each scan fixes a single position without continuously tracking movement. For live video use HTTPS or localhost with camera permission. You can also choose a photo or try a built-in sign.
+The [on-device reader](assets/sign-reader.js) recognizes the 14 sample signs. Images stay on your device. The floor comes from the matched door record. Each scan fixes a single position without continuously tracking movement. For live video use HTTPS or localhost with camera permission. You can also choose a photo or try a built-in sign.
 
 ### Run locally
 
-Clone the repository or extract the full ZIP. Open [docs/phase04/MAB-02/index.html](docs/phase04/MAB-02/index.html) from disk with its sibling scripts and fonts intact. GitHub displays HTML source. The local map needs no build, server, sign-in, GPS permission or network connection after download.
+Clone the repository or extract the full ZIP. Open [index.html](index.html) from disk with its sibling scripts and fonts intact. GitHub displays HTML source. The local map needs no build, server, sign-in, GPS permission or network connection after download.
 
 ### Try a wrong turn
 
@@ -137,13 +137,13 @@ Estimated seconds are rounded up after dividing horizontal metres by 1.2 m/s and
 
 | Phase | What to explore |
 | --- | --- |
-| 01 · First-person demo | [Original courtyard](Meridian.html) · [Preview](view.jpg). Open locally in a WebGL browser. Walk with WASD or arrows and drag to look. Aim for the ring just right of the central pillar. |
+| 01 · First-person demo | [Original courtyard](docs/phase01/Meridian.html) · [Preview](docs/phase01/view.jpg). Open locally in a WebGL browser. Walk with WASD or arrows and drag to look. Aim for the ring just right of the central pillar. |
 | 02 · Feasibility | Desktop testing informed the choice of Three.js for 3D. The 2D map runs independently of the 3D library. |
 | 03 · Requirements | [العربية](docs/SRS.ar.md) · [English](docs/SRS.en.md). These describe the intended product, including future features. |
 | 04 · Architecture | [MAB 01](docs/phase04/README.md) · [MAB 02](docs/phase04/MAB-02/README.md) · [Earlier elevation study](docs/phase04/MAB-02/architecture.html). MAB 02 is the current design. |
-| 05 · Navigation | [Building data](docs/phase04/MAB-02/building.js) · [Routing](docs/phase04/MAB-02/routing.js) · [Walk state](docs/phase04/MAB-02/navigation.js) · [Directions](docs/phase04/MAB-02/guidance.js) · [Map](docs/phase04/MAB-02/plan.js) · [Gestures](docs/phase04/MAB-02/controls.js) |
+| 05 · Navigation | [Building data](assets/building.js) · [Routing](assets/routing.js) · [Walk state](assets/navigation.js) · [Directions](assets/guidance.js) · [Map](assets/plan.js) · [Gestures](assets/controls.js) |
 
-**Phase 06 · الواجهة والمسح التلقائي** — [Map styles](docs/phase04/MAB-02/map-ui.css) · [Trip sheet](docs/phase04/MAB-02/sheet.js) · [Location](docs/phase04/MAB-02/location.js) · [Scanner](docs/phase04/MAB-02/scanner.js) · [Sample signs](docs/phase04/MAB-02/signs.html)
+**Phase 06 · الواجهة والمسح التلقائي** — [Map styles](assets/map-ui.css) · [Trip sheet](assets/sheet.js) · [Location](assets/location.js) · [Scanner](assets/scanner.js) · [Sample signs](signs.html)
 
 **Review checkpoint.** Development is paused for feedback. The original 3D courtyard is a separate experiment. Continuous walking through MAB 02, synchronized 2D/3D switching and real campus navigation remain outside this build.
 
@@ -173,4 +173,4 @@ node tests/signs.cjs
 
 ## Bundled software and fonts
 
-[Three.js r160 · MIT](THREE-LICENSE.txt) · [Figtree · OFL](docs/phase04/MAB-02/fonts/figtree-LICENSE.txt) · [Newsreader · OFL](docs/phase04/MAB-02/fonts/newsreader-LICENSE.txt) · [IBM Plex Mono · OFL](docs/phase04/MAB-02/fonts/ibmplexmono-LICENSE.txt)
+[Three.js r160 · MIT](docs/phase01/THREE-LICENSE.txt) · [Figtree · OFL](assets/fonts/figtree-LICENSE.txt) · [Newsreader · OFL](assets/fonts/newsreader-LICENSE.txt) · [IBM Plex Mono · OFL](assets/fonts/ibmplexmono-LICENSE.txt)

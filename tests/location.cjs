@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
-const match=require('../docs/phase04/MAB-02/location')
+const match=require('../assets/location')
 const zone={verified:true,node:'west',latitude:0,longitude:0,radius:15}
 const fix={latitude:0,longitude:0,accuracy:4}
 assert.equal(match(fix,[zone]),'west')
@@ -8,7 +8,7 @@ assert.equal(match({...fix,accuracy:35},[zone]),null)
 assert.equal(match({...fix,latitude:.00012},[zone]),null)
 assert.equal(match(fix,[zone,{...zone,node:'south'}]),null)
 assert.equal(match(fix,[]),null)
-const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../docs/phase04/MAB-02/index.html')).href
+const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../index.html')).href
 ;(async()=>{
  const browser=await chromium.launch({channel:'msedge'})
  try{

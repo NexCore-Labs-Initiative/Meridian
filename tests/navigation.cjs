@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
-const nav=require('../docs/phase04/MAB-02/navigation')
-const graph=require('../docs/phase04/MAB-02/building')
+const nav=require('../assets/navigation')
+const graph=require('../assets/building')
 let count=0
 for(const start of graph.starts)for(const dest of graph.points.keys()){
   if(!/^(A|LAB)-/.test(dest))continue

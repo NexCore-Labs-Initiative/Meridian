@@ -1,6 +1,6 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
-const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../docs/phase04/MAB-02/index.html')).href
+const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../index.html')).href
 ;(async()=>{
  const browser=await chromium.launch({channel:'msedge'})
  try{
