@@ -10,7 +10,7 @@
 
 تفتح الصفحة الرئيسية خريطة كلية العلوم التجريبية. اختر مدخلًا وابحث عن Lab 17. توزيع المختبرات ومواقع المداخل تقريبية وغير معتمدة. المسار ينتهي عند منطقة المختبر.
 
-The root [index.html](index.html) opens the unofficial College of Science pilot. The upper floors show only the two shared corridors. Entrance suggestions and lab zones need field verification.
+The root [index.html](index.html) opens the unofficial College of Science pilot. Only the ground floor is shown. Lab labels identify provisional groups, not individual doors. Entrance suggestions and lab zones need field verification.
 
 ## فناء النخيل · Palm Court demo
 

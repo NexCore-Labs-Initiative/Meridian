@@ -13,7 +13,6 @@ function resetFix(){
  $('fix').textContent='معايرة تجريبية للمداخل الخارجية فقط · لا يحدد الموقع الطابق'
 }
 function useStart(code){
- if(floor)floors[0].click()
  list[0].value=code
  list[0].onchange()
 }
@@ -35,7 +34,8 @@ function showFix(coords){
   $('fix').textContent='القراءة خارج نطاق الرسم أو دقتها منخفضة. اختر مدخلًا أو امسح لوحة مختبر.'
   return
  }
- const {px,py,r,nearby,accuracy}=match
+ const {r,nearby,accuracy}=match
+ const [px,py]=mapPosition(match.px,match.py)
  view(1);render()
  $('dot').innerHTML='<g transform="translate('+px+' '+py+')"><circle r="'+r+'" fill="#429dff30" stroke="#68afff"/><circle r="7" fill="#227bd8" stroke="white" stroke-width="2"/></g>'
  $('forget').hidden=false
@@ -56,7 +56,6 @@ function showFix(coords){
 }
 $('forget').onclick=resetFix
 $('locate').onclick=()=>{
- if(floor)floors[0].click()
  resetFix()
  const token=requestId
  if(!isSecureContext||!navigator.geolocation){

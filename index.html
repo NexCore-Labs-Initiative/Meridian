@@ -13,18 +13,23 @@ button:focus-visible,select:focus-visible,g:focus-visible{outline:2px solid #9aa
 #stage{margin-top:18px;background:#101216;border:1px solid #eceae424;border-radius:16px;overflow:hidden;position:relative}
 svg{display:block;width:100%;direction:ltr;touch-action:none;user-select:none;cursor:grab}
 text{font:16px Figtree,sans-serif;text-anchor:middle;fill:#aaaead;pointer-events:none}
-.pin{cursor:pointer}.pin text{font:500 15px 'IBM Plex Mono',monospace;fill:#0c0d10}
-.pin:hover rect,.active rect{stroke:white;stroke-width:3}
+.pin{cursor:pointer}
+.pin:hover rect:first-of-type,.pin[aria-pressed=true] rect:first-of-type{stroke:#c5ccd4;stroke-width:1.6}
+#drawing .number{font:500 14px 'IBM Plex Mono',monospace;fill:#eceae4}
+#drawing .minor{font-size:11px}
+#drawing .landmark{font-size:13px;fill:#c1c0bb}
+#drawing .street{font-size:16px}
+#drawing #routeLine{pointer-events:none}
+.legend{justify-content:center;color:#aaaead}
 #tools{position:absolute;bottom:12px;left:12px;direction:ltr;display:flex;gap:4px}
 .legend{font-size:14px;padding:12px 0;gap:20px}
-.legend span:before{content:'';display:inline-block;width:10px;height:10px;margin-left:6px;background:var(--c);border-radius:3px}
 section{padding:15px;background:#16181c;border-radius:12px}
 label{display:flex;align-items:center;gap:10px;flex:1}select{flex:1;min-width:0;max-width:100%}
 p{margin:10px 0 0}footer{justify-content:space-between;font-size:14px;margin:12px 0}a{color:#c5ccd4}
 @media(max-width:850px){svg{height:52dvh}label{flex-basis:100%}header{gap:6px}h1{font-size:20px}.legend{gap:8px}button{font-size:14px;padding:8px}b{font-size:26px}}
 
 [hidden]{display:none!important}
-nav,#labs{display:flex;gap:6px;flex-wrap:wrap}
+#labs{display:flex;gap:6px;flex-wrap:wrap}
 #directory{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 #labs button{direction:ltr;font:14px 'IBM Plex Mono',monospace;padding:8px 12px}
 #directory small{flex-basis:100%}
@@ -51,22 +56,32 @@ dialog button,dialog select{margin:5px 0}
 #query{width:100%}
 @media(max-width:850px){
  header{padding:12px 0}header b{order:-1;font-size:22px}
- header nav{width:100%}header nav button{flex:1}
  #stage{margin-top:10px}svg{height:clamp(240px,37dvh,420px)}
  .legend{font-size:12px}#location{padding:10px}#fix{font-size:13px}
 }
+
+@media(max-width:680px){
+ #drawing .number{font-size:20px}
+ #drawing .minor{font-size:15px}
+ #drawing .landmark{font-size:15px}
+ #drawing .street{font-size:23px}
+ #tools{position:static;padding:0 10px 10px;justify-content:center}
+ #tools button{min-width:40px}
+ #stage svg{height:clamp(220px,33dvh,370px)}
+
+}
 </style>
 <header><div><h1>كلية العلوم · الأرضي</h1><small>جامعة السلطان قابوس · مخطط تجريبي غير رسمي</small></div>
-<nav aria-label="الطابق"><button aria-pressed=true>الأرضي</button><button aria-pressed=false>الأول</button><button aria-pressed=false>الثاني</button></nav><b>Meridian</b></header>
+<b>Meridian</b></header>
 <section id=location><div id=searchBar><div id=labSearch><form id=lookup><input type=search id=query dir=auto placeholder="ابحث عن مختبر · Lab 17" aria-label="رقم المختبر" autocomplete=off><button>اعرض المسار</button></form><div role=alert id=lookupError></div></div><div class=row><button id=locate>موقعي</button><button id=scan><span id=scanText></span></button><button hidden id=useDoor></button><button hidden id=forget>إخفاء موقعي</button></div>
 </div><div id=fix role=status>معايرة تجريبية للمداخل الخارجية فقط · لا يحدد الموقع الطابق</div><div id=nearby></div></section>
 <div id=stage><svg id=map viewBox="0 0 1045 529" aria-label="مخطط تقريبي للطابق الأرضي">
 <g id=drawing></g><g id=dot pointer-events="none"></g></svg>
 <div id=tools><button id=minus aria-label="تصغير">−</button><button id=fit>احتواء</button><button id=plus aria-label="تكبير">+</button></div></div>
-<div id=ground><div class=legend><span style="--c:#ef928b">مداخل</span><span style="--c:#7eb4ec">ممرات</span><span style="--c:#f1d078">درج · L معه مصعد</span><span style="--c:#91d6a4">مناطق قاعات</span><span style="--c:#c4a2f6">معالم</span></div>
+<div id=ground><div class=legend><span>الرموز <bdi>N / S / W / E</bdi> للمداخل</span><span>D درج</span><span>L درج ومصعد</span><span>Q منطقة مختبرات تقريبية</span></div>
 <section><div class=row><label>من<select id=start></select></label><label>إلى<select id=end></select></label><button id=clear>مسح الاختيار</button></div>
 <p role=status id=msg></p></section>
-<section id=directory><strong>مختبرات الأرضي المحتملة</strong><div id=labs dir=ltr></div><small id=labNote role=status></small></section></div><p id=upper hidden>الممران الطوليان فقط · لم تُحدّد بعد الممرات العرضية أو الأبواب أو نقاط الانتقال في هذا الطابق.</p><footer>المسارات تقريبية وغير مخصّصة للطوارئ <a href="palm.html">فناء النخيل · النموذج الافتراضي</a></footer>
+<section id=directory><strong>مختبرات الأرضي · توزيع مؤقت</strong><div id=labs dir=ltr></div><small id=labNote role=status></small></section></div><footer>المسارات تقريبية وغير مخصّصة للطوارئ <a href="palm.html">فناء النخيل · النموذج الافتراضي</a></footer>
 <dialog id=scanner aria-labelledby=scanTitle>
 <div class=row><h2 id=scanTitle></h2><button id=exitScan>×</button></div>
 <p id=scanHelp></p>
@@ -87,7 +102,7 @@ async function loadMap(){
    if(/^[a-f0-9]{40}$/.test(revision))version='?v='+revision
   }catch{ /* Static mirrors and offline copies use plain asset URLs. */ }
  }
- for(const file of ['assets/routing','Science/science','Science/position','Science/reader','Science/scan']){
+ for(const file of ['assets/routing','Science/ground','Science/science','Science/position','Science/reader','Science/scan']){
   const script=document.createElement('script')
   script.async=false
   script.src=file+'.js'+version
