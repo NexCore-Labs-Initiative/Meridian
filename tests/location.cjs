@@ -8,7 +8,7 @@ assert.equal(match({...fix,accuracy:35},[zone]),null)
 assert.equal(match({...fix,latitude:.00012},[zone]),null)
 assert.equal(match(fix,[zone,{...zone,node:'south'}]),null)
 assert.equal(match(fix,[]),null)
-const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../index.html')).href
+const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../palm.html')).href
 ;(async()=>{
  const browser=await chromium.launch({channel:'msedge'})
  try{

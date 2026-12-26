@@ -1,6 +1,6 @@
 # مبنى فناء النخيل · MAB 02
 
-[المخطط التفاعلي](../../../index.html) · [الأرضي](ground.png) · [الأول](first.png) · [التصميم السابق](../README.md)
+[المخطط التفاعلي](../../../palm.html) · [الأرضي](ground.png) · [الأول](first.png) · [التصميم السابق](../README.md)
 
 ## واجهة الخريطة · Phase 06
 
@@ -10,7 +10,7 @@
 
 Open the map with no preset trip. Choose a room and a start in either order. Scan first to explore from a confirmed door. Use Layers for distances and route visibility. Swipe the phone sheet or tap Details for directions and accessibility options.
 
-افتح ملف index.html من جذر المستودع محلياً. اختر A-204 من المواقف وجرّب الدرج ثم المصعد. كرّر التجربة بعد إخفاء الخط. هل تتذكّر أي الرواقين يوصلك إلى المصعد؟
+افتح ملف palm.html من جذر المستودع محلياً. اختر A-204 من المواقف وجرّب الدرج ثم المصعد. كرّر التجربة بعد إخفاء الخط. هل تتذكّر أي الرواقين يوصلك إلى المصعد؟
 
 ## أساس الرسم
 

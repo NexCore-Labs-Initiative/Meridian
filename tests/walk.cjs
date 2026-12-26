@@ -5,7 +5,7 @@ try{for(let width of [1400,390]){
  p.setDefaultTimeout(2500)
  let errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- await p.goto(require('url').pathToFileURL(require('path').resolve(__dirname,'../index.html')).href)
+ await p.goto(require('url').pathToFileURL(require('path').resolve(__dirname,'../palm.html')).href)
  await p.evaluate(()=>document.fonts.ready)
  const click=k=>p.click('#'+k),read=k=>p.innerText('#'+k)
  if(width===390)await click('lang')

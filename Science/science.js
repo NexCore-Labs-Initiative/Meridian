@@ -46,9 +46,9 @@ const list=[$('start'),$('end')]
 for(const select of list){
  select.add(new Option('اختر نقطة',''))
  for(const p of pins)select.add(new Option(p.name+' · '+p.code,p.code))
- select.onchange=()=>{if(select===list[0])resetFix();mode=0;syncLab();view(1);render()}
+ select.onchange=()=>{if(select===list[0])resetFix();syncLab();view(1);render()}
 }
-let mode=0,floor=0,lab=null
+let floor=0,lab=null
 const labGroups={Q1:[17,19,23],Q2:[24,26,27]}
 const labNumbers=Object.values(labGroups).flat()
 const labOptions=new Map(labNumbers.map(number=>['lab'+number,number]))
@@ -82,9 +82,9 @@ for(const number of labNumbers){
 }
 const floors=[...document.querySelectorAll('nav button')]
 floors.forEach((button,i)=>button.onclick=()=>{
- floor=i;mode=0;resetFix()
+ floor=i;resetFix()
  floors.forEach((b,j)=>b.ariaPressed=String(j===i))
- $('ground').hidden=$('compare').hidden=!!floor
+ $('ground').hidden=!!floor
  $('upper').hidden=!floor
  document.querySelector('h1').textContent='كلية العلوم · '+button.textContent
  $('map').setAttribute('aria-label','مخطط تقريبي · '+button.textContent)
@@ -119,7 +119,6 @@ function directions(nodes){
 }
 function render(){
  if(floor){
-  $('photo').setAttribute('opacity',0)
   $('drawing').innerHTML=longCorridors.map(e=>'<polyline points="'+xy(e.a)+' '+xy(e.b)+'" stroke="#7eb4ec" stroke-width="6" stroke-linecap="round"/>').join('')+'<text x="522" y="160">الطابق '+floors[floor].textContent+' · الممران المشتركان</text>'
   return
  }
@@ -140,11 +139,8 @@ function render(){
   }
  }
  if(route?.links.includes(stepEdge))$('msg').textContent+=' · تنبيه: درجة بسيطة عند الوصلة الغربية.'
- $('photo').setAttribute('opacity',[0,.55,1][mode])
- $('base').ariaPressed=String(mode===1)
- $('orig').ariaPressed=String(mode===2)
  const labels=[['شارع المعرفة',520,72],['ساحة الكلية',530,444],['الديناصور الطويل',244,204],['الديناصور ذو الأشواك',413,204],['ساحة علوم الحاسب',638,193],['Lab '+labGroups.Q1.join(' · '),630,350],['Lab '+labGroups.Q2.join(' · '),817,336]]
- let g=mode===0?'<path d="M40 98L1020 67 M80 489L999 443" stroke="#20242b" stroke-width="22"/><path d="M165 184L907 147V220L165 256Z M166 304L902 264V342L166 395Z" fill="#191c21" stroke="#34373c"/>'+labels.map(([t,x,y])=>'<text x="'+x+'" y="'+y+'">'+t+'</text>').join(''):''
+ let g='<path d="M40 98L1020 67 M80 489L999 443" stroke="#20242b" stroke-width="22"/><path d="M165 184L907 147V220L165 256Z M166 304L902 264V342L166 395Z" fill="#191c21" stroke="#34373c"/>'+labels.map(([t,x,y])=>'<text x="'+x+'" y="'+y+'">'+t+'</text>').join('')
  for(const edge of graph.edges)g+='<polyline points="'+xy(edge.a)+' '+xy(edge.b)+'" fill="none" stroke="#7eb4ec" stroke-width="6" stroke-linecap="round"/>'
  for(const pin of pins)if(pin.node){
    const [x,y]=graph.points.get(pin.node).xy
@@ -165,11 +161,9 @@ function render(){
   const [x,y]=graph.points.get(b.node).xy
   g+='<circle cx="'+x+'" cy="'+y+'" r="8" stroke="#fff" stroke-width="2" fill="#91d6a4" pointer-events="none"/>'
  }
- $('drawing').innerHTML=mode===2?'':g
+ $('drawing').innerHTML=g
 }
 $('clear').onclick=()=>{resetFix();list.forEach(s=>s.value='');syncLab();render()}
-$('base').onclick=()=>{mode=mode===1?0:1;render()}
-$('orig').onclick=()=>{mode=mode===2?0:2;render()}
 const svg=$('map')
 let zoom=1,cx=522.5,cy=264.5,drag
 function view(z){

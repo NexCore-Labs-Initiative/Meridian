@@ -1,10 +1,9 @@
 <!doctype html><meta charset="utf-8"><title>Meridian</title>
 <script>
-const target = new URL('../../../index.html', location.href)
-if (target.protocol !== 'file:' && target.pathname.endsWith('/index.html')) target.pathname = target.pathname.slice(0,-10)
+const target = new URL('../../../palm.html', location.href)
 target.search = location.search
 target.hash = location.hash
 location.replace(target.href)
 </script>
-<noscript><meta http-equiv="refresh" content="0;url=../../../index.html"></noscript>
-<a href="../../../index.html">Meridian · افتح الصفحة</a>
+<noscript><meta http-equiv="refresh" content="0;url=../../../palm.html"></noscript>
+<a href="../../../palm.html">Meridian · افتح الصفحة</a>

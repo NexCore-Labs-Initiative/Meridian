@@ -1,16 +1,22 @@
-> **Science pilot** · [دليل تشغيل نسخة كلية العلوم محليًا](https://github.com/NexCore-Labs-Initiative/Meridian/tree/main/Science#readme) · The Science folder is for local testing only. The links below refer to the fictional demo.
-
 <p align="center">
   <img src="brand/Meridian-Logo-Kit/Meridian-Lockup-Ink.png" width="320" alt="Meridian">
 </p>
 
 [الهوية البصرية · Brand assets](brand/) · [تحميل حزمة الشعار · Download logo kit](brand/Meridian-Logo-Kit.zip?raw=true)
 
-# Meridian — Virtual SQU
+# Meridian
+
+**[كلية العلوم · Open the map](https://nexcore-labs-initiative.github.io/Meridian/)** · [دليل التجربة · Pilot guide](Science/README.md)
+
+تفتح الصفحة الرئيسية خريطة كلية العلوم التجريبية. اختر مدخلًا وابحث عن Lab 17. توزيع المختبرات ومواقع المداخل تقريبية وغير معتمدة. المسار ينتهي عند منطقة المختبر.
+
+The root [index.html](index.html) opens the unofficial College of Science pilot. The upper floors show only the two shared corridors. Entrance suggestions and lab zones need field verification.
+
+## فناء النخيل · Palm Court demo
 
 **NexCore Labs · Phase 06 · Map interface and automatic sign scanning**
 
-**[افتح الخريطة على الهاتف · Open the map](https://nexcore-labs-initiative.github.io/Meridian/)** · **[اعرض اللوحات على اللابتوب · Display room signs](https://nexcore-labs-initiative.github.io/Meridian/signs.html)**
+**[افتح الخريطة على الهاتف · Open the map](https://nexcore-labs-initiative.github.io/Meridian/palm.html)** · **[اعرض اللوحات على اللابتوب · Display room signs](https://nexcore-labs-initiative.github.io/Meridian/signs.html)**
 
 Practise the route to a classroom door before your first visit. Choose a starting point, follow landmarks across two floors, and see how the route changes when you take a wrong turn.
 
@@ -43,7 +49,7 @@ Practise the route to a classroom door before your first visit. Choose a startin
 
 ### جرّب المسح التلقائي
 
-1. افتح [لوحات القاعات](https://nexcore-labs-initiative.github.io/Meridian/signs.html) على شاشة ثانية واعرض **A-101**. افتح [الخريطة](https://nexcore-labs-initiative.github.io/Meridian/) على الهاتف وابحث عن **A-204**.
+1. افتح [لوحات القاعات](https://nexcore-labs-initiative.github.io/Meridian/signs.html) على شاشة ثانية واعرض **A-101**. افتح [الخريطة](https://nexcore-labs-initiative.github.io/Meridian/palm.html) على الهاتف وابحث عن **A-204**.
 2. اضغط أيقونة الكاميرا في شريط البحث واسمح باستخدامها. وسّط رمزًا واحدًا كاملًا داخل الإطار وتجنّب انعكاس الضوء.
 3. يفحص التطبيق إطارًا جديدًا كل 400 مللي ثانية تقريبًا. عند تطابق قراءتين متتاليتين تتوقف الكاميرا ويظهر رمز الباب والطابق. بعد **5 ثوانٍ** بلا تطابق يظهر زر **اقرأ الرمز** للالتقاط اليدوي مع استمرار المسح التلقائي.
 4. راجع النتيجة ثم اضغط **تأكيد موقعي وحساب المسار**. إذا مسحت قبل اختيار الوجهة، اضغط **تأكيد موقعي** فقط. أغلق نافذة المسح لإلغاء النتيجة دون تغيير موقعك أو رحلتك.
@@ -52,10 +58,10 @@ Practise the route to a classroom door before your first visit. Choose a startin
 
 ### تشغيل الخريطة
 
-نزّل المستودع كاملاً وفك الضغط أو استنسخه باستخدام Git. افتح [ملف الخريطة](index.html) محلياً من المسار التالي، ثم اختر **العربية** في الشريط العلوي.
+نزّل المستودع كاملاً وفك الضغط أو استنسخه باستخدام Git. افتح [ملف الخريطة](palm.html) محلياً من المسار التالي، ثم اختر **العربية** في الشريط العلوي.
 
 ```text
-index.html
+palm.html
 ```
 
 احتفظ بالملفات المجاورة ومجلد الخطوط في أماكنها. تعمل الخريطة دون خادم أو اتصال بالإنترنت بعد التنزيل، ودون تسجيل دخول أو إذن موقع. يعرض GitHub الشيفرة عند فتح رابط HTML مباشرة.
@@ -87,7 +93,7 @@ The dark map opens on the full ground floor with no preset start or destination.
 
 ### Try automatic sign scanning
 
-1. Display **A-101** on a second screen using the [sign gallery](https://nexcore-labs-initiative.github.io/Meridian/signs.html). Open the [map](https://nexcore-labs-initiative.github.io/Meridian/) on your phone and search for **A-204**.
+1. Display **A-101** on a second screen using the [sign gallery](https://nexcore-labs-initiative.github.io/Meridian/signs.html). Open the [map](https://nexcore-labs-initiative.github.io/Meridian/palm.html) on your phone and search for **A-204**.
 2. Tap the camera in the search bar and allow camera access. Keep one full code upright in the frame and avoid glare.
 3. The reader checks a fresh frame about every 400 ms. Two consecutive matches stop the camera and show the door and floor. After **5 seconds** without a match, **Read sign** appears for manual capture while automatic scanning continues.
 4. Check the result before tapping **Confirm and route**. If you scanned first, use **Confirm position** and choose a destination later. Closing the scanner discards the result and preserves your trip.
@@ -96,7 +102,7 @@ The [on-device reader](assets/sign-reader.js) recognizes the 14 sample signs. Im
 
 ### Run locally
 
-Clone the repository or extract the full ZIP. Open [index.html](index.html) from disk with its sibling scripts and fonts intact. GitHub displays HTML source. The local map needs no build, server, sign-in, GPS permission or network connection after download.
+Clone the repository or extract the full ZIP. Open [palm.html](palm.html) from disk with its sibling scripts and fonts intact. GitHub displays HTML source. The local map needs no build, server, sign-in, GPS permission or network connection after download.
 
 ### Try a wrong turn
 

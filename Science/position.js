@@ -36,7 +36,7 @@ function showFix(coords){
   return
  }
  const {px,py,r,nearby,accuracy}=match
- mode=0;view(1);render()
+ view(1);render()
  $('dot').innerHTML='<g transform="translate('+px+' '+py+')"><circle r="'+r+'" fill="#429dff30" stroke="#68afff"/><circle r="7" fill="#227bd8" stroke="white" stroke-width="2"/></g>'
  $('forget').hidden=false
  const doors=nearby.filter(p=>p.type==='door')
@@ -77,4 +77,3 @@ $('locate').onclick=()=>{
 }
 window.addEventListener('pagehide',resetFix)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetFix()})
-$('orig').addEventListener('click',resetFix)

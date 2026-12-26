@@ -1,4 +1,3 @@
-# Keep the local Science pilot out of the GitHub Pages build.
 exclude:
-  - Science
+  - Science/test.cjs
   - tests
