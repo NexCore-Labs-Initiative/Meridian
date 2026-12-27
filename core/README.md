@@ -88,3 +88,23 @@ for (const {sample, now} of frames) {
 Turns over 60 degrees and straight junctions are reported after moving 1.5 m beyond the node. Two readings more than 4 m behind progress confirm a backtrack. Three consecutive off-path matches away from the junction confirm departure. A subsequent on-path match reports rejoining. After an 8 s gap the engine reacquires without replaying missed turns. Arrival needs three successive observations within a provisional 3 m zone (reduced on short routes). A tied or adjoining segment can support proximity only after a recent approach. Arrival means proximity to the model endpoint, not confirmation of a door. No automatic route recalculation is performed.
 
 Run `node core/navigation-benchmark.mjs` with the same setup as the matching benchmark. The 20 pilot routes × 10 seeds each include a 12 s pause at the destination. Clean and noisy walks both registered 200/200 arrivals without reported departures or arrivals beyond 3 m of synthetic truth. The noisy runs emitted 198 turn events versus 200 clean. Counts do not prove each event was correct. A separate 50 seeds on one deliberate detour from N2 via c to d and back registered 50 departures, rejoins and arrivals. These cases informed the thresholds. Test other junctions, timing and real measurements before enabling live guidance.
+
+## Smart rerouting
+
+[The rerouter](rerouting.mjs) wraps navigation in a simulation-only session. It does not change the live application. Use the same undirected local-metre graph for tracking and routing. Initial nodes must form a simple open route. Step-free mode requires explicitly certified links throughout.
+
+```js
+const session = createRerouter(network, plannedNodes)
+for (const {now, sample} of frames) {
+  const estimate = sample ? tracker.update(sample, now) : tracker.tick(now)
+  const match = matcher.update(estimate, sample?.accuracy)
+  const result = session.update(match, now, estimate)
+  // result.change contains from, waypoints, metres and reason only on replacement.
+}
+```
+
+A confirmed departure triggers a reverse shortest-path tree rooted at the original destination. Compare both exits including partial-edge distance. Exclude suffixes that double back across the current segment. Follow change.waypoints from the matched position. The internal navigation path includes the full leading segment to preserve the original edge fraction. An eight-second cooldown limits repeated changes.
+
+Call session.setClosed(edgeNames) with the complete set of current closures and rebuild the matcher with the same closures. A blocked plan needs a fresh match on an open segment. Treat awaiting-fix and unreachable as suspended guidance. A change in closures invalidates the cached tree. Recreate the session for a different destination.
+
+Run node --test core/*.test.mjs and node core/rerouting-benchmark.mjs from the repository root. Six detour paths, twenty seeds and two noise profiles produced 240 simulated detours. Each reached the original zone after one replacement. None of 800 on-route controls triggered a replacement. These simulations follow the computed alternative from the simulated walker position and use the same schematic as routing. They do not validate actual entrances, accessibility, outages on real phones or field accuracy.
