@@ -78,3 +78,25 @@
 @media(max-width:720px){
  aside:not(.open) #location.needs-start:not([hidden]) + #scanOrigin + label{display:block}
 }
+
+/* Keep touch gestures direct and leave reduced-motion feedback immediate. */
+@media (prefers-reduced-motion:no-preference){
+ button,select,#menu label,#lookup,#around summary,#demo{
+  transition:background-color .18s ease,color .18s ease,box-shadow .2s ease,scale .14s ease
+ }
+ button:enabled:active{scale:.96}
+ .pin rect,.pin path,.pin text{transition:stroke .18s ease,fill .18s ease,stroke-width .18s ease}
+ #menu:not([hidden]),#results:not(:empty),#scanner[open],#location:not([hidden]),#around[open] #nearby{
+  animation:reveal .22s cubic-bezier(.2,.75,.3,1)
+ }
+ #panel{animation:reveal .26s ease-out}
+ #layers svg,#fit svg,#scan svg{transition:transform .2s ease}
+}
+@keyframes reveal{from{opacity:0;translate:0 7px}}
+@media (hover:hover){
+ #layers:hover,#locate:hover,#menu label:hover,.tools button:hover,#lookup button:hover{background-color:#25282e;color:var(--paper)}
+ #menu label{cursor:pointer;border-radius:8px}
+ #around summary:hover,#demo:hover{color:var(--paper)}
+ #layers:hover svg,#fit:hover svg,#scan:hover svg{transform:scale(1.09)}
+}
+#lookup:focus-within{box-shadow:0 0 0 1px #9aabba,0 5px 18px #0003}

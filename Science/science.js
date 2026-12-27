@@ -114,7 +114,7 @@ function render(){
  updatePanel(a,b,route,zone)
  $('drawing').innerHTML=floorPlan(a,b,route,lab,zone)
 }
-$('clear').onclick=()=>{manualOpen=false;resetFix();clearScanOrigin();list.forEach(s=>s.value='');syncLab();view(1);render()}
+$('clear').onclick=()=>{stopZoom();manualOpen=false;resetFix();clearScanOrigin();list.forEach(s=>s.value='');syncLab();view(1);render()}
 const svg=$('plan')
 let zoom=1,cx=522.5,cy=264.5,mapDrag
 function view(z){
@@ -126,11 +126,35 @@ function view(z){
  svg.dispatchEvent(new Event('viewchange'))
 }
 function frameSelection(){
+ stopZoom()
  if(!followPosition()){view(1);fitRoute()}
 }
-$('minus').onclick=()=>view(zoom/1.4)
-$('plus').onclick=()=>view(zoom*1.4)
-$('fit').onclick=()=>{pauseCenter();view(1)}
+let zoomFrame,zoomGoal
+function stopZoom(){
+ cancelAnimationFrame(zoomFrame)
+ zoomGoal=undefined
+}
+function easeZoom(target,anchor){
+ stopZoom()
+ const initial=zoom,start=performance.now()
+ const goal=zoomGoal=Math.max(1,Math.min(5,target))
+ const duration=anchor?160:300
+ function tick(now){
+  const t=motion.matches?1:Math.min(1,Math.max(0,(now-start)/duration))
+  const z=t===1?goal:goal+(initial-goal)*(1-t)**3
+  if(anchor)scaleAt(z,anchor)
+  else{
+   if(following&&displayPoint)[cx,cy]=displayPoint
+   view(z)
+  }
+  if(t<1)zoomFrame=requestAnimationFrame(tick)
+  else zoomGoal=undefined
+ }
+ tick(start)
+}
+$('minus').onclick=()=>easeZoom((zoomGoal??zoom)/1.4)
+$('plus').onclick=()=>easeZoom((zoomGoal??zoom)*1.4)
+$('fit').onclick=()=>{pauseCenter();easeZoom(1)}
 function fitRoute(){
  if(svg.clientWidth>680)return
  const line=$('routeLine')
@@ -158,10 +182,11 @@ function scaleAt(z,from,to=from){
 }
 svg.onwheel=e=>{
  e.preventDefault()
- scaleAt(zoom*(e.deltaY<0?1.2:1/1.2),{x:e.clientX,y:e.clientY})
+ easeZoom((zoomGoal??zoom)*(e.deltaY<0?1.2:1/1.2),{x:e.clientX,y:e.clientY})
 }
 svg.onpointerdown=e=>{
  if(e.button!==0)return
+ stopZoom()
  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
  mapDrag=fingers.size===1?{...gesture(),code:e.target.closest('.pin')?.dataset}:null
  svg.setPointerCapture(e.pointerId)

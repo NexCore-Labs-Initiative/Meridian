@@ -77,6 +77,7 @@ svg.addEventListener('viewchange',paintDot)
 new ResizeObserver(paintDot).observe(svg)
 function movePoint(targetZoom){
  cancelAnimationFrame(animation)
+ let manualZoom=zoomGoal!==undefined
  const from=displayPoint||last.point
  const [x,y]=last.point
  const start=performance.now(),x0=cx,y0=cy,z0=zoom
@@ -86,7 +87,8 @@ function movePoint(targetZoom){
   displayPoint=[from[0]+(x-from[0])*k,from[1]+(y-from[1])*k]
   if(following){
    cx=x0+(x-x0)*k;cy=y0+(y-y0)*k
-   view(z0+(targetZoom-z0)*k)
+   if(zoomGoal!==undefined)manualZoom=true
+   view(manualZoom?zoom:z0+(targetZoom-z0)*k)
   }else paintDot()
   if(k<1)animation=requestAnimationFrame(step)
  }
@@ -99,6 +101,7 @@ function followPosition(){
  return true
 }
 function recenter(){
+ stopZoom()
  if(!last)return
  following=true
  movePoint(svg.clientWidth<700?2.65:1.85)
