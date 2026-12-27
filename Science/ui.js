@@ -109,12 +109,8 @@ function updatePanel(a,b,route,zone){
  let message=L('اختر البداية والوجهة','Choose a start and destination')
  if(b&&!a)message=L('اختر نقطة البداية على الخريطة أو من القائمة.','Pick a start on the map or from the list.')
  if(a&&!b)message=L('اختر وجهتك من الخريطة أو ابحث عن مختبر.','Pick a destination or search for a lab.')
- if(a&&b){
-  const target=lab?L('منطقة ','Zone ')+zone:nameOf(b)
-  message=!route?L('تعذر رسم المسار','No route available'):a===b?L('أنت في المنطقة نفسها','Same zone'):[a.code,...directions(route.nodes),target].join(ar?' ← ':' → ')
-  if(route?.links.includes(stepEdge))message+=L(' · درجة عند الوصلة الغربية',' · Step at west passage')
-  if(lab)message+=L(' · موقع الباب غير مؤكد',' · Door unverified')
- }
+ if(a&&b)message=route?'':L('تعذر رسم المسار','No route available')
+ $('msg').hidden=!message
  $('msg').textContent=message
 }
 function bindUI(){
@@ -134,7 +130,7 @@ function bindUI(){
  $('query').oninput=suggestions
  $('lookup').onfocusout=e=>{if(e.relatedTarget&&!$('lookup').contains(e.relatedTarget))closeSearch()}
  $('lang').onclick=()=>{ar=!ar;closeSearch();labels();syncLab();render();refreshPosition()}
- $('manual').onclick=()=>{menu(false);manualOpen=true;setSheet('medium');render();$('start').focus()}
+ $('manual').onclick=()=>{menu(false);manualOpen=true;setSheet($('guide').hidden?'medium':'full');render();$('start').focus()}
  $('landmarks').onchange=e=>$('map').classList.toggle('no-landmarks',!e.target.checked)
  $('routeVisible').onchange=e=>$('map').classList.toggle('no-route',!e.target.checked)
  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#lookup'))closeSearch()})

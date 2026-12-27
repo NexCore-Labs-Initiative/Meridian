@@ -12,7 +12,7 @@ function path(line){
   last=name
  }
 }
-// Pixel distances rank candidate lines only. They are not surveyed lengths.
+// Raw image pixels. Walking estimates use the approximate registration scale.
 path([['W1',157,263],['t1',220,261],['a',328,259],['b',447,258],['c',525,247],['d',592,235],['e',731,230],['t2',844,223],['E1',903,222]])
 path([['W2',149,297],['l',181,294],['m1',250,289],['s1',324,291],['m2',399,292],['s2',474,291],['s3',528,290],['q1',623,284],['m3',647,281],['s4',737,277],['q2',819,266],['s5',875,259],['E2',900,258]])
 path([['N1',324,164],['a'],['s1'],['S1',330,375]])
@@ -81,24 +81,72 @@ function choose(code){
  syncLab()
  render();frameSelection()
 }
-function directions(nodes){
+let tripKey='',stepIndex=0
+function guidance(route,a,b,zone){
+ const key=route?list.map(s=>s.value).join(':'):''
+ const changed=key!==tripKey
+ if(changed){
+  stepIndex=0
+  tripKey=key
+ }
+ $('guide').hidden=!route
+ if(!route)return
+ const {nodes,links}=route
+ const target=lab?L('منطقة المختبرات ','Lab zone ')+zone:nameOf(b)+' · '+b.code
  const steps=[]
+ if(nodes.length>1){
+  const [x,y]=planPoints[nodes[0]], [u,v]=planPoints[nodes[1]]
+  const heading=u>x?L('شرقًا','east'):u<x?L('غربًا','west'):v>y?L('جنوبًا','south'):L('شمالًا','north')
+  steps.push({at:0,icon:u>x?'→':u<x?'←':v>y?'↓':'↑',text:L('من ','From ')+a.code+L(' اتجه ',' head ')+heading})
+ }
  let crossings=0
  for(let i=1;i<nodes.length-1;i++){
   const k=nodes[i]
   const pin=pins.find(p=>p.node===k&&['mark','stairs'].includes(p.type))
   if(graph.edges.filter(e=>e.a===k||e.b===k).length>2)crossings++
-  const [[x0,y0],[x,y],[x1,y1]]=nodes.slice(i-1,i+2).map(key=>graph.points.get(key).xy)
+  const [[x0,y0],[x,y],[x1,y1]]=nodes.slice(i-1,i+2).map(n=>planPoints[n])
   const cross=(x-x0)*(y1-y)-(y-y0)*(x1-x)
-  const dot=(x-x0)*(x1-x)+(y-y0)*(y1-y)
-  const landmark=pin?nameOf(pin)+' ('+pin.code+')':''
-  if(Math.abs(Math.atan2(cross,dot))>Math.PI/3){
-   const turn=cross>0?L('انعطف يمينًا','Turn right'):L('انعطف يسارًا','Turn left')
-   steps.push(turn+(landmark?L(' قرب ',' near ')+landmark:crossings?L(' عند التقاطع رقم ',' at junction ')+crossings:L(' عند المنعطف',' at the bend')))
+  const landmark=pin?nameOf(pin)+' · '+pin.code:''
+  if(cross){
+   const where=landmark?L(' قرب ',' near ')+landmark:L(' عند التقاطع ',' at junction ')+crossings
+   steps.push({at:i,icon:cross>0?'↱':'↰',text:(cross>0?L('انعطف يمينًا','Turn right'):L('انعطف يسارًا','Turn left'))+where})
    crossings=0
-  }else if(landmark)steps.push(L('مرّ بجانب ','Pass ')+landmark)
+  }else if(pin)steps.push({at:i,icon:'↑',text:L('مرّ بجانب ','Pass ')+landmark})
  }
- return steps
+ steps.push({at:nodes.length-1,icon:'◎',text:nodes.length===1?L('البداية والوجهة في المنطقة نفسها','Start and destination share a zone'):L('نهاية المسار عند ','Route ends at ')+target})
+ const distance=route.cost*reference.metresPerPixel
+ const minutes=Math.max(1,Math.ceil(distance/1.25/60))
+ $('tripStats').textContent=distance?L('تقديريًا ','Est. ')+Math.max(1,Math.round(distance))+L(' م · ',' m · ')+minutes+L(' د',' min'):L('نفس النقطة','Same point')
+ $('routeNote').textContent=[links.includes(stepEdge)?L('درجة عند الوصلة الغربية','Step at west passage'):'',lab?L('المسار للمنطقة فقط، باب المختبر غير مؤكد.','Zone only. Lab door unverified.'):''].filter(Boolean).join(' · ')
+ $('previousStep').textContent=L('السابق','Previous')
+ $('tripProgress').ariaLabel=L('خطوات المسار','Route steps')
+ $('tripProgress').max=steps.length
+ function show(){
+  const step=steps[stepIndex],next=steps[stepIndex+1]
+  $('stepCount').textContent=(stepIndex+1)+' / '+steps.length
+  $('tripProgress').value=stepIndex+1
+  $('turnIcon').textContent=step.icon
+  $('cue').textContent=step.text
+  $('previousStep').disabled=!stepIndex
+  $('previousStep').hidden=steps.length===1
+  $('nextStep').textContent=next?L('التالي','Next'):L('إنهاء','Finish')
+  $('activeLeg')?.remove()
+  const line=$('routeLine')
+  if(line&&next){
+   const leg=line.cloneNode(false)
+   leg.id='activeLeg'
+   leg.setAttribute('points',nodes.slice(step.at,next.at+1).map(n=>planPoints[n].join(',')).join(' '))
+   line.after(leg)
+  }
+ }
+ $('previousStep').onclick=()=>{if(stepIndex){stepIndex--;show()}}
+ $('nextStep').onclick=()=>{
+  if(stepIndex<steps.length-1){stepIndex++;show();return}
+  list[1].value=''
+  list[1].onchange()
+ }
+ show()
+ if(changed)$('panel').scrollTop=0
 }
 function render(){
  Array.from($('labs').children).forEach((btn,i)=>btn.ariaPressed=String(lab===labNumbers[i]))
@@ -107,8 +155,9 @@ function render(){
  const route=a?.node&&b?.node?routesFrom(graph,a.node)(b.node):null
  updatePanel(a,b,route,zone)
  $('drawing').innerHTML=floorPlan(a,b,route,lab,zone)
+ guidance(route,a,b,zone)
 }
-$('clear').onclick=()=>{stopZoom();manualOpen=false;resetFix();clearScanOrigin();list.forEach(s=>s.value='');syncLab();view(1);render()}
+$('clear').onclick=()=>{stopZoom();setSheet('medium');manualOpen=false;resetFix();clearScanOrigin();list.forEach(s=>s.value='');syncLab();view(1);render()}
 const svg=$('plan')
 let zoom=1,cx=522.5,cy=264.5,mapDrag
 function view(z){
