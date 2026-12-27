@@ -28,7 +28,7 @@ export function* simulate(points, {seed = 1, speed = 1.25, intervalMs = 1000, no
     const fault = events[i] ?? {}
     const reading = {timestamp: now - (fault.delayMs ?? 0), accuracy: fault.accuracy ?? Math.max(1, noise),
       x: truth.x + jitter() + (fault.dx ?? 0), y: truth.y + jitter() + (fault.dy ?? 0)}
-    yield {now, truth, sample: fault.drop ? null : reading}
+    yield {now, truth, segment, sample: fault.drop ? null : reading}
   }
 }
 

@@ -37,3 +37,36 @@ Ten entrances × two lab zones × ten seeds × four scenarios. Samples are one s
 Disrupted trials inject an 80 m jump, a weak reading, a delayed fix and a 25-second blackout. A 30-second end pause allows recovery even on short routes. RMSE is the square root of mean squared horizontal error on paired timestamps, including held live estimates when a sample was rejected. Blackouts have no raw reading to compare. The benchmark reports missing and stale frames separately, which can overlap.
 
 These trials share geometry and reuse seeds. They measure filter behavior under the stated assumptions, not independent field accuracy. Persistent bias, false high precision and sustained drift can still mislead the filter. Before live integration, use independent checkpoints and timed real walks to check alignment, lag at turns, recovery and rejection rates. Keep private survey records out of Git.
+
+## Corridor matching
+
+محرك مطابقة الممرات تجريبي ومنفصل عن الخريطة المنشورة. التغطية تعني نسبة اللحظات التي أصدر فيها المحرك مطابقة. صحة المقطع تُحسب فقط عند وجود مطابقة.
+
+Run `node --test core/*.test.mjs` and `node core/matching-benchmark.mjs` from the project root. Both benchmarks use the same [local graph reader](pilot.mjs) and require Edge and Playwright. Unit tests require Node only.
+
+[Matching](matching.mjs) takes an undirected graph in local metres. Supply a points object keyed by node ID with x and y properties and an edges array with name, a, b and open fields. Rebuild the snapshot when closures or calibration change. Endpoint distance precomputation is cubic in node count and intended for the small pilot graph.
+
+```js
+const create = corridorNetwork({points, edges}, new Set(closedEdgeNames))
+const matcher = create()
+const tracker = createTracker()
+for (const {sample, now} of frames) {
+  const state = sample ? tracker.update(sample, now) : tracker.tick(now)
+  const result = matcher.update(state, sample?.accuracy)
+  // Use result.point only when result.reason === 'matched'.
+}
+```
+
+Each fix is projected onto open segments within 1.5 times reported accuracy, bounded to 1.5–6 m. Readings worse than 10 m are withheld. A previous match constrains walking distance along the network using elapsed time, 3 m/s and both accuracy radii. Detours increase the candidate score. Near ties yield no match, including some exact junctions. Continuity expires after 8 seconds without a match. Missing fixes never generate positions. The engine receives neither the intended destination nor the reference route.
+
+### Synthetic results
+
+20 routes × 10 seeds × 3 scenarios. Same noise and blackout settings as the position benchmark above. Coverage includes missing frames. Correctness is exact segment agreement among matched frames. Both RMSE columns use only matched frames. At the destination, the last traversed segment is the reference.
+
+| Scenario | Matched / all frames | Coverage | Correct segment among matches | Filtered RMSE | Matched RMSE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Clean | 20,640 / 21,620 | 95.5% | 100% | 0 m | 0 m |
+| Noisy | 18,668 / 21,620 | 86.3% | 96.0% | 2.256 m | 1.799 m |
+| Disrupted | 15,837 / 27,620 | 57.3% | 90.3% | 2.291 m | 1.837 m |
+
+Disrupted walks include 5,000 missing frames and 6,183 ambiguous frames. Simulated walkers follow the same sketch used for projection. Field performance, persistent offsets and the ability to distinguish close parallel corridors after a long outage remain unverified. Do not use this output for automatic navigation yet.

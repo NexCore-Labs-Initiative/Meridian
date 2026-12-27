@@ -1,28 +1,9 @@
 // Read the running pilot's graph without loading any user data or starting sensors.
-import {createRequire} from 'node:module'
+
 import assert from 'node:assert/strict'
 import {simulate, evaluate} from './simulate.mjs'
 import {fromSketch} from './position.mjs'
-const {chromium} = createRequire(import.meta.url)('playwright')
-const browser = await chromium.launch({channel:'msedge'})
-let scenarios
-try {
-  const page = await browser.newPage()
-  await page.goto(new URL('../index.html', import.meta.url).href)
-  scenarios = await page.evaluate(() => {
-    const routes = []
-    for (const door of pins.filter(p=>p.type==='door')) {
-      const routeTo = routesFrom(graph,door.node)
-      for (const zone of Object.keys(labGroups)) {
-        const route = routeTo(find(zone).node)
-        if (!route) throw Error('Unreachable: '+door.code+' to '+zone)
-        routes.push({name:door.code+' to '+zone, points:route.nodes.map(k=>graph.points.get(k).xy)})
-      }
-    }
-    return {routes, calibration:{x:reference.x,y:reference.y,a:reference.metresPerPixel,b:0}}
-  })
-} finally { await browser.close() }
-
+import scenarios from './pilot.mjs'
 const routes = scenarios.routes.map(r=>r.points.map(p=>fromSketch(p,scenarios.calibration)))
 const faults = {12:{dx:80},14:{accuracy:55},17:{delayMs:3000}}
 for (let i=20;i<45;i++) faults[i]={drop:true}
