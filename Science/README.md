@@ -24,3 +24,11 @@ Tracking is opt-in. A blue dot represents the latest device estimate and a muted
 The north-up sketch uses an estimated centre and scale from the reference view. No entrance has been surveyed. A fix outside the sketch or worse than 35 m is rejected. A provisional suggestion needs accuracy within 20 m, a door within 40 m and a gap to the second door exceeding twice the reported accuracy plus 10 m. These heuristics cannot compensate for unverified map alignment. Distances are straight-line estimates to corridor points. Routes start at the confirmed point, not at the GPS dot. No continuous tracking or Google Maps key is used.
 
 Run **node Science/test.cjs** from the repository root with Playwright and Edge installed. Tests use synthetic positions and generated signs. Verify reference points and real signage on site before relying on any results. The annotated reference photo remains local and is excluded from this repository.
+
+## Phase 08.5 · Offline map
+
+افتح نسخة GitHub Pages على الإنترنت، ثم افتح الطبقات وانتظر «الخريطة جاهزة بدون إنترنت». افتح الرابط نفسه من المتصفح نفسه عند انقطاع الشبكة. قد يؤدي حذف بيانات الموقع أو إخلاء مساحة التخزين إلى الحاجة لزيارة جديدة. يظل تحديد الموقع تابعًا للجهاز والأذونات، ولا تشمل النسخة المحفوظة نموذج فناء النخيل.
+
+Open the published site online and wait for “Map ready offline” under Layers. Reopen it in the same browser. The worker stores only static Science files, excluding location data, search history and camera frames. Browser storage eviction or clearing site data requires another online visit. Device location availability varies. Palm Court is outside the offline package.
+
+GitHub Pages renders the build revision into sw.js. A plain static server skips this build step. Run `node Science/offline.test.cjs` from the repository root with Playwright and Edge to simulate the Pages build locally. Set SCIENCE_URL to the published root URL to test production. A complete new cache replaces the previous version on activation. Reopen the map to use an updated build.

@@ -134,7 +134,7 @@ function bindUI(){
  $('query').onfocus=()=>{$('query').select();suggestions(true)}
  $('query').oninput=()=>suggestions()
  $('lookup').onfocusout=e=>{if(e.relatedTarget&&!$('lookup').contains(e.relatedTarget))closeSearch()}
- $('lang').onclick=()=>{ar=!ar;closeSearch();labels();syncLab();render();refreshPosition()}
+ $('lang').onclick=()=>{ar=!ar;closeSearch();labels();syncLab();render();refreshPosition();offlineLabel()}
  $('manual').onclick=()=>{menu(false);manualOpen=true;setSheet($('guide').hidden?'medium':'full');render();$('start').focus()}
  $('landmarks').onchange=e=>$('map').classList.toggle('no-landmarks',!e.target.checked)
  $('routeVisible').onchange=e=>$('map').classList.toggle('no-route',!e.target.checked)

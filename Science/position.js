@@ -65,13 +65,20 @@ function paintDot(){
  const stale=!!issue
  const angle=compassAngle??bearing
  const color=stale?'#8999ae':'#2580ef'
- const cone=!stale&&Number.isFinite(angle)?
-  '<path transform="rotate('+angle+')" d="M0 0L-19 -32Q0 -44 19 -32Z" fill="#4599ff" fill-opacity=".54"/>':''
  const radius=Math.max(12,last.r*scale)
  $('dot').setAttribute('transform','translate('+x+' '+y+') scale('+1/scale+')')
- $('dot').dataset.state=stale?'last':'live'
- $('dot').innerHTML='<circle r="'+radius+'" fill="'+color+'" fill-opacity=".14" stroke="'+color+'" stroke-opacity=".7"'+(stale?' stroke-dasharray="4 4"':'')+'/>'+cone+
-  '<circle id="userPoint" r="9" fill="'+color+'" stroke="white" stroke-width="2.5"/>'
+ const layer=$('dot')
+ const state=stale?'last':'live'
+ if(!layer.firstElementChild||layer.dataset.state!==state){
+  layer.dataset.state=state
+  layer.innerHTML='<circle fill="'+color+'" fill-opacity=".14" stroke="'+color+'" stroke-opacity=".7"'+(stale?' stroke-dasharray="4 4"':'')+'/>'+
+   '<path d="M0 0L-19 -32Q0 -44 19 -32Z" fill="#4599ff" fill-opacity=".54"/>'+
+   '<circle id="userPoint" r="9" fill="'+color+'" stroke="white" stroke-width="2.5"/>'
+ }
+ layer.firstElementChild.setAttribute('r',radius)
+ const cone=layer.children[1]
+ cone.style.display=!stale&&Number.isFinite(angle)?'':'none'
+ if(Number.isFinite(angle))cone.setAttribute('transform','rotate('+angle+')')
 }
 svg.addEventListener('viewchange',paintDot)
 new ResizeObserver(paintDot).observe(svg)

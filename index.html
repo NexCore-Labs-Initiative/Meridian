@@ -21,7 +21,7 @@
 #scanner a{font-size:14px}
 </style>
 <link rel=stylesheet href="assets/map-ui.css">
-<link rel=stylesheet href="Science/layout.css">
+<link rel=stylesheet href="Science/layout.css?v=085">
 <header>
 <form id=lookup>
 <svg width=22 height=22 stroke=currentColor stroke-width="1.7" fill=none><circle cx=9 cy=9 r="6.5"/><path d="M14 14l6 6"/></svg>
@@ -37,7 +37,7 @@
 <div id=menu hidden>
 <label><input id=landmarks type=checkbox checked> <span id=landmarkText></span></label>
 <label><input id=routeVisible type=checkbox checked> <span id=routeText></span></label>
-<button id=manual></button><p id=legend class=meta></p><a href="palm.html" id=demo></a>
+<button id=manual></button><p id=legend class=meta></p><p id=offlineState class=meta role=status hidden></p><a href="palm.html" id=demo></a>
 </div></header>
 <main><article><div id=map>
 <svg id=plan viewBox="0 0 1045 529"><g id=drawing></g><g id=dot pointer-events="none"></g></svg></div>
@@ -85,25 +85,14 @@
 <hr><p id=tryLabel></p><div class=row><select id=example dir=ltr></select><button id=trySign></button></div>
 <small id=signs hidden></small>
 </dialog>
-<script>
-async function loadMap(){
- let version=''
- if(location.hostname.endsWith('.github.io')){
-  try{
-   const response=await fetch('release.json',{cache:'no-store',signal:AbortSignal.timeout(4000)})
-   const {revision}=await response.json()
-   if(/^[a-f0-9]{40}$/.test(revision))version='?v='+revision
-  }catch{ /* Static mirrors and offline copies use plain asset URLs. */ }
- }
- for(const file of ['assets/routing','Science/ui','Science/places','Science/ground','Science/science','Science/position','Science/reader','Science/scan','assets/sheet']){
-  const script=document.createElement('script')
-  script.async=false
-  if(file==='assets/sheet')script.onload=()=>initPlaces()
-  script.src=file+'.js'+version
-  script.onerror=()=>document.getElementById('lookupError').textContent='تعذّر تحميل بعض الأدوات. أعد تحميل الصفحة.'
-  document.head.append(script)
- }
-}
-loadMap()
-</script>
+<script defer src="assets/routing.js?v=085"></script>
+<script defer src="Science/ui.js?v=085"></script>
+<script defer src="Science/places.js?v=085"></script>
+<script defer src="Science/ground.js?v=085"></script>
+<script defer src="Science/science.js?v=085"></script>
+<script defer src="Science/position.js?v=085"></script>
+<script defer src="Science/reader.js?v=085"></script>
+<script defer src="Science/scan.js?v=085"></script>
+<script defer src="assets/sheet.js?v=085"></script>
+<script defer src="Science/offline.js?v=085"></script>
 </html>
