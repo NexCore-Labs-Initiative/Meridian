@@ -1,5 +1,7 @@
 # Meridian — Virtual SQU | Software Requirements Specification
 
+> This Phase 03 draft describes the original product vision, including future 3D features. See the [current pilot](../README.md) for what works today.
+
 [العربية](SRS.ar.md) · NexCore LABS · Phase 03 · v0.1 · Draft for review
 
 ## 1. Purpose and boundary

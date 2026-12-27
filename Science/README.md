@@ -1,27 +1,57 @@
-# Meridian · College of Science pilot
+# College of Science · دليل الاستخدام
+
+[← Meridian](../README.md) · [Open the map](https://nexcore-labs-initiative.github.io/Meridian/) · [معاينة الهاتف](../docs/preview/phone-ar.png)
+
+## خطّط للمسار دون أذونات
+
+افتح [مختبر ١٧](https://nexcore-labs-initiative.github.io/Meridian/?place=lab17) واختر N2 من الخريطة. استخدم «التالي» و«السابق» للتنقل اليدوي بين الخطوات. افتح «التفاصيل» لتعديل البداية أو الوجهة. زر المشاركة يرسل رمز الوجهة فقط.
+
+تحفظ النجمة الوجهة ضمن المفضلة. يعرض البحث آخر ست نتائج اخترتها، ويمكن مسح السجل دون حذف المفضلة. لا تتطلب هذه الخطوات إذن الموقع أو الكاميرا.
 
 نسخة تجريبية غير رسمية لمراجعة مخطط كلية العلوم. لا تعتمد عليها للتوجيه الفعلي أو الطوارئ. تظهر خريطة الأرضي فقط. تمثّل كتل المختبرات مجموعات تقريبية، ولا تمثّل حدود الغرف أو ترتيب أبوابها. لا توجد مواقع أبواب أو مسارات وصول موثّقة.
 
-نزّل فرع **main** كاملًا. افتح **index.html** محليًا، أو شغّل الأمر التالي من جذر النسخة على جهازك وافتح [الخريطة المحلية](http://localhost:8000/). [النسخة المنشورة](https://nexcore-labs-initiative.github.io/Meridian/)
+نزّل فرع **main** كاملًا. افتح **index.html** محليًا، أو شغّل الأمر التالي من جذر النسخة على جهازك وافتح الخريطة المحلية على `http://localhost:8000/`. [النسخة المنشورة](https://nexcore-labs-initiative.github.io/Meridian/)
 
     python -m http.server 8000 --bind 127.0.0.1
 
 - ابحث عن Lab 17 أو اختر مختبرًا من القائمة. التوزيع مؤقت بين Q1 وQ2.
 - اضغط «موقعي» لبدء المتابعة الاختيارية أثناء عرض الصفحة. اختر المدخل المقترح إن كان صحيحًا. يبقى المسار ثابتًا من البداية المؤكدة ويتحرك المؤشر مع قراءات الجهاز. اسحب الخريطة للاستكشاف، واضغط «توسيط» للعودة أو «إيقاف» لإنهاء المتابعة.
 - عند مسح لوحة، تحقّق من المنطقة قبل اعتمادها كبداية. القارئ مهيأ للنماذج التجريبية LAB 17 و19 و23 و24 و26 و27. لم يُختبر على لوحات الكلية الفعلية.
-- الصور والقراءات تعالج محليًا. لا يرسل التطبيق الإحداثيات إلى خادم ولا يحتفظ بسجل للموقع. على الهاتف استخدم سياقًا آمنًا يدعم الأذونات. رابط localhost على الكمبيوتر ليس رابطًا للهاتف.
+- تُعالج صور المسح محليًا. لا يرفع التطبيق إحداثيات التتبّع إلى خادم ولا يحفظ سجلًا للرحلة. أداة المعايرة المنفصلة تحفظ القراءات التي تختار حفظها، مع توقيتها وملاحظاتك، في المتصفح. على الهاتف استخدم سياقًا آمنًا يدعم الأذونات. رابط localhost على الكمبيوتر ليس رابطًا للهاتف.
 
 ## واجهة الخريطة
 
 ابحث عن رقم المختبر في الشريط العائم أو اختره من المخطط. اضغط أيقونة الكاميرا لمسح لوحة. من «الطبقات» يمكنك إظهار أسماء المعالم وخط المسار، وفتح بطاقة اختيار البداية والوجهة. اسحب البطاقة على الهاتف لعرض التفاصيل. يغيّر زر اللغة اتجاه الأدوات مع بقاء اتجاه المخطط ثابتًا.
 
-## Phase 07 · Live location
+## Plan a route without permissions
+
+Search for a destination, choose a starting point and use **Next** or **Previous**. On mobile open **Details** to edit the route. The highlighted segment follows the selected instruction. The initial route stays fixed as the device moves.
+
+| Pilot zone | Provisional lab codes |
+| --- | --- |
+| Q1 · West | 17, 19, 23 |
+| Q2 · East | 24, 26, 27 |
+
+The route estimate converts the traced path length using a provisional scale and assumes a walking speed of 1.25 m/s. The western connection has a step. No step-free route is certified.
+
+## Privacy and storage
+
+| Feature | Data and controls |
+| --- | --- |
+| Manual routing | No sign-in, device position or camera required. |
+| Search and favorites | The browser stores favorite IDs and up to six recent selections. Use **Clear history** in search or toggle the star on a destination. |
+| Sign scanning | [The reader](reader.js) processes frames on the device. Confirm the zone before use. The six sample codes have not been validated against campus signs. |
+| Location | Stop tracking to clear the marker. The map does not store a movement log. |
+| Sharing | A link includes the destination ID in the URL. Anyone with the link can see it. |
+| Survey | Saving a reading stores coordinates, timestamps and accuracy locally. Notes save as you type. Export privately and use the survey's erase button to remove local records. Exported files remain separate. |
+
+## Live location
 
 Tracking is opt-in. A blue dot represents the latest device estimate and a muted marker with a dashed ring represents the last known position. The accuracy halo is illustrative on the schematic. No fix for 20 seconds, an unusable reading or loss of visibility marks the fix stale. The watch pauses in the background and restarts on return. Stop or close the trip to clear it. No journey history is persisted. The direction cone uses absolute compass data when available or the direction of travel from a moving device. A confirmed scan identifies the starting zone separately. A GPS reading does not determine an indoor floor, snap to a corridor or advance instructions.
 
 ## Calibration and limits
 
-The north-up sketch uses an estimated centre and scale from the reference view. No entrance has been surveyed. A fix outside the sketch or worse than 35 m is rejected. A provisional suggestion needs accuracy within 20 m, a door within 40 m and a gap to the second door exceeding twice the reported accuracy plus 10 m. These heuristics cannot compensate for unverified map alignment. Distances are straight-line estimates to corridor points. Routes start at the confirmed point, not at the GPS dot. No continuous tracking or Google Maps key is used.
+The north-up sketch uses an estimated centre and scale from the reference view. No entrance has been surveyed. A fix outside the sketch or worse than 35 m is rejected. A provisional suggestion needs accuracy within 20 m, a door within 40 m and a gap to the second door exceeding twice the reported accuracy plus 10 m. These heuristics cannot compensate for unverified map alignment. Nearby distances are straight-line estimates to corridor points. Routes start at the confirmed point, not at the GPS dot. Tracking runs only while the page is visible. No Google Maps key is required.
 
 Run **node Science/test.cjs** from the repository root with Playwright and Edge installed. Tests use synthetic positions and generated signs. Verify reference points and real signage on site before relying on any results. The annotated reference photo remains local and is excluded from this repository.
 
@@ -35,11 +65,25 @@ GitHub Pages renders the build revision into sw.js. A plain static server skips 
 
 ## Phase 09.1 · Field calibration
 
+افتح [أداة المعايرة](https://nexcore-labs-initiative.github.io/Meridian/?survey=1) من الهاتف. اختر رمز المدخل من الرسم، وقف خارجه عند المنتصف، ثم اضغط «ابدأ القياس» وابقَ ثابتًا لمدة ٣٠ ثانية. اضغط «حفظ القراءة» وكرّر العملية عند كل مدخل تعرفه. لا تخمّن رمز المدخل. صدّر ملف JSON بشكل خاص ولا تنشره في المستودع أو البلاغات.
+
 Open [?survey=1](https://nexcore-labs-initiative.github.io/Meridian/?survey=1) on the same phone and browser for each reading. The pilot codes run west to east along Knowledge Street (N1–N3) and the south plaza (S1–S3). Stand immediately outside the centre of each identifiable doorway. Record any offset or uncertainty. Skip ambiguous entrances.
 
 The tool retains distinct fixes reported at ≤15 m accuracy during a 30-second attempt. At least three are needed to save. Accuracy estimates do not guarantee actual precision. Component medians at N1, N3, S1 and S3 fit a planar similarity transform from the raw sketch (x right, y down) into local east/north metres. N2 and S2 remain independent checkpoints. Review residuals and repeat visits before adopting any estimate. The live projection is unchanged.
 
 Export JSON privately. Do not commit field records. Use **node Science/calibrate.test.cjs** with Playwright and Edge to check synthetic rotation, scale and an 8 m checkpoint offset.
+
+## Development checks
+
+From the repository root, use Node.js with Microsoft Edge and Playwright. If Playwright is missing, run `npm install --no-save --package-lock=false playwright`. Each browser suite launches its own test session.
+
+```sh
+node Science/test.cjs
+node Science/offline.test.cjs
+node Science/calibrate.test.cjs
+```
+
+Set `SCIENCE_URL` to the published root to test GitHub Pages. Local map previews work from [index.html](../index.html). The [offline suite](offline.test.cjs) serves a simulated Pages build. Tests simulate sensor readings and sign samples. They do not establish indoor positioning accuracy.
 
 ## Install Meridian
 

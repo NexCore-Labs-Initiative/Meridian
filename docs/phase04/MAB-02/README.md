@@ -1,5 +1,7 @@
 # مبنى فناء النخيل · MAB 02
 
+> نموذج خيالي مستقل · [Palm Court guide](../../Palm-Court.md) · [النسخة الحالية · Current pilot](../../../README.md)
+
 [المخطط التفاعلي](../../../palm.html) · [الأرضي](ground.png) · [الأول](first.png) · [التصميم السابق](../README.md)
 
 ## واجهة الخريطة · Phase 06

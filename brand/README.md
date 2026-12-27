@@ -1,5 +1,7 @@
 # Meridian · الهوية البصرية
 
+> [Meridian](../README.md) · [App icon definitions](../manifest.webmanifest)
+
 [Download all eight logo files · تحميل الحزمة](Meridian-Logo-Kit.zip?raw=true)
 
 | التصميم · Artwork | SVG | PNG |
