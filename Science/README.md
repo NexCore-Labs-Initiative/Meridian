@@ -32,3 +32,11 @@ Run **node Science/test.cjs** from the repository root with Playwright and Edge 
 Open the published site online and wait for “Map ready offline” under Layers. Reopen it in the same browser. The worker stores only static Science files, excluding location data, search history and camera frames. Browser storage eviction or clearing site data requires another online visit. Device location availability varies. Palm Court is outside the offline package.
 
 GitHub Pages renders the build revision into sw.js. A plain static server skips this build step. Run `node Science/offline.test.cjs` from the repository root with Playwright and Edge to simulate the Pages build locally. Set SCIENCE_URL to the published root URL to test production. A complete new cache replaces the previous version on activation. Reopen the map to use an updated build.
+
+## Phase 09.1 · Field calibration
+
+Open [?survey=1](https://nexcore-labs-initiative.github.io/Meridian/?survey=1) on the same phone and browser for each reading. The pilot codes run west to east along Knowledge Street (N1–N3) and the south plaza (S1–S3). Stand immediately outside the centre of each identifiable doorway. Record any offset or uncertainty. Skip ambiguous entrances.
+
+The tool retains distinct fixes reported at ≤15 m accuracy during a 30-second attempt. At least three are needed to save. Accuracy estimates do not guarantee actual precision. Component medians at N1, N3, S1 and S3 fit a planar similarity transform from the raw sketch (x right, y down) into local east/north metres. N2 and S2 remain independent checkpoints. Review residuals and repeat visits before adopting any estimate. The live projection is unchanged.
+
+Export JSON privately. Do not commit field records. Use **node Science/calibrate.test.cjs** with Playwright and Edge to check synthetic rotation, scale and an 8 m checkpoint offset.

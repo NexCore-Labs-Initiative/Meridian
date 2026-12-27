@@ -218,3 +218,18 @@
 @media(max-height:540px) and (orientation:landscape){
  #map::after{bottom:0;--fade-top:86px;--fade-bottom:82px}
 }
+
+#survey{width:min(430px,94vw);max-height:92dvh;overflow:auto;background:#16181cf5;color:var(--paper);border:1px solid var(--edge);border-radius:20px;padding:18px;backdrop-filter:blur(14px)}
+#survey::backdrop{background:#0c0d10aa}
+#survey .row{justify-content:space-between}
+#survey p,#survey summary{font-size:14px;line-height:1.55;color:#c5ccd4}
+#survey button{background:#25282e;min-height:44px;font-size:14px;padding:0 12px}
+#survey #surveyClose{font-size:22px;background:none}
+#survey #measure,#survey #keepFix:enabled,#survey #exportSurvey:enabled{background:var(--accent);color:var(--ink,#101216)}
+#survey textarea{width:100%;margin-top:8px;border:1px solid var(--edge);background:#101216;color:inherit;font:inherit;padding:8px;border-radius:8px}
+#anchors{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#anchors span{grid-column:1/-1;text-align:center;font-size:13px;color:var(--muted)}
+#anchors button{font-family:var(--mono)}
+#anchors button[aria-pressed=true]{outline:2px solid var(--accent)}
+#survey #quality{color:var(--paper)}
+#survey summary{cursor:pointer}

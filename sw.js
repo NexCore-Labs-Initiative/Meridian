@@ -7,7 +7,7 @@ const revision='{{ site.github.build_revision }}'
 const cacheName=prefix+revision
 const root=self.registration.scope
 const shell=[
- 'index.html','assets/map-ui.css','Science/layout.css','assets/fonts/fonts.css',
+ 'index.html','Science/calibrate.js','assets/map-ui.css','Science/layout.css','assets/fonts/fonts.css',
  ...['regular','medium','bold','display','mono'].map(name=>'assets/fonts/'+name+'.ttf'),
  ...['apple-touch-icon.png','favicon.svg','favicon-16.png','favicon-32.png'].map(name=>'brand/icons/'+name),
  ["assets/routing","Science/ui","Science/places","Science/ground","Science/science","Science/position","Science/reader","Science/scan","assets/sheet","Science/offline"].map(name=>name+'.js')
