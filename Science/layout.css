@@ -1,8 +1,7 @@
 #query{flex:1;font-size:16px;padding:8px;outline:none}
 #lookupError:not(:empty){position:absolute;top:62px;inset-inline:0;background:#16181c;padding:14px;z-index:5;border-radius:12px}
 #ground{position:relative;flex:1;text-align:center}
-#locate{width:auto;margin:0;border:0;padding:0;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px}
-#locate:before{content:"";width:12px;height:12px;border:1.5px solid;border-radius:50%;background:radial-gradient(circle,currentColor 2px,transparent 3px)}
+
 #menu{max-height:calc(100dvh - 155px);padding:16px}
 #menu a{font-size:14px}
 #plan text{fill:#aaaead;text-anchor:middle}
@@ -30,15 +29,15 @@
  #drawing .minor,#drawing .landmark{font-size:15px}
  #drawing .street{font-size:23px}
  #grip{background:#16181c}
- #locate{font-size:13px}
+
  #layers{gap:5px;padding:0 10px}
  #query{padding:5px}
  .selected #map{bottom:calc(var(--bottom) + 56px)}
 }
 @media(min-width:721px){#map{top:115px;bottom:75px}}
 
-#tabs{display:grid;grid-template-columns:1fr 1fr}
-#tabs:before{top:3px}
+#tabs{height:46px;background:#1c1f24}
+#tabs:before{display:none}
 #end{width:100%;padding:10px;font-size:15px}
 #plus{order:-1}
 #plan{overscroll-behavior:contain}
@@ -54,7 +53,7 @@
 #location{padding-bottom:4px}
 #signal{font-size:14px}
 #signal:before{content:"";display:inline-block;width:9px;height:9px;margin-inline-end:7px;border-radius:50%;background:#8999ae}
-#signal.live:before,#locate[aria-pressed=true]:before{background:#2580ef;border-color:white}
+#signal.live:before{background:#2580ef;border-color:white}
 #location button{font-size:14px;padding:0 10px;min-height:36px}
 #forget{color:var(--muted);text-decoration:underline}
 #location #scanNearby{border:1px solid var(--edge)}
@@ -63,17 +62,17 @@
 #nearby bdi{font:13px var(--mono);white-space:nowrap}
 #around summary{cursor:pointer;margin:8px 0;font-size:14px}
 #recenter{color:#8cbfff}
-#tabs #locate{white-space:nowrap}
+
 @media(max-width:720px){
  #brand{font-size:21px}
  aside:has(#location:not([hidden])) #controls label{display:none}
  aside.open:has(#location:not([hidden])) #controls label{display:block}
  aside:has(#location:not([hidden])) #msg{margin-top:5px}
  #location{padding-bottom:0}
- #tabs #locate{font-size:12px}
+
 }
 
-#locate.stale:before{background:#8999ae;border-color:var(--muted)}
+
 #around[open]{padding-bottom:8px}
 @media(max-width:720px){
  aside:not(.open) #location.needs-start:not([hidden]) + #scanOrigin + label{display:block}
@@ -100,3 +99,28 @@
  #layers:hover svg,#fit:hover svg,#scan:hover svg{transform:scale(1.09)}
 }
 #lookup:focus-within{box-shadow:0 0 0 1px #9aabba,0 5px 18px #0003}
+
+/* Ground overview and location control */
+.tools #locate,.tools #recenter{
+ position:absolute;bottom:calc(100% + 10px);inset-inline-start:3px;
+ width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;
+ background-color:#16181c;box-shadow:0 0 0 1px var(--line),0 5px 18px #0003
+}
+.tools #locate{font-size:0}
+@media(max-width:720px),(max-height:540px) and (orientation:landscape){
+ .tools #locate,.tools #recenter{bottom:3px;inset-inline-start:auto;inset-inline-end:calc(100% + 10px)}
+}
+#locate:before,#locate:after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px}
+#locate:before{background:linear-gradient(currentColor,currentColor) center/2px 100% no-repeat,linear-gradient(currentColor,currentColor) center/100% 2px no-repeat}
+#locate:after{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;background:radial-gradient(circle,currentColor 3px,#16181c 3px)}
+#locate[aria-pressed=true]{color:#8cbfff}
+#locate.stale{color:var(--muted)}
+.tools button{min-height:44px}
+#plan.compact .number{font-size:23px}
+#plan.compact [data-lab] .minor{display:none}
+#plan.compact [data-lab] .number{font-size:29px;transform:translateY(-7px)}
+#plan.compact .landmark{font-size:17px;fill:var(--paper)}
+#plan.compact .street{font-size:24px}
+#plan .pin:focus-visible{outline:2px solid #9aabba}
+#routeLine{stroke:#c5ccd4;stroke-width:4;vector-effect:non-scaling-stroke}
+@media(max-width:360px){#brand{font-size:17px}.tools button{width:42px}}

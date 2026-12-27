@@ -94,7 +94,8 @@ function floorPlan(start,end,route,lab,zone){
   const tx=top||bottom?x:p.code==='E'?936:p.code==='W'?64:143
   const ty=top?70:bottom?454:p.code==='W1'?245:p.code==='W2'?279:y
   g+=pin(p.code,box(tx-19,ty-15,38,30,'transparent','none')+text(tx,ty+5,p.code,'number')+
-   (top||bottom?box(x-10,y-3,20,6,ink):box(x-3,y-9,6,18,ink)))
+   (top||bottom?box(x-10,y-3,20,6,ink):box(x-3,y-9,6,18,ink))+
+   (top||bottom?box(tx-52,ty-36,104,72,'transparent','none'):p.code==='E'||p.code==='W'?box(tx-36,ty-42,72,84,'transparent','none'):''))
  }
  g+=line('M121 216h5v-6h5v-6h5','#a7a7a2',1.5)+text(64,241,L('درجة','Step'),'minor')
  if(route)g+='<polyline id="routeLine" points="'+route.nodes.map(k=>planPoints[k].join(',')).join(' ')+'" fill="none" stroke="#eceae4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'

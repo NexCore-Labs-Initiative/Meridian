@@ -136,8 +136,10 @@ function refreshPosition(){
  if(scanned)$('scanOrigin').textContent=L('بداية مؤكدة بالمسح · ','Scan-confirmed start · ')+scanned+' · '+list[0].value
  $('location').hidden=!active&&!issue
  $('locate').textContent=active?L('توسيط','Recenter'):L('موقعي','Locate')
+ $('locate').title=$('locate').textContent
  $('locate').ariaPressed=String(active)
  $('locate').classList.toggle('stale',!!issue)
+ $('locate').hidden=!!last
  $('recenter').hidden=!last
  $('recenter').ariaLabel=L('توسيط موقعي','Center on me')
  $('forget').textContent=active?L('إيقاف','Stop'):L('إغلاق','Dismiss')
@@ -228,7 +230,7 @@ function beginWatch(){
 $('around').ontoggle=()=>{if($('around').open&&matchMedia('(max-width:720px)').matches)setSheet('full')}
 $('forget').onclick=()=>{resetFix();render()}
 $('scanNearby').onclick=()=>$('scan').click()
-$('recenter').onclick=recenter
+$('recenter').onclick=()=>{setSheet('medium');$('panel').scrollTop=0;recenter()}
 $('locate').onclick=()=>{
  if(active){setSheet('medium');$('panel').scrollTop=0;recenter();return}
  resetFix()

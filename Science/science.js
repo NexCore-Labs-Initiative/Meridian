@@ -207,5 +207,12 @@ svg.onpointerup=e=>{
 svg.onpointercancel=svg.onlostpointercapture=e=>{if(fingers.delete(e.pointerId))mapDrag=null}
 function activate(data){if(data.lab)selectLab(+data.lab);else if(data.code)choose(data.code)}
 svg.onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.matches('.pin')){e.preventDefault();activate(e.target.dataset)}}
+function updateDetail(){
+ const scale=Math.min(svg.clientWidth/1045,svg.clientHeight/529)*zoom
+ svg.classList.toggle('compact',scale<.72)
+}
+new ResizeObserver(updateDetail).observe(svg)
+svg.addEventListener('viewchange',updateDetail)
 bindUI()
 render()
+if(svg.clientWidth<=720){cx=500;view(1.07)}
