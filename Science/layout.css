@@ -197,3 +197,24 @@
 @media(min-width:721px){#grip:has(#placeActions:not([hidden])){padding-top:34px}#grip:has(#placeActions:not([hidden])) #sheet{inset-inline-end:0;min-height:32px}}
 
 #results .placeSection{margin:0;border-top:0;padding:0 0 5px}
+
+/* Keep the fitted viewport and let zoomed geometry bleed behind the controls. */
+#map,#map #plan{overflow:visible}
+#map::after{
+ content:"";
+ position:fixed;
+ inset:0 0 var(--bottom,0px);
+ pointer-events:none;
+ --fade-top:170px;
+ --fade-bottom:112px;
+ background:
+  linear-gradient(to bottom,rgba(12,13,16,.86),rgba(12,13,16,.5) 55%,transparent) top / 100% min(var(--fade-top),43%) no-repeat,
+  linear-gradient(to top,rgba(12,13,16,.88),rgba(12,13,16,.48) 48%,transparent) bottom / 100% min(var(--fade-bottom),32%) no-repeat;
+}
+@media(max-width:720px){
+ #map::after{--fade-top:205px;--fade-bottom:104px}
+ .selected #map::after{--fade-top:148px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #map::after{bottom:0;--fade-top:86px;--fade-bottom:82px}
+}
