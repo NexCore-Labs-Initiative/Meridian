@@ -124,3 +124,17 @@
 #plan .pin:focus-visible{outline:2px solid #9aabba}
 #routeLine{stroke:#c5ccd4;stroke-width:4;vector-effect:non-scaling-stroke}
 @media(max-width:360px){#brand{font-size:17px}.tools button{width:42px}}
+
+#results button{font:500 15px Figtree,sans-serif;min-height:46px;gap:10px}
+#results bdi{font:14px var(--mono);color:var(--muted)}
+#starts{display:flex;gap:8px;margin:6px 0 12px}
+#starts button{min-height:44px;font-size:14px;padding:0 10px}
+#fromHere{flex:1;background:var(--accent);color:#101216}
+#fromSign{border:1px solid var(--edge)}
+#controls:has(#location:not([hidden])) #starts,
+#controls:has(#starts:not([hidden])):has(#location[hidden]) label:has(#end){display:none}
+#location.uncertain #scanNearby{background:var(--accent);color:#101216}
+#location #scanNearby,#location #useDoor{min-height:44px}
+#code{overflow-wrap:anywhere;font-size:clamp(18px,5vw,24px)}
+
+#code[dir=auto]:lang(ar){font-family:Figtree,sans-serif}

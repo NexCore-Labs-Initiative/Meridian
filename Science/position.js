@@ -148,6 +148,7 @@ function refreshPosition(){
  $('estimate').textContent=L('مسافات مستقيمة تقريبية. المعايرة غير موثّقة ولا تحدد الطابق.','Approximate straight-line distances. Alignment and floor are unverified.')
  $('around').hidden=!last||!!issue
  $('location').classList.toggle('needs-start',!list[0].value)
+ $('location').classList.toggle('uncertain',!!issue&&issue!=='paused')
  $('useDoor').hidden=true
  $('useDoor').onclick=null
  $('compass').hidden=!active||orientationOn||typeof window.DeviceOrientationEvent?.requestPermission!=='function'
@@ -169,8 +170,12 @@ function refreshPosition(){
  const doors=nearby.filter(p=>p.type==='door')
  const [first,second]=doors
  const suggest=accuracy<=20&&first.distance<=40&&second.distance-first.distance>2*accuracy+10
+ if(!suggest&&!list[0].value){
+  $('location').classList.add('uncertain')
+  $('scanNearby').textContent=L('امسح لوحة لتحديد البداية','Scan sign to set start')
+ }
  const accuracyText=L('دقة الجهاز نحو ','Device accuracy ≈ ')+Math.ceil(accuracy)+L(' م',' m')
- const detail=list[0].value?L('البداية ','Start ')+list[0].value:(!suggest?L('لا يمكن تأكيد المدخل.','Entrance uncertain.'):L('أقرب مدخل ','Nearest entrance ')+first.code)
+ const detail=list[0].value?L('البداية ','Start ')+list[0].value:(!suggest?L('لا يمكن تأكيد المدخل.','Entrance uncertain.'):L('أقرب مدخل ','Nearest entrance ')+nameOf(first)+' · '+first.code)
  $('fix').textContent=accuracyText+' · '+detail
  if(suggest&&!list[0].value){
   $('useDoor').textContent=L('ابدأ من ','Start at ')+first.code

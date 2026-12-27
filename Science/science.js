@@ -53,7 +53,7 @@ function syncLab(){
  closeSearch()
  if($('panel').dataset.size==='mini')setSheet('medium')
  lab=labOptions.get(list[1].value)??null
- $('query').value=lab?'Lab '+lab:''
+ $('query').value=lab?'Lab '+lab:list[1].value?nameOf(find(list[1].value))+' · '+list[1].value:''
  $('lookupError').textContent=''
 }
 function selectLab(number){
@@ -62,14 +62,8 @@ function selectLab(number){
  $('query').blur()
 }
 $('lookup').onsubmit=e=>{
- e.preventDefault();closeSearch()
- const input=$('query').value.trim().replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632))
- const match=input.match(/^(?:lab|مختبر)?[ -]*([0-9]+)$/i)
- if(match&&labNumbers.includes(Number(match[1])))selectLab(Number(match[1]))
- else{
-  list[1].value='';lab=null;render()
-  $('lookupError').textContent=L('المختبر غير مسجّل.','Lab not found.')
- }
+ e.preventDefault()
+ if(suggestions())$('results').firstElementChild.click()
 }
 for(const number of labNumbers){
  const group=Object.keys(labGroups).find(k=>labGroups[k].includes(number))
@@ -81,7 +75,7 @@ for(const number of labNumbers){
 }
 function choose(code){
  if(!list[0].value||list[1].value||(lab&&find(code).type==='door'))clearScanOrigin()
- if(lab&&find(code).type==='door')list[0].value=code
+ if((!list[0].value&&list[1].value)||(lab&&find(code).type==='door'))list[0].value=code
  else if(!list[0].value||list[1].value){list[0].value=code;list[1].value=''}
  else list[1].value=code
  syncLab()
