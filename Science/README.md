@@ -40,3 +40,9 @@ Open [?survey=1](https://nexcore-labs-initiative.github.io/Meridian/?survey=1) o
 The tool retains distinct fixes reported at ≤15 m accuracy during a 30-second attempt. At least three are needed to save. Accuracy estimates do not guarantee actual precision. Component medians at N1, N3, S1 and S3 fit a planar similarity transform from the raw sketch (x right, y down) into local east/north metres. N2 and S2 remain independent checkpoints. Review residuals and repeat visits before adopting any estimate. The live projection is unchanged.
 
 Export JSON privately. Do not commit field records. Use **node Science/calibrate.test.cjs** with Playwright and Edge to check synthetic rotation, scale and an 8 m checkpoint offset.
+
+## Install Meridian
+
+Open the published root URL in a regular browser window. Under Layers use Install Meridian or How to install. On iPhone use Safari → Share → Add to Home Screen. Launch the installed app online once and wait for Map ready offline. Browser and installed app storage may differ. Export field measurements before switching contexts.
+
+A new service worker waits for the old clients to close. Save pending measurements, close the app and its browser tabs and reopen it. Updates do not force a page reload. The offline test uses a temporary Edge profile, browser installability checks, a simulated prompt, and two local worker revisions.

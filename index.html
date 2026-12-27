@@ -1,4 +1,7 @@
 <!doctype html><html lang=en dir=ltr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Meridian — College of Science</title>
+<meta name="theme-color" content="#101216">
+<meta name="apple-mobile-web-app-title" content="Meridian">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="16x16" href="brand/icons/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="brand/icons/favicon-32.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="brand/icons/favicon.svg">
@@ -37,7 +40,10 @@
 <div id=menu hidden>
 <label><input id=landmarks type=checkbox checked> <span id=landmarkText></span></label>
 <label><input id=routeVisible type=checkbox checked> <span id=routeText></span></label>
-<button id=surveyOpen>Calibration · المعايرة</button><button id=manual></button><p id=legend class=meta></p><p id=offlineState class=meta role=status hidden></p><a href="palm.html" id=demo></a>
+<button id=surveyOpen>Calibration · المعايرة</button><button id=manual></button><p id=legend class=meta></p><p id=offlineState class=meta role=status hidden></p><button id=installApp hidden></button>
+<p id=installHelp class=meta hidden></p>
+<p id=updateState class=meta role=status hidden></p>
+<a href="palm.html" id=demo></a>
 </div></header>
 <main><article><div id=map>
 <svg id=plan viewBox="0 0 1045 529"><g id=drawing></g><g id=dot pointer-events="none"></g></svg></div>
@@ -107,6 +113,6 @@
 <script defer src="Science/reader.js?v=085"></script>
 <script defer src="Science/scan.js?v=085"></script>
 <script defer src="assets/sheet.js?v=085"></script>
-<script defer src="Science/offline.js?v=085"></script>
+<script defer src="Science/offline.js?v=pwa1"></script>
 <script defer src="Science/calibrate.js?v=091"></script>
 </html>

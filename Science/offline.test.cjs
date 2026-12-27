@@ -2,19 +2,20 @@ const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),http=require('node:http'),path=require('node:path')
 async function run(){
+ let revision='test'
  const server=http.createServer((req,res)=>{
   const file=new URL(req.url,'http://localhost').pathname.replace(/^\/Meridian\//,'')||'index.html'
   if(!/^[a-zA-Z0-9_-][a-zA-Z0-9_./-]*$/.test(file)||file.includes('..')||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return}
-  res.setHeader('Content-Type',({'.js':'application/javascript','.html':'text/html','.css':'text/css','.ttf':'font/ttf'})[path.extname(file)]||'application/octet-stream')
+  res.setHeader('Content-Type',({'.webmanifest':'application/manifest+json','.png':'image/png','.js':'application/javascript','.html':'text/html','.css':'text/css','.ttf':'font/ttf'})[path.extname(file)]||'application/octet-stream')
   let data=fs.readFileSync(file)
-  if(file==='sw.js')data=data.toString().split('---').at(-1).replace('{{ site.github.build_revision }}','test')
+  if(file==='sw.js')data=data.toString().split('---').at(-1).replace('{{ site.github.build_revision }}',revision)
   res.end(data)
  })
- const browser=await chromium.launch({channel:'msedge'})
+ const ctx=await chromium.launchPersistentContext('',{channel:'msedge',viewport:{width:390,height:844},hasTouch:true})
  try{
   if(!process.env.SCIENCE_URL)await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
   const base=process.env.SCIENCE_URL||'http://127.0.0.1:'+server.address().port+'/Meridian/'
-  const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true})
+
   const first=await ctx.newPage()
   await first.goto(base)
   await first.waitForFunction(()=>offlineReady,null,{timeout:20000})
@@ -22,6 +23,27 @@ async function run(){
    const key=(await caches.keys()).find(n=>n.startsWith('meridian-science-'))
    return (await (await caches.open(key)).keys()).length
   }))
+  const cdp=await ctx.newCDPSession(first)
+  const {errors:manifestErrors,data}=await cdp.send('Page.getAppManifest')
+  assert.ok(data)
+  assert.deepEqual(manifestErrors.filter(e=>e.critical),[])
+  assert.equal(JSON.parse(data).display,'standalone')
+  assert.deepEqual((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors,[])
+  await first.tap('#layers')
+  await first.evaluate(()=>{
+   const event=new Event('beforeinstallprompt',{cancelable:true})
+   event.prompt=async()=>{window.promptOpened=true}
+   window.dispatchEvent(event)
+  })
+  await first.tap('#installApp')
+  assert.ok(await first.evaluate(()=>window.promptOpened))
+  if(!process.env.SCIENCE_URL){
+   revision='second'
+   await first.evaluate(async()=>{await (await navigator.serviceWorker.ready).update()})
+   await first.waitForFunction(()=>updatePending,null,{timeout:8000})
+   assert.ok(await first.isVisible('#updateState'))
+   assert.ok(await first.evaluate(async()=>!!(await navigator.serviceWorker.ready).waiting))
+  }
   await first.close()
   await ctx.setOffline(true)
   const p=await ctx.newPage()
@@ -31,6 +53,7 @@ async function run(){
   const response=await p.goto(base+'?place=lab17')
   assert.ok(response.fromServiceWorker())
   await p.waitForSelector('#fromHere')
+  if(!process.env.SCIENCE_URL)await p.waitForFunction(async()=> (await caches.keys()).includes('meridian-science-second')&&!(await caches.keys()).includes('meridian-science-test'))
   assert.equal(await p.inputValue('#end'),'lab17')
   await p.tap('#savePlace')
   await p.reload()
@@ -51,6 +74,6 @@ async function run(){
   await p.waitForFunction(()=>navigator.onLine)
   assert.deepEqual(errors,[])
   console.log('Offline cold open, shared URL, reload, favorites, search, directions, glass and reconnect passed')
- }finally{await browser.close();server.close()}
+ }finally{await ctx.close();server.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})
