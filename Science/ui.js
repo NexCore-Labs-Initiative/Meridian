@@ -2,8 +2,8 @@ let ar=false,manualOpen=false
 const L=(arabic,english)=>ar?arabic:english
 function nameOf(p,arabic=ar){
  if(arabic)return p.name
- const names={N:'Knowledge Street',S:'South plaza',E:'East entrance',W:'West entrance · step',W1:'West · upper passage',W2:'West · lower passage',D:'Stairs',L:'Stairs & lift',1:'Long dinosaur',2:'Spiny dinosaur',3:'Computer Science courtyard',Q1:'West lab zone',Q2:'East lab zone'}
- return names[p.code]||names[p.code[0]]
+ const names={N:'Knowledge Street',S:'South plaza',EN:'East exit · Knowledge Street',E:'East exit · College plaza',4:'East courtyard · Blue benches',W:'West entrance · step',W1:'West · north passage',W2:'West · south passage',D:'Stairs',L:'Stairs & lift',1:'Long dinosaur',2:'Spiny dinosaur',3:'Computer Science courtyard',Q1:'West lab zone',Q2:'East lab zone'}
+ return fieldPlaces[p.code]?.[1]||names[p.code]||names[p.code[0]]
 }
 function closeSearch(){
  $('results').replaceChildren()
@@ -32,8 +32,11 @@ function suggestions(showSaved=false){
   if(p.type==='stairs')aliases.push('سلالم','stairs '+p.code,'درج '+p.code)
   if(p.code.startsWith('L'))aliases.push('elevator','lift '+p.code,'مصعد '+p.code,'مصاعد')
   if(p.code.startsWith('N'))aliases.push('مدخل شمالي','المدخل الشمالي','north entrance')
-  if(p.code.startsWith('S'))aliases.push('مدخل جنوبي','المدخل الجنوبي','south entrance')
-  if(p.code==='3')aliases.push('computer science','كمبيوتر ساينس','CS')
+  if(p.type==='door'&&p.code.startsWith('S'))aliases.push('مدخل جنوبي','المدخل الجنوبي','south entrance')
+  if(p.code==='3')aliases.push('computer science','كمبيوتر ساينس')
+  if(p.code==='CS')aliases.push('قسم الحاسب','قسم الكمبيوتر','Computer Science department')
+  if(p.code==='PHY')aliases.push('physics labs')
+  if(p.code==='GEO')aliases.push('earth science labs')
   if(p.type==='mark')aliases.push('معالم','landmarks')
   add(p.code,nameOf(p),p.code,aliases.filter(Boolean))
  }

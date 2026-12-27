@@ -259,3 +259,4 @@
 #privacy #privacyStatus:empty{display:none}
 #privacy small{text-align:end}
 @media(prefers-reduced-motion:no-preference){#privacy[open]{animation:reveal .22s ease-out}}
+#drawing .field-label{font:12px Figtree,sans-serif;fill:var(--paper)}

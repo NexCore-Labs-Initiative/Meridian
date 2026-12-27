@@ -13,12 +13,16 @@ function path(line){
  }
 }
 // Raw image pixels. Walking estimates use the approximate registration scale.
-path([['W1',157,263],['t1',220,261],['a',328,259],['b',447,258],['c',525,247],['d',592,235],['e',731,230],['t2',844,223],['E1',903,222]])
-path([['W2',149,297],['l',181,294],['m1',250,289],['s1',324,291],['m2',399,292],['s2',474,291],['s3',528,290],['q1',623,284],['m3',647,281],['s4',737,277],['q2',819,266],['s5',875,259],['E2',900,258]])
-path([['N1',324,164],['a'],['s1'],['S1',330,375]])
+path([['W1',157,263],['t1',220,261],['a',328,259],['b',447,258],['c',525,247],['d',592,235],['csNorth',647,233],['e',731,230],['csDoor',768,228],['t2',844,223],['E1',903,222]])
+path([['W2',149,297],['l',181,294],['m1',250,289],['s1',324,291],['m2',399,292],['s2',474,291],['s3',528,290],['q1',623,284],['m3',647,281],['s4',737,277],['glass',777,272],['eastCourt',803,268],['q2',819,266],['physics',854,261],['s5',875,259],['E2',900,258]])
+path([['N1',324,164],['a'],['liftWest',326,275],['s1'],['hall',327,333],['S1',330,375]])
 path([['N2',528,155],['bend',533,186],['c'],['s3'],['S2',534,363]])
-path([['N3',726,144],['e'],['s4'],['S3',744,345]])
+path([['N3',726,144],['e'],['liftEast',734,254],['s4'],['S3',744,345]])
 path([['nw',119,130],['w',128,268],['sw',130,419]])
+// Field observations on one level. Distances and entrances remain approximate.
+path([['hall'],['admin',308,333]])
+path([['hall'],['math',346,333]])
+path([['csNorth'],['court',647,257],['m3']])
 // Provisional west turn into the upper corridor on the ground drawing only.
 path([['w'],['W1']])
 const stepEdge=graph.edges.at(-1)
@@ -28,16 +32,29 @@ for(let i=1;i<=3;i++){
  pin('N'+i,'جهة شارع المعرفة '+i,'N'+i,[0,324,528,726][i],[0,144,134,124][i],'door')
  pin('S'+i,'جهة الساحة الجنوبية '+i,'S'+i,[0,330,534,744][i],[0,396,384,366][i],'door')
 }
-pin('E','المدخل الشرقي','E2',926,258,'door')
-pin('W1','الغرب · الممر العلوي','W1',153,237,'door')
-pin('W2','الغرب · الممر السفلي','W2',153,320,'door')
+pin('EN','المخرج الشرقي نحو شارع المعرفة','E1',926,222,'door')
+pin('E','المخرج الشرقي نحو ساحة الكلية','E2',926,258,'door')
+pin('W1','الغرب · الممر الشمالي','W1',153,237,'door')
+pin('W2','الغرب · الممر الجنوبي','W2',153,320,'door')
 pin('W','الغرب · درجة بسيطة','w',90,268,'door')
-;[['D1','l',179,276],['L1','s1',315,276],['D2','s2',475,269],['D3','d',582,259],['L2','s4',721,249],['D4','s5',875,239]].forEach(([code,node,x,y])=>pin(code,code[0]==='L'?'درج ومصعد':'درج',node,x,y,'stairs'))
+;[['D1','l',179,276],['L1','liftWest',315,276],['D2','s2',475,269],['D3','d',582,259],['L2','liftEast',721,249],['D4','s5',875,239]].forEach(([code,node,x,y])=>pin(code,code[0]==='L'?'درج ومصعد':'درج',node,x,y,'stairs'))
 pin('1','الديناصور الطويل','m1',249,275,'mark')
 pin('2','الديناصور ذو الأشواك','m2',398,274,'mark')
-pin('3','ساحة علوم الحاسب','m3',647,256,'mark')
+pin('3','ساحة علوم الحاسب','court',647,256,'mark')
 pin('Q1','منطقة القاعات الغربية المعلّمة','q1',629,311,'room')
 pin('Q2','منطقة القاعات الشرقية المعلّمة','q2',816,297,'room')
+pin('4','الساحة الشرقية · الجلسات الزرقاء','eastCourt',805,250,'mark')
+const fieldPlaces={
+ ADM:['إدارة الكلية','College administration','admin'],
+ MAT:['قسم الرياضيات','Department of Mathematics','math'],
+ GEO:['مختبرات علوم الأرض','Earth Science laboratories','b'],
+ CS:['قسم علوم الحاسب الآلي','Department of Computer Science','csDoor'],
+ STAT:['قسم الإحصاء','Department of Statistics','t2'],
+ GL:['ورشة الزجاج','Glass workshop','glass'],
+ PHY:['مختبرات الفيزياء','Physics laboratories','physics']
+}
+for(const [code,[name,,node]] of Object.entries(fieldPlaces))
+ pin(code,name,node,...graph.points.get(node).xy,'room')
 const find=code=>pins.find(p=>p.code===code)
 const list=[$('start'),$('end')]
 for(const select of list){
@@ -117,7 +134,7 @@ function guidance(route,a,b,zone){
  const distance=route.cost*reference.metresPerPixel
  const minutes=Math.max(1,Math.ceil(distance/1.25/60))
  $('tripStats').textContent=distance?L('تقديريًا ','Est. ')+Math.max(1,Math.round(distance))+L(' م · ',' m · ')+minutes+L(' د',' min'):L('نفس النقطة','Same point')
- $('routeNote').textContent=[links.includes(stepEdge)?L('درجة عند الوصلة الغربية','Step at west passage'):'',lab?L('المسار للمنطقة فقط، باب المختبر غير مؤكد.','Zone only. Lab door unverified.'):''].filter(Boolean).join(' · ')
+ $('routeNote').textContent=[links.includes(stepEdge)?L('درجة عند الوصلة الغربية','Step at west passage'):'',[a,b].some(p=>fieldPlaces[p.code])?L('مواقع المداخل تقريبية.','Entrance locations are approximate.'):'',lab?L('المسار للمنطقة فقط، باب المختبر غير مؤكد.','Zone only. Lab door unverified.'):''].filter(Boolean).join(' · ')
  $('previousStep').textContent=L('السابق','Previous')
  $('tripProgress').ariaLabel=L('خطوات المسار','Route steps')
  $('tripProgress').max=steps.length

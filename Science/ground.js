@@ -8,6 +8,10 @@ row(210,'W1 t1 a b c d e t2 E1',[151,220,324,447,528,582,737,844,908])
 row(312,'W2 l m1 s1 m2 s2 s3 q1 m3 s4 q2 s5 E2',[151,181,250,324,399,474,528,623,647,737,819,875,908])
 row(94,'N1 N2 N3',[324,528,737])
 row(428,'S1 S2 S3',[324,528,737])
+row(210,'csNorth csDoor',[647,773])
+row(261,'liftWest court liftEast',[324,647,737])
+row(371,'admin hall math',[305,324,343])
+row(312,'glass eastCourt physics',[779,803,858])
 Object.assign(planPoints,{bend:[528,136],nw:[108,94],w:[108,210],sw:[108,428]})
 function mapPosition(px,py){
  // Interpolate between the two traced corridors at the user's longitude.
@@ -60,17 +64,17 @@ function floorPlan(start,end,route,lab,zone){
   }
  }
  // Courtyards between the two parallel passages
- const courts=[['1',204,303,250,L('الديناصور','Long'),L('الطويل','dinosaur')],['2',345,453,399,L('الديناصور','Spiny'),L('ذو الأشواك','dinosaur')],['3',604,715,655,L('ساحة علوم','CS'),L('الحاسب','courtyard')]]
+ const courts=[['1',204,303,250,L('الديناصور','Long'),L('الطويل','dinosaur')],['2',345,453,399,L('الديناصور','Spiny'),L('ذو الأشواك','dinosaur')],['3',604,715,682,L('ساحة','CS'),L('الحاسب','court')],['4',759,853,806,L('الساحة','East'),L('الشرقية','court')]]
  for(const [id,x,right,cx,t1,t2] of courts){
-  g+=pin(id,box(x,227,right-x,68,ink)+text(cx,258,t1,'landmark')+text(cx,274,t2,'landmark'))
+  g+=pin(id,box(x,227,right-x,68,id==='3'?room:ink)+text(cx,258,t1,'landmark')+text(cx,274,t2,'landmark'))
+  if(id==='3')g+=line('M637 226H657M637 296H657',room,6)
   for(const y of [227,295]){
-   for(let j=0;j<5;j++)g+=box(x+(right-x)*j/4-1.6,y-1.6,3.2,3.2,'#717271')
+   for(let j=0;j<5;j++)if(id!=='3'||j!==2)g+=box(x+(right-x)*j/4-1.6,y-1.6,3.2,3.2,'#717271')
    for(const px of [x+13,right-13])g+=palm(px,y===227?240:282,9)
   }
  }
- for(const [x,w] of [[493,16],[547,14],[759,94]]){
+ for(const [x,w] of [[493,16],[547,14]]){
   g+=box(x,227,w,68,ink)
-  if(w>30)for(const cx of [x+22,x+w-22])g+=palm(cx,261,17)
  }
  for(const [code,cx] of [['D1',181],['L1',324],['D2',474],['D3',582],['L2',737],['D4',875]]){
   let icon=box(cx-19,227,38,68)
@@ -88,14 +92,27 @@ function floorPlan(start,end,route,lab,zone){
    g+=`<g role="button" tabindex="0" class="pin" data-lab="${num}" aria-label="Lab ${num} · ${code}" aria-pressed="${num===lab}">${box(left+1,359,w/3-2,66,num===lab?'#414953':stone,'none')}${text(left+w/6,386,'LAB','minor')}${text(left+w/6,408,num,'number')}</g>`
   })
  }
+ // Short labels retain the provisional Q2 lab group pending its survey.
+ for(const [code,x,y,w,label] of [
+  ['ADM',222,373,158,L('إدارة الكلية','Administration')],
+  ['MAT',426,373,156,L('قسم الرياضيات','Mathematics')],
+  ['GEO',426,146,155,L('مختبرات علوم الأرض','Earth Science labs')],
+  ['CS',793,146,72,L('الحاسب','CS')],
+  ['STAT',869,146,74,L('الإحصاء','Statistics')],
+  ['GL',781,343,48,L('زجاج','Glass')],
+  ['PHY',882,343,49,L('فيزياء','Physics')]
+ ]){
+  g+=pin(code,box(x-w/2,y-14,w,28,'transparent','none')+text(x,y+4,label,'field-label'))
+ }
+ g+=line('M831 95V193M764 194h18M835 194h18M770 328h18M849 328h18M305 362v18M343 362v18',wall,3)
  for(const p of pins.filter(p=>p.type==='door')){
   const [x,y]=planPoints[p.node]
   const top=p.code[0]==='N',bottom=p.code[0]==='S'
-  const tx=top||bottom?x:p.code==='E'?936:p.code==='W'?64:143
+  const tx=top||bottom?x:p.code.startsWith('E')?940:p.code==='W'?64:143
   const ty=top?70:bottom?454:p.code==='W1'?245:p.code==='W2'?279:y
   g+=pin(p.code,box(tx-19,ty-15,38,30,'transparent','none')+text(tx,ty+5,p.code,'number')+
    (top||bottom?box(x-10,y-3,20,6,ink):box(x-3,y-9,6,18,ink))+
-   (top||bottom?box(tx-52,ty-36,104,72,'transparent','none'):p.code==='E'||p.code==='W'?box(tx-36,ty-42,72,84,'transparent','none'):''))
+   (top||bottom?box(tx-52,ty-36,104,72,'transparent','none'):p.code==='W'?box(tx-36,ty-42,72,84,'transparent','none'):''))
  }
  g+=line('M121 216h5v-6h5v-6h5','#a7a7a2',1.5)+text(64,241,L('درجة','Step'),'minor')
  if(route)g+='<polyline id="routeLine" points="'+route.nodes.map(k=>planPoints[k].join(',')).join(' ')+'" fill="none" stroke="#eceae4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'

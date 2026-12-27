@@ -12,6 +12,23 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  })
  await p.goto(process.env.SCIENCE_URL||require('url').pathToFileURL(require('path').join(__dirname,'../index.html')).href)
  await p.waitForSelector('#drawing .pin')
+ const field=await p.evaluate(()=>{
+  const route=(a,b)=>routesFrom(graph,a)(b).nodes
+  return {
+   through:route('S1','N1'),
+   court:route('csNorth','m3'),
+   north:route('e','E1'),
+   south:route('s4','E2'),
+   geo:route('N1',find('GEO').node),
+   connected:pins.every(pin=>nameOf(pin,false)&&planPoints[pin.node]&&routesFrom(graph,'S1')(pin.node))
+  }
+ })
+ assert.deepEqual(field.geo,['N1','a','b'])
+ assert.deepEqual(field.through,['S1','hall','s1','liftWest','a','N1'])
+ assert.deepEqual(field.court,['csNorth','court','m3'])
+ assert.deepEqual(field.north,['e','csDoor','t2','E1'])
+ assert.deepEqual(field.south,['s4','glass','eastCourt','q2','physics','s5','E2'])
+ assert.ok(field.connected)
  await p.emulateMedia({reducedMotion:'no-preference'})
  await p.click('#layers')
  await p.waitForSelector('#menu')
