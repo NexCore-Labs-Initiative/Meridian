@@ -8,12 +8,16 @@
 
 Meridian is an Arabic and English indoor navigation project by **NexCore Labs**. It helps people find their way through unfamiliar buildings, from the entrance to their destination. You can explore a floor plan from home, choose a starting point and follow the turns and landmarks before your first visit.
 
+Search for a destination in either language, save it as a favorite and review one turn at a time with **Next** and **Previous**. The map highlights each segment and estimates walking time and distance.
+
 **Plan a route without an account, location permission or camera access.** If you want help finding your starting point, you can use your device’s location or scan a supported sign. You decide which starting point to use.
 
-- Open **Layers → Privacy Center** to check permissions, stop tracking, pause search history or clear saved data.
+- Open **Layers → Privacy Center** to check permissions, stop tracking, pause future search history or clear favorites, recent searches and survey data separately.
 - Sign images are processed on your device.
 - A shared link includes the destination only. The recipient chooses where to start.
-- Once the map is saved, you can search and plan routes offline.
+- Install Meridian from **Layers** where supported. Once **Map ready offline** appears, you can search and plan routes without a connection.
+
+**Current focus** — The next step is to verify map alignment, landmarks and routes on site. The pilot guides you to approximate zones. Door locations are unverified. Steps advance manually and the route does not automatically change as you move. Do not rely on it for emergencies.
 
 ## مريديان
 
@@ -21,12 +25,16 @@ Meridian is an Arabic and English indoor navigation project by **NexCore Labs**.
 
 مريديان مشروع من **NexCore Labs** يساعدك على معرفة طريقك داخل المباني باللغة العربية أو الإنجليزية. تقدر تستكشف المخطط من البيت قبل أول زيارة، وتختار المدخل والوجهة، وتتعرّف على المنعطفات والمعالم اللي بتمرّ بها في الطريق.
 
+ابحث عن وجهتك بالعربية أو الإنجليزية، واحفظها في المفضلة. استخدم **التالي** و**السابق** لمراجعة المنعطفات خطوة بخطوة. تبرز الخريطة الجزء الحالي من الطريق وتعرض تقديرًا للمسافة ووقت المشي.
+
 **تقدر تخطّط لمسارك دون إنشاء حساب أو منح إذن الموقع أو الكاميرا.** وإذا احتجت مساعدة في تحديد البداية، تقدر تستخدم موقع جهازك أو تمسح لوحة يدعمها التطبيق. أنت تختار نقطة الانطلاق.
 
-- افتح **الطبقات ← مركز الخصوصية** لمراجعة الأذونات، وإيقاف التتبّع أو حفظ سجل البحث، ومسح البيانات المحلية.
+- افتح **الطبقات ← مركز الخصوصية** لمراجعة الأذونات، وإيقاف التتبّع، وتعطيل حفظ عمليات البحث الجديدة. تقدر تمسح السجل والمفضلة وبيانات المعايرة كلًّا على حدة.
 - تُعالج صور اللوحات على جهازك.
 - رابط المشاركة يحدّد الوجهة فقط، وكل شخص يختار نقطة بدايته.
-- بعد حفظ الخريطة، تقدر تبحث وتخطّط للمسار بدون إنترنت.
+- تقدر تثبّت مريديان من **الطبقات** إذا كان جهازك يدعم التثبيت. انتظر ظهور **الخريطة جاهزة بدون إنترنت** قبل فصل الاتصال.
+
+**تركيزنا الحالي** هو التحقق ميدانيًا من دقة المخطط والمعالم والمسارات. تنتهي الرحلة في النسخة التجريبية عند منطقة تقريبية، ومواقع الأبواب ما زالت غير مؤكدة. تنتقل بين الخطوات يدويًا، ولا يتغيّر المسار تلقائيًا مع حركتك. لا تعتمد عليه في الطوارئ.
 
 ---
 

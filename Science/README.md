@@ -47,7 +47,7 @@ Open **Layers → Privacy Center** to inspect location and camera permissions wh
 | Feature | Data and controls |
 | --- | --- |
 | Manual routing | No sign-in, device position or camera required. |
-| Search and favorites | The browser stores favorite IDs and up to six recent selections. Use **Clear history** in search or toggle the star on a destination. |
+| Search and favorites | The browser stores favorite IDs, the search history preference and, when enabled, up to six recent selections. Use **Clear history** in search or toggle the star on a destination. |
 | Sign scanning | [The reader](reader.js) processes frames on the device. Confirm the zone before use. The six sample codes have not been validated against campus signs. |
 | Location | Stop tracking to clear the marker. The map does not store a movement log. |
 | Sharing | A link includes the destination ID in the URL. Anyone with the link can see it. |
@@ -72,6 +72,16 @@ Open the published site online and wait for “Map ready offline” under Layers
 GitHub Pages renders the build revision into sw.js. A plain static server skips this build step. Run `node Science/offline.test.cjs` from the repository root with Playwright and Edge to simulate the Pages build locally. Set SCIENCE_URL to the published root URL to test production. A complete new cache replaces the previous version on activation. Reopen the map to use an updated build.
 
 ## Phase 09.1 · Field calibration
+
+**الأولوية الحالية** هي التحقق من أن الطريق المرسوم يطابق الممرات الفعلية. أوقفنا إضافة أدوات جديدة للواجهة حتى نراجع تجربة المشي على أرض الواقع.
+
+**Field checklist** — New interface features are on hold while the pilot is validated.
+
+1. **Alignment.** Measure the four outer entrances and check the two middle entrances independently. Record differences in metres and repeat uncertain readings before changing the live projection.
+2. **Route accuracy.** Walk a proposed route in both directions. Check the order of turns, visible landmarks and any steps or blocked links. Compare measured distance and walking time with the estimates.
+3. **Destination accuracy.** Check the lab signs and corridor access points. Keep zone labels until individual doors are confirmed.
+4. **Permission-free navigation.** Repeat the walk with location and camera access disabled. Check whether someone unfamiliar with the building can follow each instruction from the selected entrance.
+
 
 افتح [أداة المعايرة](https://nexcore-labs-initiative.github.io/Meridian/?survey=1) من الهاتف. اختر رمز المدخل من الرسم، وقف خارجه عند المنتصف، ثم اضغط «ابدأ القياس» وابقَ ثابتًا لمدة ٣٠ ثانية. اضغط «حفظ القراءة» وكرّر العملية عند كل مدخل تعرفه. لا تخمّن رمز المدخل. صدّر ملف JSON بشكل خاص ولا تنشره في المستودع أو البلاغات.
 
