@@ -91,6 +91,7 @@
   }
   showUse()
   drawLists()
+  $('layers').focus({preventScroll:true})
   dialog.showModal()
   dialog.scrollTop=0
   check('geolocation','geoState')
@@ -98,7 +99,7 @@
  }
  $('privacyOpen').onclick=open
  $('privacyClose').onclick=()=>dialog.close()
- dialog.onclose=()=>{generation++;$('layers').focus()}
+ dialog.onclose=()=>{generation++}
  $('stopGeo').onclick=()=>{
   resetFix()
   render()
