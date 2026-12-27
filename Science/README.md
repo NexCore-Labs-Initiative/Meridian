@@ -91,6 +91,10 @@ The tool retains distinct fixes reported at ≤15 m accuracy during a 30-second 
 
 Export JSON privately. Do not commit field records. Use **node Science/calibrate.test.cjs** with Playwright and Edge to check synthetic rotation, scale and an 8 m checkpoint offset.
 
+## Meridian Core
+
+[Simulation and position filtering](../core/README.md) run separately from the app. Synthetic results are for engineering comparison only. The live marker still uses the pilot positioning code.
+
 ## Development checks
 
 From the repository root, use Node.js with Microsoft Edge and Playwright. If Playwright is missing, run `npm install --no-save --package-lock=false playwright`. Each browser suite launches its own test session.
