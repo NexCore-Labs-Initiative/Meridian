@@ -70,3 +70,21 @@ Each fix is projected onto open segments within 1.5 times reported accuracy, bou
 | Disrupted | 15,837 / 27,620 | 57.3% | 90.3% | 2.291 m | 1.837 m |
 
 Disrupted walks include 5,000 missing frames and 6,183 ambiguous frames. Simulated walkers follow the same sketch used for projection. Field performance, persistent offsets and the ability to distinguish close parallel corridors after a long outage remain unverified. Do not use this output for automatic navigation yet.
+
+## Navigation intelligence
+
+[Navigation](navigation.mjs) is a simulation-only state machine. No live marker or UI integration. Build one instance per simple route using the same open edges as the matcher and ordered node IDs. Rebuild it after changing the planned route or graph. Coordinates are east/north metres and timestamps are milliseconds.
+
+```js
+const nav = createNavigation(network, route.nodes)
+for (const {sample, now} of frames) {
+  const estimate = sample ? tracker.update(sample, now) : tracker.tick(now)
+  const match = matcher.update(estimate, sample?.accuracy)
+  const result = nav.update(match, now, estimate)
+  // Inspect state, events, progress, remaining and next. Progress is in metres.
+}
+```
+
+Turns over 60 degrees and straight junctions are reported after moving 1.5 m beyond the node. Two readings more than 4 m behind progress confirm a backtrack. Three consecutive off-path matches away from the junction confirm departure. A subsequent on-path match reports rejoining. After an 8 s gap the engine reacquires without replaying missed turns. Arrival needs three successive observations within a provisional 3 m zone (reduced on short routes). A tied or adjoining segment can support proximity only after a recent approach. Arrival means proximity to the model endpoint, not confirmation of a door. No automatic route recalculation is performed.
+
+Run `node core/navigation-benchmark.mjs` with the same setup as the matching benchmark. The 20 pilot routes × 10 seeds each include a 12 s pause at the destination. Clean and noisy walks both registered 200/200 arrivals without reported departures or arrivals beyond 3 m of synthetic truth. The noisy runs emitted 198 turn events versus 200 clean. Counts do not prove each event was correct. A separate 50 seeds on one deliberate detour from N2 via c to d and back registered 50 departures, rejoins and arrivals. These cases informed the thresholds. Test other junctions, timing and real measurements before enabling live guidance.

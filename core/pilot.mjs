@@ -12,7 +12,7 @@ try {
       for (const zone of Object.keys(labGroups)) {
         const route = routeTo(find(zone).node)
         if (!route) throw Error('Unreachable: '+door.code+' to '+zone)
-        routes.push({name:door.code+' to '+zone, edges:route.links.map(e=>e.name), points:route.nodes.map(k=>graph.points.get(k).xy)})
+        routes.push({name:door.code+' to '+zone, nodes:route.nodes, edges:route.links.map(e=>e.name), points:route.nodes.map(k=>graph.points.get(k).xy)})
       }
     }
     return {routes, edges:graph.edges, points:Object.fromEntries([...graph.points].map(([k,v])=>[k,v.xy])), calibration:{x:reference.x,y:reference.y,a:reference.metresPerPixel,b:0}}

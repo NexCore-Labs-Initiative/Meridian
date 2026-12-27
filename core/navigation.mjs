@@ -1,0 +1,130 @@
+// Consume chronological matcher outputs on a simple path in east/north metres.
+export function createNavigation({points,edges}, nodes, {arrivalRadius=3, gapMs=8000}={}) {
+  if (!nodes.length || new Set(nodes).size!==nodes.length ||
+      !nodes.every(n=>Number.isFinite(points[n]?.x)&&Number.isFinite(points[n]?.y)) ||
+      ![arrivalRadius,gapMs].every(n=>Number.isFinite(n)&&n>0)) throw RangeError('Invalid path or settings')
+  const open=edges.filter(e=>e.open)
+  const byName=new Map(open.map(e=>[e.name,e]))
+  if(byName.size!==open.length)throw Error('Duplicate segment name')
+  let total=0
+  const path=new Map()
+  const cues=[]
+  const legs=nodes.slice(1).map((to,index)=>{
+    const from=nodes[index]
+    const links=open.filter(e=>e.a===from&&e.b===to||e.a===to&&e.b===from)
+    if(links.length!==1)throw Error('Expected a unique open segment')
+    const edge=links[0]
+    const dx=points[to].x-points[from].x,dy=points[to].y-points[from].y
+    const length=Math.hypot(dx,dy)
+    if(!length)throw Error('Zero-length segment')
+    const leg={from,dx,dy,length,start:total,forward:edge.a===from}
+    total+=length
+    path.set(edge.name,leg)
+    return leg
+  })
+  for(let i=1;i<legs.length;i++){
+    const a=legs[i-1],b=legs[i]
+    const angle=Math.atan2(a.dx*b.dy-a.dy*b.dx,a.dx*b.dx+a.dy*b.dy)
+    const junction=open.filter(e=>e.a===b.from||e.b===b.from).length>2
+    if(junction||Math.abs(angle)>Math.PI/3){
+      cues.push({node:b.from,at:b.start,type:Math.abs(angle)<=Math.PI/3?'straight':angle>0?'left':'right'})
+    }
+  }
+  let state,clock,progress,lastTime,confirmed,near,away,back,previous
+  function reset(){
+    state=total?'waiting':'same-zone'
+    clock=lastTime=-Infinity
+    progress=previous=null
+    confirmed=near=away=back=0
+  }
+  reset()
+  function snapshot(events=[],observed=false){
+    const next=cues[confirmed]
+    return {state,observed,events,progress,remaining:progress===null?null:total-progress,
+      next:next&&state!=='arrived'&&state!=='off-route'?{...next}:null}
+  }
+  function update(match,now,estimate){
+    if(!Number.isFinite(now)||now<=clock||!total||state==='arrived')return snapshot()
+    clock=now
+    const gap=now-lastTime>=gapMs
+    if(gap){near=away=back=0;previous=null}
+    const radius=Math.min(arrivalRadius,total*.45)
+    const end=points[nodes.at(-1)]
+    const raw=estimate?.point
+    // At a tied junction we can confirm proximity, never a new segment or turn.
+    if(!gap && state==='on-route' && total-progress<=8 && match?.reason==='ambiguous' &&
+       estimate?.accepted && estimate.state==='live' && raw?.timestamp>lastTime &&
+       raw.timestamp<=now && Math.hypot(raw.x-end.x,raw.y-end.y)<=radius){
+      lastTime=raw.timestamp
+      away=back=0
+      return confirmArrival()
+    }
+    const leg=path.get(match?.edge)
+    if(match?.reason!=='matched'||!byName.has(match.edge)||!(match.fraction>=0&&match.fraction<=1)
+       ||!Number.isFinite(match.fraction)||!Number.isFinite(match.point?.timestamp)
+       ||match.point.timestamp<=lastTime||match.point.timestamp>now||now-match.point.timestamp>=gapMs){
+      near=away=back=0
+      if(gap&&progress!==null)state='signal-lost'
+      return snapshot()
+    }
+    lastTime=match.point.timestamp
+    const events=[]
+    if(!leg){
+      // A fix just beyond the final node may snap to an adjoining segment.
+      const edge=byName.get(match.edge)
+      const a=points[edge.a],b=points[edge.b]
+      const length=Math.hypot(a.x-b.x,a.y-b.y)
+      const along=match.fraction*length
+      const ends=[[edge.a,along],[edge.b,length-along]]
+      if(!gap && state==='on-route' && total-progress<=8 && ends.some(([id,d])=>id===nodes.at(-1)&&d<=radius)){
+        away=back=0
+        return confirmArrival()
+      }
+      if(ends.some(([id,d])=>nodes.includes(id)&&d<4)){
+        if(gap&&progress!==null)state='signal-lost'
+        near=away=back=0
+        return snapshot()
+      }
+      near=back=0
+      previous=null
+      if(++away>=3&&state!=='off-route'){
+        state='off-route'
+        events.push({type:'off-route'})
+      }
+      return snapshot(events,true)
+    }
+    away=0
+    if(state==='off-route')events.push({type:'rejoined'})
+    const current=leg.start+leg.length*(leg.forward?match.fraction:1-match.fraction)
+    if(previous===null){
+      // Reacquisition updates position without inventing missed manoeuvres.
+      confirmed=cues.filter(c=>c.at<current).length
+      progress=current
+    }
+    if(current<progress-4){
+      near=0
+      if(++back<2)return snapshot([],true)
+      events.push({type:'backtrack'})
+      confirmed=cues.filter(c=>c.at<current).length
+      progress=current
+    }else progress=Math.max(progress,current)
+    back=0
+    state='on-route'
+    while(cues[confirmed]&&current>=cues[confirmed].at+1.5){
+      events.push({...cues[confirmed++]})
+    }
+    previous=current
+    if(total-current<=radius)return confirmArrival(events)
+    near=0
+    return snapshot(events,true)
+  }
+  function confirmArrival(events=[]){
+    if(++near>=3){
+      state='arrived'
+      progress=total
+      events.push({type:'arrived',node:nodes.at(-1)})
+    }
+    return snapshot(events,true)
+  }
+  return {update,reset}
+}
