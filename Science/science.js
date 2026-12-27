@@ -154,6 +154,7 @@ function render(){
  const a=find(list[0].value),b=find(zone||list[1].value)
  const route=a?.node&&b?.node?routesFrom(graph,a.node)(b.node):null
  updatePanel(a,b,route,zone)
+ updatePlaceActions()
  $('drawing').innerHTML=floorPlan(a,b,route,lab,zone)
  guidance(route,a,b,zone)
 }

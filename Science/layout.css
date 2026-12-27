@@ -181,3 +181,19 @@
  header #query::placeholder{color:#aaaead}
  @media(hover:hover){header #layers:hover,.tools :is(#locate,#recenter):hover{background-color:rgba(49,54,62,.78)}}
 }
+
+#placeActions{display:flex;margin-inline-start:auto}
+#placeActions button{display:grid;place-items:center;width:42px;height:44px;padding:0}
+#placeActions svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#savePlace[aria-pressed=true] svg{fill:var(--accent)}
+#placeActions:not([hidden])+#clear{margin-inline-start:0}
+#grip .row{gap:4px}
+#code{min-width:0}
+#placeNotice:not(:empty){padding:5px 0;color:var(--muted);font-size:14px}
+#placeLink{width:100%;padding:10px;border:1px solid var(--edge);border-radius:8px}
+.placeSection{border-bottom:1px solid var(--line);padding-bottom:5px}
+.placeSection>div{display:flex;align-items:center;justify-content:space-between;min-height:38px;padding-inline:14px 0;color:var(--muted);font-size:14px}
+#results #clearRecent{font-size:13px;width:auto;min-height:40px}
+@media(min-width:721px){#grip:has(#placeActions:not([hidden])){padding-top:34px}#grip:has(#placeActions:not([hidden])) #sheet{inset-inline-end:0;min-height:32px}}
+
+#results .placeSection{margin:0;border-top:0;padding:0 0 5px}

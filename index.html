@@ -45,7 +45,12 @@
 <div id=brand>Meridian</div>
 <div class="float tools"><button id=minus>−</button><button id=plus>+</button><button id=locate></button><button id=recenter hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></button><button id=fit><svg width=17 height=17 stroke=currentColor fill=none><path d="M1 6V1H6M11 1H16V6M16 11V16H11M6 16H1V11"/></svg></button></div></article>
 <aside id=panel data-size=medium hidden>
-<div id=grip><button id=sheet></button><div class=row><h2 id=code dir=ltr></h2><button id=clear>×</button></div></div>
+<div id=grip><button id=sheet></button><div class=row><h2 id=code dir=ltr></h2><div id=placeActions hidden>
+<button id=savePlace><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg></button>
+<button id=sharePlace><svg viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2"/></svg></button>
+</div><button id=clear>×</button></div></div>
+<div id=placeNotice role=status></div>
+<input id=placeLink readonly hidden dir=ltr>
 <section id=guide hidden>
 <div class=tripRow><span id=tripStats></span><span id=stepCount dir=ltr></span></div>
 <progress id=tripProgress></progress>
@@ -90,9 +95,10 @@ async function loadMap(){
    if(/^[a-f0-9]{40}$/.test(revision))version='?v='+revision
   }catch{ /* Static mirrors and offline copies use plain asset URLs. */ }
  }
- for(const file of ['assets/routing','Science/ui','Science/ground','Science/science','Science/position','Science/reader','Science/scan','assets/sheet']){
+ for(const file of ['assets/routing','Science/ui','Science/places','Science/ground','Science/science','Science/position','Science/reader','Science/scan','assets/sheet']){
   const script=document.createElement('script')
   script.async=false
+  if(file==='assets/sheet')script.onload=()=>initPlaces()
   script.src=file+'.js'+version
   script.onerror=()=>document.getElementById('lookupError').textContent='تعذّر تحميل بعض الأدوات. أعد تحميل الصفحة.'
   document.head.append(script)

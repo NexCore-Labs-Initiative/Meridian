@@ -13,9 +13,9 @@ function normalizeSearch(value){
  return value.toLowerCase().replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632))
   .replace(/[إأآ]/g,'ا').replace(/[ً-ْـ]/g,'').replace(/[\s.·_-]/g,'')
 }
-function suggestions(){
+function suggestions(showSaved=false){
  closeSearch()
- const term=normalizeSearch($('query').value)
+ const term=showSaved===true?'':normalizeSearch($('query').value)
  const matches=[]
  function add(value,title,code,aliases){
   const keys=[title,title+' '+code,...(value===code?[code]:[]),...aliases].map(normalizeSearch)
@@ -38,7 +38,7 @@ function suggestions(){
   add(p.code,nameOf(p),p.code,aliases.filter(Boolean))
  }
  matches.sort((a,b)=>a.score-b.score)
- for(const item of matches){
+ function result(item){
   const btn=document.createElement('button')
   btn.type='button'
   btn.textContent=item.title
@@ -46,19 +46,24 @@ function suggestions(){
   sub.textContent=item.code
   btn.append(sub)
   btn.onclick=()=>{
+   rememberPlace(item.value)
    list[1].value=item.value
    list[1].onchange()
    $('query').blur()
   }
-  $('results').append(btn)
+  btn.dataset.place=item.value
+  return btn
  }
  if(!term){
   const scan=document.createElement('button')
   scan.type='button'
   scan.textContent=L('امسح لوحة مختبر لتحديد موقعك','Scan a lab sign to set your location')
   scan.onclick=()=>{closeSearch();$('scan').click()}
-  $('results').prepend(scan)
+  savedSections(matches,result)
+  $('results').append(scan)
  }
+ const shown=term?matches:matches.filter(item=>!placeLists.favorites.includes(item.value)&&!placeLists.recent.includes(item.value))
+ $('results').append(...shown.map(result))
  $('results').scrollTop=0
  if(!matches.length)$('lookupError').textContent=L('لا توجد نتائج. جرّب رقم المختبر أو اسم المعلم.','No matches. Try a lab number or landmark.')
  if(/^\d$/.test(term))return false
@@ -126,8 +131,8 @@ function bindUI(){
   if(i===0&&e.key==='ArrowUp')$('query').focus()
   else buttons[i<0?0:(i+(e.key==='ArrowDown'?1:-1))%buttons.length].focus()
  }
- $('query').onfocus=()=>{$('query').select();suggestions()}
- $('query').oninput=suggestions
+ $('query').onfocus=()=>{$('query').select();suggestions(true)}
+ $('query').oninput=()=>suggestions()
  $('lookup').onfocusout=e=>{if(e.relatedTarget&&!$('lookup').contains(e.relatedTarget))closeSearch()}
  $('lang').onclick=()=>{ar=!ar;closeSearch();labels();syncLab();render();refreshPosition()}
  $('manual').onclick=()=>{menu(false);manualOpen=true;setSheet($('guide').hidden?'medium':'full');render();$('start').focus()}
