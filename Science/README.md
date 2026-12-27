@@ -2,6 +2,8 @@
 
 [← Meridian](../README.md) · [Open the map](https://nexcore-labs-initiative.github.io/Meridian/) · [معاينة الهاتف](../docs/preview/phone-ar.png)
 
+![Example route from N2 to Lab 17](../docs/preview/science.png)
+
 ## خطّط للمسار دون أذونات
 
 افتح [مختبر ١٧](https://nexcore-labs-initiative.github.io/Meridian/?place=lab17) واختر N2 من الخريطة. استخدم «التالي» و«السابق» للتنقل اليدوي بين الخطوات. افتح «التفاصيل» لتعديل البداية أو الوجهة. زر المشاركة يرسل رمز الوجهة فقط.
@@ -90,3 +92,25 @@ Set `SCIENCE_URL` to the published root to test GitHub Pages. Local map previews
 Open the published root URL in a regular browser window. Under Layers use Install Meridian or How to install. On iPhone use Safari → Share → Add to Home Screen. Launch the installed app online once and wait for Map ready offline. Browser and installed app storage may differ. Export field measurements before switching contexts.
 
 A new service worker waits for the old clients to close. Save pending measurements, close the app and its browser tabs and reopen it. Updates do not force a page reload. The offline test uses a temporary Edge profile, browser installability checks, a simulated prompt, and two local worker revisions.
+
+## Project status and resources
+
+**Phase 09.1 · Field calibration.** The [survey tool](https://nexcore-labs-initiative.github.io/Meridian/?survey=1) collects optional entrance readings for review. It does not change the public map. [Field guide and tests](../Science/README.md)
+
+| Looking for | Start here |
+| --- | --- |
+| Run locally | Clone the repository and open [index.html](../index.html) for the map. Use the published HTTPS site for installation and offline testing. |
+| Implementation | [Ground plan](../Science/ground.js) · [Route data and guidance](../Science/science.js) · [Shortest paths](../assets/routing.js) · [Positioning](../Science/position.js) |
+| Original requirements | [English](../docs/SRS.en.md) · [العربية](../docs/SRS.ar.md) |
+| Earlier experiments | [Palm Court guide](../docs/Palm-Court.md) · [3D courtyard preview](../docs/phase01/view.jpg) |
+| Visual identity | [Logo kit, editable SVG files and icons](../brand/README.md) |
+
+## Feedback
+
+[Open a GitHub issue](https://github.com/NexCore-Labs-Initiative/Meridian/issues) with your browser, the steps you tried, the expected result and what happened. For a route error, include the public map codes. **Keep GPS coordinates, survey exports and personal information out of public issues.**
+
+للتبليغ عن مشكلة، اذكر المتصفح وخطوات التجربة والنتيجة المتوقعة وما حدث. استخدم رموز الخريطة فقط، وتجنّب نشر إحداثياتك أو ملف المعايرة.
+
+## Bundled software and fonts
+
+[Three.js r160 · MIT](../docs/phase01/THREE-LICENSE.txt) · [Figtree · OFL](../assets/fonts/figtree-LICENSE.txt) · [Newsreader · OFL](../assets/fonts/newsreader-LICENSE.txt) · [IBM Plex Mono · OFL](../assets/fonts/ibmplexmono-LICENSE.txt)
