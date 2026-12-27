@@ -72,6 +72,7 @@ function suggestions(showSaved=false){
 function labels(){
  document.documentElement.lang=ar?'ar':'en'
  document.documentElement.dir=ar?'rtl':'ltr'
+ $('privacyLabel').textContent=L('مركز الخصوصية','Privacy Center')
  const switchLabel=L('التبديل إلى الإنجليزية','Switch to Arabic')
  $('lang').title=switchLabel
  $('lang').setAttribute('aria-label',switchLabel)

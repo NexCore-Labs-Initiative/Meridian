@@ -10,7 +10,7 @@ Meridian is an Arabic and English indoor navigation project by **NexCore Labs**.
 
 **Plan a route without an account, location permission or camera access.** If you want help finding your starting point, you can use your device’s location or scan a supported sign. You decide which starting point to use.
 
-- Favorites and recent searches stay in your browser.
+- Open **Layers → Privacy Center** to check permissions, stop tracking, pause search history or clear saved data.
 - Sign images are processed on your device.
 - A shared link includes the destination only. The recipient chooses where to start.
 - Once the map is saved, you can search and plan routes offline.
@@ -23,7 +23,7 @@ Meridian is an Arabic and English indoor navigation project by **NexCore Labs**.
 
 **تقدر تخطّط لمسارك دون إنشاء حساب أو منح إذن الموقع أو الكاميرا.** وإذا احتجت مساعدة في تحديد البداية، تقدر تستخدم موقع جهازك أو تمسح لوحة يدعمها التطبيق. أنت تختار نقطة الانطلاق.
 
-- تبقى المفضلة وعمليات البحث الأخيرة في متصفحك.
+- افتح **الطبقات ← مركز الخصوصية** لمراجعة الأذونات، وإيقاف التتبّع أو حفظ سجل البحث، ومسح البيانات المحلية.
 - تُعالج صور اللوحات على جهازك.
 - رابط المشاركة يحدّد الوجهة فقط، وكل شخص يختار نقطة بدايته.
 - بعد حفظ الخريطة، تقدر تبحث وتخطّط للمسار بدون إنترنت.

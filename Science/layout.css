@@ -233,3 +233,29 @@
 #anchors button[aria-pressed=true]{outline:2px solid var(--accent)}
 #survey #quality{color:var(--paper)}
 #survey summary{cursor:pointer}
+
+/* Privacy Center */
+#menu #privacyOpen{display:flex;align-items:center;gap:9px;min-height:44px}
+#privacy{width:min(440px,94vw);max-height:90dvh;padding:0 18px 16px;color:var(--paper);background:#16181c;border:1px solid var(--edge);border-radius:20px;overscroll-behavior:contain;box-shadow:0 12px 40px #0005}
+#privacy::backdrop{background:#0c0d1099}
+@supports (backdrop-filter:blur(14px)) or (-webkit-backdrop-filter:blur(14px)){
+ #privacy{background:rgba(23,26,32,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+}
+.privacyHead,.privacyRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.privacyHead{position:sticky;top:0;background:#171a20;z-index:1;padding:10px 0 4px}
+#privacy h2{font:500 28px var(--title);margin:0;letter-spacing:-.5px}
+#privacy h2:lang(ar){font:600 21px Figtree,sans-serif}
+#privacy h3{font-size:15px;margin:16px 0 8px}
+#privacy p,#privacy small{font-size:14px;line-height:1.5;color:#c5ccd4;margin:4px 0}
+#privacy button{min-height:44px;padding:0 10px;font-size:14px}
+#privacy #privacyClose{font-size:24px;width:44px}
+.privacyGroup{border:1px solid var(--line);background:#1c1f2480;border-radius:12px}
+.privacyGroup>div:not(#privacyLists),.privacyGroup>label,#privacyLists>div{padding:8px 12px}
+.privacyGroup>div+div,#privacyLists>div{border-top:1px solid var(--line)}
+#privacy label,#privacy summary{cursor:pointer;min-height:44px}
+#privacy input{accent-color:var(--accent);width:19px;height:19px}
+#privacy summary{padding-top:12px}
+#privacy #stopGeo,#privacyLists button{border:1px solid var(--line);border-radius:8px}
+#privacy #privacyStatus:empty{display:none}
+#privacy small{text-align:end}
+@media(prefers-reduced-motion:no-preference){#privacy[open]{animation:reveal .22s ease-out}}

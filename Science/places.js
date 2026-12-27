@@ -1,6 +1,8 @@
 // Store catalog IDs only. Device fixes and route origins never enter storage or links.
 const placeLists={favorites:[],recent:[]}
 const placePrefix='meridian.science.'
+let rememberSearches=true
+try{rememberSearches=localStorage.getItem(placePrefix+'remember')!=='off'}catch{}
 let sessionOnly=false
 function validPlace(id){
  return typeof id==='string'&&(labOptions.has(id)||!!find(id))
@@ -11,6 +13,7 @@ function saveList(key,ids){
  catch{sessionOnly=true}
 }
 function rememberPlace(id){
+ if(!rememberSearches)return
  saveList('recent',[id,...placeLists.recent.filter(v=>v!==id)].slice(0,6))
 }
 function savedSections(matches,result){

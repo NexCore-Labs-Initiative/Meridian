@@ -24,7 +24,7 @@
 #scanner a{font-size:14px}
 </style>
 <link rel=stylesheet href="assets/map-ui.css">
-<link rel=stylesheet href="Science/layout.css?v=091">
+<link rel=stylesheet href="Science/layout.css?v=privacy1">
 <header>
 <form id=lookup>
 <svg width=22 height=22 stroke=currentColor stroke-width="1.7" fill=none><circle cx=9 cy=9 r="6.5"/><path d="M14 14l6 6"/></svg>
@@ -40,6 +40,7 @@
 <div id=menu hidden>
 <label><input id=landmarks type=checkbox checked> <span id=landmarkText></span></label>
 <label><input id=routeVisible type=checkbox checked> <span id=routeText></span></label>
+<button id=privacyOpen aria-haspopup=dialog><svg viewBox="0 0 24 24" width=19 height=19 fill=none stroke=currentColor stroke-width="1.7" aria-hidden=true><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg><span id=privacyLabel></span></button>
 <button id=surveyOpen>Calibration · المعايرة</button><button id=manual></button><p id=legend class=meta></p><p id=offlineState class=meta role=status hidden></p><button id=installApp hidden></button>
 <p id=installHelp class=meta hidden></p>
 <p id=updateState class=meta role=status hidden></p>
@@ -81,6 +82,22 @@
 <p id=msg role=status></p>
 <div id=details><section><div id=labs dir=ltr></div><p class=meta id=labNote></p></section></div>
 </div></aside></main>
+<dialog id=privacy aria-labelledby=privacyTitle>
+<div class=privacyHead><h2 id=privacyTitle></h2><button id=privacyClose autofocus>×</button></div>
+<p id=privacyIntro></p>
+<h3 id=permissionTitle></h3>
+<div class=privacyGroup>
+<div><div class=privacyRow><strong id=geoName></strong><small id=geoState></small></div><p id=geoInfo></p><button id=stopGeo></button></div>
+<div><div class=privacyRow><strong id=camName></strong><small id=camState></small></div><p id=camInfo></p></div>
+</div>
+<h3 id=localTitle></h3>
+<div class=privacyGroup>
+<label class=privacyRow><span id=historyLabel></span><input type=checkbox id=rememberSearch></label>
+<div id=privacyLists></div>
+</div>
+<p role=status id=privacyStatus></p>
+<details id=privacyPolicy><summary id=policyTitle></summary><div id=policyBody></div></details>
+</dialog>
 <dialog id=survey dir=rtl lang=ar aria-labelledby=surveyTitle>
 <div class=row><strong id=surveyTitle>معايرة كلية العلوم</strong><button id=surveyClose aria-label="إغلاق">×</button></div>
 <p>الأرضي · الرموز تخص المخطط التجريبي. قف خارج منتصف المدخل مباشرة. إذا التبس عليك المدخل، تجاوزه.</p>
@@ -105,8 +122,8 @@
 <small id=signs hidden></small>
 </dialog>
 <script defer src="assets/routing.js?v=085"></script>
-<script defer src="Science/ui.js?v=085"></script>
-<script defer src="Science/places.js?v=085"></script>
+<script defer src="Science/ui.js?v=privacy1"></script>
+<script defer src="Science/places.js?v=privacy1"></script>
 <script defer src="Science/ground.js?v=085"></script>
 <script defer src="Science/science.js?v=085"></script>
 <script defer src="Science/position.js?v=085"></script>
@@ -114,5 +131,6 @@
 <script defer src="Science/scan.js?v=085"></script>
 <script defer src="assets/sheet.js?v=085"></script>
 <script defer src="Science/offline.js?v=pwa1"></script>
-<script defer src="Science/calibrate.js?v=091"></script>
+<script defer src="Science/calibrate.js?v=privacy1"></script>
+<script defer src="Science/privacy.js?v=1"></script>
 </html>

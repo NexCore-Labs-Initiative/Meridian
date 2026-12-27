@@ -36,6 +36,12 @@ Search for a destination, choose a starting point and use **Next** or **Previous
 
 The route estimate converts the traced path length using a provisional scale and assumes a walking speed of 1.25 m/s. The western connection has a step. No step-free route is certified.
 
+## Privacy Center · مركز الخصوصية
+
+من «الطبقات» افتح «مركز الخصوصية». لا يطلب فتح المركز إذنًا للموقع أو الكاميرا. إيقاف التتبّع يزيل المؤشر ويُبقي المسار، ويمكن سحب الإذن من إعدادات المتصفح. إيقاف حفظ عمليات البحث الجديدة لا يحذف السجل السابق. مسح القياسات يشمل الملاحظات ولا يحذف الملفات المصدّرة.
+
+Open **Layers → Privacy Center** to inspect location and camera permissions where the browser exposes them. **Check browser** means the permission state is unavailable. Manage grants in browser or device settings. Stop tracking without clearing the route. Pause future search history independently of existing selections. Each clear action requires confirmation and applies to this browser’s storage. Offline map files are separate.
+
 ## Privacy and storage
 
 | Feature | Data and controls |
@@ -81,6 +87,7 @@ From the repository root, use Node.js with Microsoft Edge and Playwright. If Pla
 
 ```sh
 node Science/test.cjs
+node Science/privacy.test.cjs
 node Science/offline.test.cjs
 node Science/calibrate.test.cjs
 ```

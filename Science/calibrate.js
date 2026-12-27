@@ -1,5 +1,5 @@
 // Field estimates are isolated from the production position and routing models.
-;(()=>{
+const surveyPrivacy=(()=>{
  const key='meridian.science.survey.1'
  const controls=['N1','N3','S1','S3'], checks=['N2','S2']
  const codes=['N1','N2','N3','S1','S2','S3']
@@ -159,8 +159,15 @@
  }
  $('eraseSurvey').onclick=()=>{
   if(!confirm('مسح جميع قياسات الكلية وملاحظاتك من هذا الجهاز؟'))return
+  try{erase()}catch{status.textContent='تعذّر مسح البيانات المحفوظة.'}
+ }
+ function erase(){
+  localStorage.removeItem(key)
+  resetSurvey()
+ }
+ function resetSurvey(){
   records={};$('surveyNotes').value='';discard()
-  status.textContent='مُسحت القياسات.';persist()
+  status.textContent='مُسحت القياسات.'
  }
  $('surveyOpen').onclick=open
  $('surveyClose').onclick=()=>modal.close()
@@ -169,4 +176,8 @@
   if(document.hidden&&watch!==null){discard();status.textContent='توقف القياس عند مغادرة الصفحة. أعد المحاولة.'}
  })
  if(new URLSearchParams(location.search).get('survey')==='1')open()
+ window.addEventListener('storage',event=>{
+  if((event.key===key||event.key===null)&&event.newValue===null)resetSurvey()
+ })
+ return {erase,count:()=>Object.keys(records).length,notes:()=>!!$('surveyNotes').value}
 })()
