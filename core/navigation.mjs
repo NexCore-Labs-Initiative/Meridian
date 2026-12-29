@@ -71,7 +71,7 @@ export function createNavigation({points,edges}, nodes, {arrivalRadius=3, gapMs=
        raw.timestamp<=now && now-raw.timestamp<gapMs && Math.hypot(raw.x-end.x,raw.y-end.y)<=radius){
       lastTime=raw.timestamp
       away=back=0
-      return confirmArrival()
+      return confirmArrival([],estimate)
     }
     const leg=path.get(match?.edge)
     if(match?.reason!=='matched'||!byName.has(match.edge)||!(match.fraction>=0&&match.fraction<=1)
@@ -92,7 +92,7 @@ export function createNavigation({points,edges}, nodes, {arrivalRadius=3, gapMs=
       const ends=[[edge.a,along],[edge.b,length-along]]
       if(!gap && state==='on-route' && total-progress<=8 && ends.some(([id,d])=>id===nodes.at(-1)&&d<=radius)){
         away=back=0
-        return confirmArrival()
+        return confirmArrival([],estimate)
       }
       // Avoid declaring a deviation while the position envelope still overlaps the route.
       const margin=Math.max(4,2*(estimate?.uncertainty??0))
@@ -142,12 +142,14 @@ export function createNavigation({points,edges}, nodes, {arrivalRadius=3, gapMs=
       events.push({type:'landmark',...leg.cue,metres})
     }
     previous=current
-    if(total-current<=radius)return confirmArrival(events)
+    if(total-current<=radius)return confirmArrival(events,estimate)
     near=0
     return snapshot(events,true)
   }
-  function confirmArrival(events=[]){
-    if(++near>=3){
+  function confirmArrival(events,estimate){
+    // Require extra evidence while moving through a noisy junction.
+    const needed=estimate?.moving && estimate.uncertainty>arrivalRadius/2 ? 5 : 3
+    if(++near>=needed){
       state='arrived'
       progress=total
       events.push({type:'arrived',node:nodes.at(-1)})

@@ -8,7 +8,12 @@ import {simulate} from './simulate.mjs'
 import {corridorNetwork} from './matching.mjs'
 import {createRerouter} from './rerouting.mjs'
 
-const checkLandmarks=process.argv.includes('--check-landmarks')
+import {createFusionTracker} from './fusion.mjs'
+import {simulatedMotion} from './motion-sim.mjs'
+const fusion=process.argv.includes('--fusion')
+const holdout=process.argv.includes('--holdout')
+const checkLandmarks=fusion||process.argv.includes('--check-landmarks')
+let missing=0,predicted=0,gapSquared=0
 const points=Object.fromEntries(Object.entries(pilot.points).map(([id,p])=>[id,fromSketch(p,pilot.calibration)]))
 const network={points,edges:pilot.edges}
 const matcherFactory=corridorNetwork(network)
@@ -23,9 +28,10 @@ const profiles=[
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const coordinates=nodes=>nodes.map(id=>points[id])
 function journey(index,profile,options){
- const seed=10001+index
+ const seed=(holdout?30001:10001)+index
  const [plan,alternate]=profile==='detour'?cases[index%cases.length]:[pilot.routes[index%pilot.routes.length].nodes]
- const tracker=createTracker(),matcher=matcherFactory(),router=createRerouter(network,plan,checkLandmarks?{landmark:scienceLandmark}:{})
+ const motion=fusion?simulatedMotion(seed):null
+ const tracker=fusion?createFusionTracker():createTracker(),matcher=matcherFactory(),router=createRerouter(network,plan,checkLandmarks?{landmark:scienceLandmark}:{})
  const end=points[plan.at(-1)]
  const stats={seed,profile,path:(alternate??plan).join('>'),changes:0,frames:0,live:0,squared:0}
  const finish=outcome=>({...stats,outcome})
@@ -40,7 +46,13 @@ function journey(index,profile,options){
    const {sample,truth,segment}=frame
    const now=frame.now+offset
    if(sample)sample.timestamp+=offset
-   const estimate=sample?tracker.update(sample,now):tracker.tick(now)
+   const estimate=fusion?tracker.update(sample,now,motion(truth,now)):
+    sample?tracker.update(sample,now):tracker.tick(now)
+   if(!sample && estimate.point){
+    missing++
+    if(estimate.predicted)predicted++
+    gapSquared+=distance(estimate.point,truth)**2
+   }
    stats.frames++
    if(estimate.state==='live'&&sample){
     stats.live++
@@ -84,7 +96,12 @@ for(const name of [...profiles.map(([n])=>n),'all']){
 const failures=rows.filter(r=>r.outcome!=='pass').map(({profile,seed,path,outcome})=>[profile,seed,path,outcome])
 const report={summary,columns:['profile','seed','initialWalk','firstFailure'],failures}
 console.table(summary)
-if(checkLandmarks){
+const gapStats={missing,predicted,gapRMSE:Math.sqrt(gapSquared/missing)}
+console.log(gapStats)
+if(fusion||holdout){
+ const file=holdout?(fusion?'fusion-holdout':'control-holdout'):'fusion-results'
+ if(process.argv.includes('--write'))writeFileSync(new URL('./'+file+'.json',import.meta.url),JSON.stringify({...report,gapStats})+'\n')
+}else if(checkLandmarks){
  assert.deepEqual(report,JSON.parse(readFileSync(new URL('./lab-results.json',import.meta.url),'utf8')))
  console.log('Landmark replay matches the saved report and all failure rows.')
 }else if(process.argv.includes('--write'))writeFileSync(new URL('./lab-results.json',import.meta.url),JSON.stringify(report)+'\n')
