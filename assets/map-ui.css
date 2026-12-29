@@ -3,9 +3,8 @@ body{margin:0;background:#101216;color:var(--paper);font:500 15px Figtree,sans-s
 button,input,select{font:inherit;color:inherit;background:none;border:none;min-width:0}
 button,select{cursor:pointer}
 button{min-height:40px;padding:0 14px;border-radius:12px}
-button:hover,select,option{background:#25282e}
+select,option{background:#25282e}
 button:disabled{opacity:.55;cursor:default}
-:focus-visible{outline:2px solid #9aabba}
 [hidden],#results:empty,#status:empty,#instruction:empty{display:none!important}
 a,.meta,small,#sel,#sheet,footer,.metric span{color:var(--muted)}
 .row,form,nav,#layers,#summary,.tools{display:flex;align-items:center;gap:10px}
@@ -36,7 +35,6 @@ nav.first:before{inset-inline-start:50%}
 #map .code,#map .value{font:500 16px var(--mono)}
 #map .value{font-size:14px}
 .unit{cursor:pointer}
-.unit:hover rect:first-child{stroke:var(--paper);stroke-width:2}
 #map.dragging{cursor:grabbing}
 .bar,.tools{inset-inline-end:var(--gap)}
 .bar{top:24px;text-align:end;pointer-events:none}
@@ -51,7 +49,7 @@ h1,#brand{font:500 30px var(--title);letter-spacing:-.8px;margin:6px 0}
 .key{left:50%;transform:translateX(-50%);padding:10px 14px;font-size:12px}
 #ramp,.scale{display:flex;direction:ltr;justify-content:space-between;width:190px;font-size:10px}
 #ramp i{flex:1;height:5px;margin:7px 0}
-aside{top:150px;max-height:calc(100dvh - 218px);padding:16px 18px;overflow:auto;animation:rise .25s ease;overscroll-behavior:contain}
+aside{top:150px;max-height:calc(100dvh - 218px);padding:16px 18px;overflow:auto;overscroll-behavior:contain}
 #grip{position:relative}
 #sheet{position:absolute;inset-inline-end:40px;top:0;font-size:13px;padding:0 8px}
 #end{margin-inline-start:auto;font-size:24px;padding:0;width:36px}
@@ -74,7 +72,6 @@ ol{padding:0;list-style:none}
 li{display:flex;gap:10px;padding:10px 0;line-height:1.5}
 li span{font:13px var(--mono);color:var(--muted)}
 aside:not(.open):not(.pending) #details,aside.pending:not(.open) #details section~*,aside.pending:not(.open) label.row{display:none}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}}
 @media(min-width:721px){
 
  [dir=ltr] .selected #map{left:380px}

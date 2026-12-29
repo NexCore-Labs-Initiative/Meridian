@@ -9,9 +9,10 @@
      capture:L('اقرأ الرمز','Read sign'),tryLabel:L('بدون كاميرا؟ جرّب قراءة لوحة افتراضية.','No camera? Test a sample sign.'),
      trySign:L('جرّب','Try sign'),signs:L('عرض لوحات المبنى على جهاز آخر','Display signs on another device')
    }))$(key).textContent=value
-   $('scan').title=$('scanText').textContent
-   $('scan').setAttribute('aria-label',$('scan').title)
+   $('scan').setAttribute('aria-label',$('scanText').textContent)
    $('exitScan').setAttribute('aria-label',L('إغلاق','Close'))
+   $('example').dir=ar?'rtl':'ltr'
+   for(const option of $('example').options)option.textContent=roomLabel(option.value)
    $('example').setAttribute('aria-label',L('لوحة تجريبية','Sample sign'))
  }
  for(const code of SignReader.codes)$('example').add(new Option(code,code))
@@ -56,7 +57,7 @@
    candidate=result
    const upper=building.points.get(result).floor===1
    const floor=upper?L('الطابق الأول','First floor'):L('الطابق الأرضي','Ground floor')
-   feedback.textContent=L('هل أنت عند باب ','Are you at ')+result+' · '+floor+(n===null?L('؟','?'):L('؟ وجهتك ','? Destination ')+room(n))
+   feedback.textContent=L('هل أنت عند باب ','Are you at ')+roomLabel(result)+' · '+floor+(n===null?L('؟','?'):L('؟ وجهتك ','? Destination ')+roomLabel(room(n)))
    $('accept').textContent=n===null?L('تأكيد موقعي','Confirm position'):L('تأكيد موقعي وحساب المسار','Confirm and route')
    $('accept').hidden=false
  }
@@ -137,6 +138,6 @@
    if(!candidate)return
    setOrigin(candidate);dialog.close()
  }
- $('lang').addEventListener('click',labels)
+ document.addEventListener('meridian:language',labels)
  labels()
 })()

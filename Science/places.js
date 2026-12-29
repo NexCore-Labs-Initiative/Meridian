@@ -19,11 +19,9 @@ function rememberPlace(id){
 function savedSections(matches,result){
  for(const key of ['favorites','recent']){
   if(!placeLists[key].length)continue
-  const section=document.createElement('section')
-  section.className='placeSection'
+  const label=key==='favorites'?L('المفضلة','Favorites'):L('آخر عمليات البحث','Recent searches')
+  const {group:section,head,items}=searchGroup(label,false)
   section.dataset.list=key
-  const head=document.createElement('div')
-  head.textContent=key==='favorites'?L('المفضلة','Favorites'):L('آخر عمليات البحث','Recent searches')
   if(key==='recent'){
    const clear=document.createElement('button')
    clear.id='clearRecent'
@@ -32,10 +30,9 @@ function savedSections(matches,result){
    clear.onclick=()=>{saveList('recent',[]);$('query').focus();suggestions(true)}
    head.append(clear)
   }
-  section.append(head)
   for(const id of placeLists[key]){
    const item=matches.find(m=>m.value===id)
-   if(item)section.append(result(item))
+   if(item)items.append(result(item))
   }
   $('results').append(section)
  }
@@ -47,8 +44,8 @@ function updatePlaceActions(){
  $('placeLink').hidden=true
  const saved=placeLists.favorites.includes(id)
  $('savePlace').ariaPressed=String(saved)
- $('savePlace').ariaLabel=$('savePlace').title=saved?L('إزالة من المفضلة','Remove from favorites'):L('إضافة إلى المفضلة','Add to favorites')
- $('sharePlace').ariaLabel=$('sharePlace').title=L('مشاركة الوجهة','Share destination')
+ $('savePlace').ariaLabel=saved?L('إزالة من المفضلة','Remove from favorites'):L('إضافة إلى المفضلة','Add to favorites')
+ $('sharePlace').ariaLabel=L('مشاركة الوجهة','Share destination')
  $('placeLink').ariaLabel=L('رابط الوجهة','Destination link')
 }
 async function shareDestination(){

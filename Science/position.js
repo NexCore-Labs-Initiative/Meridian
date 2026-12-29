@@ -140,10 +140,9 @@ $('compass').onclick=async()=>{
 }
 function refreshPosition(){
  $('scanOrigin').hidden=!scanned
- if(scanned)$('scanOrigin').textContent=L('بداية مؤكدة بالمسح · ','Scan-confirmed start · ')+scanned+' · '+list[0].value
+ if(scanned)$('scanOrigin').textContent=displayDigits(L('بداية مؤكدة بالمسح · ','Scan-confirmed start · ')+signName(scanned)+' · '+list[0].value)
  $('location').hidden=!active&&!issue
  $('locate').textContent=active?L('توسيط','Recenter'):L('موقعي','Locate')
- $('locate').title=$('locate').textContent
  $('locate').ariaPressed=String(active)
  $('locate').classList.toggle('stale',!!issue)
  $('locate').hidden=!!last
@@ -171,7 +170,7 @@ function refreshPosition(){
   stale:L('لم تصل قراءة حديثة. امسح لوحة لتأكيد البداية.','No recent fix. Scan a sign to confirm your start.'),
   paused:L('بانتظار قراءة جديدة بعد العودة.','Waiting for a fresh fix.')
  }
- $('fix').textContent=reasons[issue]||L('المتابعة أثناء فتح الخريطة فقط.','Tracking only while the map is visible.')
+ $('fix').textContent=displayDigits(reasons[issue]||L('المتابعة أثناء فتح الخريطة فقط.','Tracking only while the map is visible.'))
  if(!last||issue)return
  const {accuracy,nearby}=last
  const doors=nearby.filter(p=>p.type==='door')
@@ -183,16 +182,16 @@ function refreshPosition(){
  }
  const accuracyText=L('دقة الجهاز نحو ','Device accuracy ≈ ')+Math.ceil(accuracy)+L(' م',' m')
  const detail=list[0].value?L('البداية ','Start ')+list[0].value:(!suggest?L('لا يمكن تأكيد المدخل.','Entrance uncertain.'):L('أقرب مدخل ','Nearest entrance ')+nameOf(first)+' · '+first.code)
- $('fix').textContent=accuracyText+' · '+detail
+ $('fix').textContent=displayDigits(accuracyText+' · '+detail)
  if(suggest&&!list[0].value){
-  $('useDoor').textContent=L('ابدأ من ','Start at ')+first.code
+  $('useDoor').textContent=displayDigits(L('ابدأ من ','Start at ')+first.code)
   $('useDoor').hidden=false
   $('useDoor').onclick=()=>useStart(first.code)
  }
  for(const p of [...doors.slice(0,2),nearby.find(p=>p.type==='mark'),nearby.find(p=>p.type==='stairs'),nearby.find(p=>p.type==='room')]){
   const row=document.createElement('div'),dist=document.createElement('bdi')
-  row.textContent=nameOf(p)+' · '+p.code
-  dist.textContent='≈ '+Math.round(p.distance)+L(' م',' m')
+  row.textContent=displayDigits(nameOf(p)+' · '+p.code)
+  dist.textContent=displayDigits('≈ '+Math.round(p.distance)+L(' م',' m'))
   row.append(dist);$('nearby').append(row)
  }
 }

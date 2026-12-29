@@ -34,7 +34,7 @@ function mapPosition(px,py){
 function floorPlan(start,end,route,lab,zone){
  const wall='#eceae43b',ink='#101216',room='#25282e',stone='#1c1f24'
  const box=(x,y,w,h,fill=stone,stroke=wall)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}"/>`
- const text=(x,y,t,cl='')=>`<text x="${x}" y="${y}" class="${cl}">${t}</text>`
+ const text=(x,y,t,cl='')=>`<text x="${x}" y="${y}" class="${cl}">${displayDigits(t)}</text>`
  const line=(d,stroke=wall,w=1)=>`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}"/>`
  const dot=(x,y,r,color)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`
  function palm(x,y,r){
@@ -44,7 +44,7 @@ function floorPlan(start,end,route,lab,zone){
  }
  function pin(code,content){
   const p=find(code)
-  return `<g class="pin" data-code="${code}" role="button" tabindex="0" aria-pressed="${p===start||p===end}" aria-label="${nameOf(p)} ${code}"><title>${nameOf(p)} · ${code}</title>${content}</g>`
+  return `<g class="pin" data-code="${code}"${zone===code?' data-lab-zone':''} role="button" tabindex="0" aria-pressed="${p===start||(p===end&&code!==zone)}" aria-label="${nameOf(p)} ${displayDigits(code)}">${content}</g>`
  }
  let g=box(138,94,770,334,room)+box(97,94,22,334,room)+box(104,196,46,28,room,'none')
  g+=line('M119 94V196H138M119 428V224H138')
@@ -89,7 +89,7 @@ function floorPlan(start,end,route,lab,zone){
   g+=pin(code,box(x,328,w,100,focus?'#343a42':room)+text(x+w/2,350,code,'number'))
   labGroups[code].forEach((num,i)=>{
    const left=x+i*w/3
-   g+=`<g role="button" tabindex="0" class="pin" data-lab="${num}" aria-label="Lab ${num} · ${code}" aria-pressed="${num===lab}">${box(left+1,359,w/3-2,66,num===lab?'#414953':stone,'none')}${text(left+w/6,386,'LAB','minor')}${text(left+w/6,408,num,'number')}</g>`
+   g+=`<g role="button" tabindex="0" class="pin" data-lab="${num}" aria-label="${labName(num)} · ${displayDigits(code)}" aria-pressed="${num===lab}">${box(left+1,359,w/3-2,66,num===lab?'#414953':stone,'none')}${text(left+w/6,386,L('مختبر','LAB'),'minor')}${text(left+w/6,408,num,'number')}</g>`
   })
  }
  // Short labels retain the provisional Q2 lab group pending its survey.

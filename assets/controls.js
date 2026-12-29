@@ -2,7 +2,9 @@
 function mapControls(map, selectRoom) {
   const pointers = new Map()
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  let scale = 1, x = 0, y = 0, frame = 0, target = 1
+  const phone=matchMedia('(max-width:720px) and (orientation:portrait)')
+  const overview=()=>phone.matches?1.06:1
+  let scale = overview(), x = 0, y = 0, frame = 0, target = scale
   let moved = false, origin, pinch
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
   function render() {
@@ -25,15 +27,15 @@ function mapControls(map, selectRoom) {
     frame = 0
     target = scale
   }
-  function zoomTo(value, anchor, reset=false) {
+  function zoomTo(value, anchor, reset=false, focus=null) {
     cancelAnimationFrame(frame)
     target = clamp(value,1,5)
     const ratio = target/scale
-    const tx = reset ? 0 : anchor.x-(anchor.x-x)*ratio
-    const ty = reset ? 0 : anchor.y-(anchor.y-y)*ratio
+    const tx = focus ? focus.x : reset ? 0 : anchor.x-(anchor.x-x)*ratio
+    const ty = focus ? focus.y : reset ? 0 : anchor.y-(anchor.y-y)*ratio
     const before = {scale,x,y}, start = performance.now()
     function animate(now) {
-      const t = reduced.matches ? 1 : 1-Math.pow(1-clamp((now-start)/150,0,1),3)
+      const t = reduced.matches ? 1 : 1-Math.pow(1-clamp((now-start)/(focus?360:150),0,1),3)
       scale = before.scale+(target-before.scale)*t
       x = before.x+(tx-before.x)*t
       y = before.y+(ty-before.y)*t
@@ -95,5 +97,13 @@ function mapControls(map, selectRoom) {
   })
   new ResizeObserver(render).observe(map)
   return {render, zoom(factor){zoomTo(target*factor,{x:0,y:0},target*factor<=1)},
-    fit(){zoomTo(1,{x:0,y:0},true)}}
+    focus(box,oldHeight){
+      if(!phone.matches)return this.fit()
+      const [a,b,w,h]=box
+      const unit=Math.min(map.clientWidth/880,map.clientHeight/630)
+      const z=clamp(Math.min(1.85,map.clientWidth/unit/(w+100),map.clientHeight/unit/(h+100)),1,5)
+      y+=(oldHeight-map.clientHeight)/2
+      zoomTo(z,null,false,{x:(480-a-w/2)*unit*z,y:(350-b-h/2)*unit*z})
+    },
+    fit(){zoomTo(overview(),{x:0,y:0},true)}}
 }

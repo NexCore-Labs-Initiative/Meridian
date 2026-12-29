@@ -14,7 +14,7 @@
    const notes=survey&&surveyPrivacy.notes()
    const row=document.createElement('div'),label=document.createElement('span'),clear=document.createElement('button')
    row.className='privacyRow'
-   label.textContent=title+' · '+count+(notes?L(' + ملاحظات',' + notes'):'')
+   label.textContent=title+' · '+displayDigits(count)+(notes?L(' + ملاحظات',' + notes'):'')
    clear.id='erase-'+key
    clear.textContent=L('مسح','Clear')
    clear.ariaLabel=clear.textContent+' '+title

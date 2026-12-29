@@ -7,10 +7,10 @@ const revision='{{ site.github.build_revision }}'
 const cacheName=prefix+revision
 const root=self.registration.scope
 const shell=[
- 'index.html','manifest.webmanifest','Science/calibrate.js','Science/privacy.js','assets/map-ui.css','Science/layout.css','assets/fonts/fonts.css',
+ 'index.html','manifest.webmanifest','Science/calibrate.js','Science/privacy.js','assets/map-ui.css','assets/interactions.css','Science/layout.css','assets/fonts/fonts.css',
  ...['regular','medium','bold','display','mono'].map(name=>'assets/fonts/'+name+'.ttf'),
  ...['meridian-192.png','meridian-512.png','maskable-512.png','apple-touch-icon.png','favicon.svg','favicon-16.png','favicon-32.png'].map(name=>'brand/icons/'+name),
- ["assets/routing","Science/ui","Science/places","Science/ground","Science/science","Science/position","Science/reader","Science/scan","assets/sheet","Science/offline"].map(name=>name+'.js')
+ ["assets/tooltips","assets/search-preview","assets/routing","Science/ui","Science/places","Science/ground","Science/science","Science/position","Science/reader","Science/scan","assets/sheet","Science/offline"].map(name=>name+'.js')
 ].flat()
 const urls=new Set(shell.map(path=>new URL(path,root).href))
 self.addEventListener('install',event=>event.waitUntil((async()=>{

@@ -5,14 +5,15 @@
  function labels(){
    for(const [key,value] of Object.entries({
      scanText:L('مسح لوحة','Scan sign'),scanTitle:L('حدّد موقعك','Find your position'),
-     scanHelp:L('وجّه الكاميرا إلى رمز مثل LAB 17. القارئ تجريبي وقد لا يتعرّف على الخط الحقيقي. تُقرأ الصورة على جهازك فقط.','Centre one room code in the frame. Processing stays on your device.'),
+     scanHelp:L('وجّه الكاميرا إلى رمز اللوحة، مثل LAB ١٧. القارئ تجريبي وقد لا يتعرّف على بعض الخطوط. تُقرأ الصورة على جهازك فقط.','Centre one room code in the frame. Processing stays on your device.'),
      camera:L('فتح الكاميرا','Open camera'),upload:L('اختيار صورة','Choose photo'),
      capture:L('اقرأ الرمز','Read sign'),tryLabel:L('بدون كاميرا؟ جرّب قراءة لوحة افتراضية.','No camera? Test a sample sign.'),
      trySign:L('جرّب','Try sign'),signs:L('عرض لوحات المبنى على جهاز آخر','Display signs on another device')
    }))$(key).textContent=value
-   $('scan').title=$('scanText').textContent
-   $('scan').setAttribute('aria-label',$('scan').title)
+   $('scan').setAttribute('aria-label',$('scanText').textContent)
    $('exitScan').setAttribute('aria-label',L('إغلاق','Close'))
+   $('example').dir=ar?'rtl':'ltr'
+   for(const option of $('example').options)option.textContent=signName(option.value)
    $('example').setAttribute('aria-label',L('لوحة تجريبية','Sample sign'))
  }
  for(const code of SignReader.codes)$('example').add(new Option(code,code))
@@ -56,7 +57,7 @@
    still.hidden=false
    candidate=result
    const zone=labZone(Number(result.slice(4)))
-   feedback.textContent=result+' · '+zone+L(' · هل أنت في هذه المنطقة في الأرضي؟ توزيع المختبرات مؤقت.',' · Are you in this ground-floor zone? Lab locations are provisional.')
+   feedback.textContent=signName(result)+' · '+displayDigits(zone)+L(' · هل أنت في هذه المنطقة بالطابق الأرضي؟ توزيع المختبرات مؤقت.',' · Are you in this ground-floor zone? Lab locations are provisional.')
    $('accept').textContent=L('اعتماد المنطقة كبداية','Use zone as start')
    $('accept').hidden=false
  }
@@ -138,6 +139,6 @@
    useStart(labZone(Number(candidate.slice(4))),candidate);dialog.close()
  }
 
- $('lang').addEventListener('click',labels)
+ document.addEventListener('meridian:language',labels)
  labels()
 })()

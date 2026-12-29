@@ -5,6 +5,8 @@ const boxes=[[270,70,110,100],[380,70,200,100],[580,70,110,100],[750,170,130,300
 const locator=locationControl(building.arrivalZones)
 let routeTo
 const room=k=>k===null?"":id(k%7,+(k>=7)),dist=k=>routeTo?.(room(k))?.metres ?? NaN
+// Keep sign IDs intact for routing and scanning, localize only the displayed name.
+const roomLabel=code=>ar?displayDigits(code.replace(/^LAB-/, 'مختبر ')):code
 function splitPath(route){
  const paths=[[],[]]
  for(const key of route?.nodes||[]){
@@ -15,7 +17,7 @@ function splitPath(route){
 }
 
 const R=(a,b,w,h,c='#1c1f24',stroke='#eceae438')=>'<rect x="'+a+'" y="'+b+'" width="'+w+'" height="'+h+'" fill="'+c+'" stroke="'+stroke+'"/>'
-const T=(a,b,t,c='#9a9b96',cl='')=>'<text class="'+cl+'" x="'+a+'" y="'+b+'" text-anchor="middle" fill="'+c+'">'+t+'</text>'
+const T=(a,b,t,c='#9a9b96',cl='')=>'<text class="'+cl+'" x="'+a+'" y="'+b+'" text-anchor="middle" fill="'+c+'">'+displayDigits(t)+'</text>'
 const C=(a,b,r,c='none',stroke='#eceae438')=>'<circle cx="'+a+'" cy="'+b+'" r="'+r+'" fill="'+c+'" stroke="'+stroke+'"/>'
 const P=(d,c='#eceae438',w=1)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none"/>'
 function palm(a,b){let g=C(a,b,20);for(let j=0;j<12;j++)g+='<path transform="translate('+a+' '+b+') rotate('+j*30+')" d="M0 0 Q-8 -9 0 -23 Q6 -9 0 0" fill="#eceae40c" stroke="#eceae448"/>';return g}
@@ -29,9 +31,15 @@ function setup(){
  let v=S.value;S.innerHTML=[L('المواقف','Parking'),L('بوابة الجنوب','South gate'),L('المدخل الغربي','West entrance')].map((t,j)=>'<option value="'+j+'">'+t+'</option>').join('');S.prepend(new Option(L('اختر نقطة البداية','Choose a starting point'),''))
  S.options[0].disabled=true
  S.value=v
- for(let [k,t] of Object.entries({lang:L('English','العربية'),ground:L('الأرضي','Ground'),first:L('الأول','First'),heading:L('مبنى فناء النخيل','Palm Court'),tag:L('مبنى مريديان الأكاديمي','MAB 02  /  Floor plan'),key:L('مسافة المشي الأفقية (م)','Horizontal distance (m)'),from:L('الانطلاق من','Start from'),step:L('دون درجات','Step-free route'),distance:L('المسافة الأفقية','Horizontal distance'),pathLabel:L('المسار','Route'),note:L('مبنى افتراضي للتجربة فقط.','Fictional building · Design study'),prior:L('المخطط السابق','Compare MAB 01')}))$(k).textContent=t
- $('q').placeholder=L('ابحث عن قاعة','Search rooms');$('q').setAttribute('aria-label',$('q').placeholder)
- for(let [k,t] of Object.entries({in:L('تكبير','Zoom in'),out:L('تصغير','Zoom out'),fit:L('احتواء','Fit map')})){$(k).title=t;$(k).setAttribute('aria-label',t)}
+ for(let [k,t] of Object.entries({lang:L('English','العربية'),ground:L('الأرضي','Ground'),first:L('الأول','First'),heading:L('مبنى فناء النخيل','Palm Court'),tag:L('مبنى مريديان الأكاديمي','MAB 02  /  Floor plan'),key:L('مسافة المشي الأفقية (م)','Horizontal distance (m)'),from:L('الانطلاق من','Start from'),step:L('مسار بلا درج','Step-free route'),distance:L('المسافة الأفقية','Horizontal distance'),pathLabel:L('المسار','Route'),note:L('مبنى افتراضي للتجربة فقط.','Fictional building · Design study'),prior:L('المخطط السابق','Compare MAB 01')}))$(k).textContent=t
+ document.title=L('ميريديان — فناء النخيل','Meridian — Palm Court')
+ $('code').dir='auto'
+ $('q').value=displayDigits($('q').value)
+ $('q').placeholder=L('ابحث…','Search…')
+ $('q').ariaLabel=L('ابحث عن قاعة','Search rooms')
+ $('clearSearch').ariaLabel=L('مسح البحث','Clear search')
+ for(let [k,t] of Object.entries({in:L('تكبير','Zoom in'),out:L('تصغير','Zoom out'),fit:L('احتواء','Fit map')})){$(k).setAttribute('aria-label',t)}
+ document.querySelectorAll('.scale span').forEach((span,i)=>span.textContent=displayDigits(i*30)+(i===5?'+':''))
  $('ramp').innerHTML=tones.map(c=>'<i style="background:'+c+'"></i>').join('')
  draw()
 }
@@ -51,18 +59,22 @@ function draw(){
  document.querySelector('.key').hidden=!origin||!$('heat').checked
  routeTo=state.routeTo
  const route=state.path
- const u=+(n>=7),i=n%7,paths=splitPath(route),p=paths[f],names=[L('الشمال','North arcade'),L('رواق الفسيفساء','Mosaic arcade'),L('رواق البوابة','Gate arcade'),L('رواق النخيل','Palm arcade')],loc=[0,0,0,1,2,2,3]
+ const u=+(n>=7),i=n%7,names=[L('الشمال','North arcade'),L('رواق الفسيفساء','Mosaic arcade'),L('رواق البوابة','Gate arcade'),L('رواق النخيل','Palm arcade')],loc=[0,0,0,1,2,2,3]
  $('tabs').classList.toggle('first',!!f);['ground','first'].forEach((k,j)=>$(k).setAttribute('aria-pressed',j===f))
  $('panel').classList.toggle('walking',!!trip)
  $('sel').textContent=i===6?L('مختبر','Laboratory'):L('قاعة دراسية','Classroom')
- $('code').textContent=room(n);$('where').textContent=$(['ground','first'][u]).textContent+' · '+names[loc[i]]
- let m=dist(n),el=$('meters'),old=parseFloat(el.value)
+ $('code').textContent=roomLabel(room(n));$('where').textContent=$(['ground','first'][u]).textContent+' · '+names[loc[i]]
+ let m=dist(n),el=$('meters'),old=parseFloat(el.value.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632))
  cancelAnimationFrame(el.frame)
- if(!route)el.value="—";else if(!isFinite(old)||matchMedia('(prefers-reduced-motion: reduce)').matches)el.value=m.toFixed(1)+' m'
- else {let start=performance.now();function tick(t){let k=Math.min(1,Math.max(0,(t-start)/400));el.value=(old+(m-old)*(1-(1-k)**3)).toFixed(1)+' m';if(k<1)el.frame=requestAnimationFrame(tick)}el.frame=requestAnimationFrame(tick)}
+ if(!route)el.value="—";else if(!isFinite(old)||matchMedia('(prefers-reduced-motion: reduce)').matches)el.value=displayDigits(m.toFixed(1))+L(' م',' m')
+ else {let start=performance.now();function tick(t){let k=Math.min(1,Math.max(0,(t-start)/400));el.value=displayDigits((old+(m-old)*(1-(1-k)**3)).toFixed(1))+L(' م',' m');if(k<1)el.frame=requestAnimationFrame(tick)}el.frame=requestAnimationFrame(tick)}
 
  $('sheet').textContent=$('panel').classList.contains('open')?L('إغلاق','Close'):L('التفاصيل','Details')
  if(ready)guidance()
+ drawFloor(f)
+}
+function drawFloor(f){
+ const u=+(n>=7),i=n%7,p=splitPath(state.path)[f]
  let g=R(80,70,800,500,'#1c1f24')+R(210,170,540,300,'#25282e')+R(270,230,420,180,'#101216')
  for(let a of [285,504])for(let b of [244,337])g+=R(a,b,171,59,'#16181c')+palm(a+30,b+29)+palm(a+139,b+29)
  for(let r of [44,36,29,8])g+=C(480,320,r,'#101216')
@@ -74,10 +86,10 @@ function draw(){
  g+=R(80,350,130,120)+T(145,415,L('استراحة','Lounge'))+R(80,290,130,60,'#25282e')+R(400,470,160,100)
  if(!f)g+=R(450,470,60,100,'#25282e')+T(140,309,L('غرب','West'))+T(538,598,L('جنوب','South gate'))+T(480,648,L('المواقف','Parking'))+palm(315,610)+palm(645,610)
  else g+=T(480,524,L('شرفة البوابة','Gate terrace'))+T(145,324,L('شرفة','Balcony'))
- g+=P('M80 604v8h100v-8M130 612v-5','#9a9b96',2)+T(130,634,'10 m')
+ g+=P('M80 604v8h100v-8M130 612v-5','#9a9b96',2)+T(130,634,L('10 م','10 m'))
  boxes.forEach(([a,b,w,h],j)=>{
  let k=j+7*f,d=$('heat').checked?dist(k):NaN,q=Math.min(4,Math.floor(d/30)),color=q<3?'#0c0d10':'#eceae4',[aa,bb,c,e]=rooms[j]
- g+='<g role="button" class="unit" tabindex="0" aria-pressed="'+(n===k)+'" aria-label="'+room(k)+'" data-room="'+k+'">'+R(a+2,b+2,w-4,h-4,tones[q]||'#25282e',n===k?'#eceae4':'none')+T(a+w/2,b+h/2-3,room(k),color,'code')+T(a+w/2,b+h/2+20,!$('heat').checked?'':isFinite(d)?d.toFixed(1)+' m':'—',color,'value')+R(c-(aa===c?9:3),e-(aa===c?3:9),aa===c?18:6,aa===c?6:18,'#101216')+'</g>'})
+ g+='<g role="button" class="unit" tabindex="0" aria-pressed="'+(n===k)+'" aria-label="'+roomLabel(room(k))+'" data-room="'+k+'">'+R(a+2,b+2,w-4,h-4,tones[q]||'#25282e',n===k?'#eceae4':'none')+T(a+w/2,b+h/2-3,roomLabel(room(k)),color,'code')+T(a+w/2,b+h/2+20,!$('heat').checked?'':isFinite(d)?d.toFixed(1)+L(' م',' m'):'—',color,'value')+R(c-(aa===c?9:3),e-(aa===c?3:9),aa===c?18:6,aa===c?6:18,'#101216')+'</g>'})
  if(on&&p.length){let d='M'+p.map(v=>v.slice(0,2).join(' ')).join('L');g+=P(d,'#101216',9)+P(d,'#eceae4',3)+C(...p[0].slice(0,2),7,'#101216','#eceae4')}
  let marker=n===null?null:f===u?rooms[i].slice(2):p.length?p.at(-1):null
  if(marker)g+=C(...marker,14,'#0c0d10','#c5ccd4')+C(...marker,8,'#c5ccd4')
@@ -91,7 +103,25 @@ function draw(){
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('.unit rect:first-child').forEach((v,j)=>{if(prev[j])v.animate([{fill:prev[j]},{fill:v.getAttribute('fill')}],{duration:400,easing:'ease'})})
  viewport.render()
 }
+let previewingFloor=false
+const clearRoomPreview=bindMapPreview(value=>{
+ const floor=Number(value)>=7?1:0
+ if(floor!==f){
+  previewingFloor=true
+  drawFloor(floor)
+  $(floor?'first':'ground').classList.add('preview-floor')
+ }
+ return $('map').querySelector('[data-room="'+value+'"]')
+},()=>{
+ if(previewingFloor){
+  $('tabs').querySelector('.preview-floor')?.classList.remove('preview-floor')
+  drawFloor(f)
+  previewingFloor=false
+ }
+})
 function pick(k){
+ const oldHeight=$('map').clientHeight
+ clearRoomPreview()
  if(trip){origin=state.here;S.value=''}
  trip=null
  n=k
@@ -99,12 +129,18 @@ function pick(k){
  f=origin?building.points.get(origin).floor:+(k>=7)
  setSheet('medium')
  $('q').blur()
- viewport.fit()
- on=true;$('results').replaceChildren();$('q').value='';draw()
+ on=true;clearResults();$('q').value='';draw()
+ if(origin)viewport.fit()
+ else viewport.focus(boxes[k%7],oldHeight)
  if(!origin)locator.auto()
 }
 $('ground').onclick=()=>{f=0;draw()};$('first').onclick=()=>{f=1;draw()}
-$('lang').onclick=()=>{ar=!ar;setup()}
+$('lang').onclick=()=>switchLanguage(()=>{
+ const open=$('results').childElementCount&&!$('results').inert
+ ar=!ar
+ setup()
+ if(open)results()
+})
 S.onchange=()=>setOrigin(building.starts[+S.value])
 A.onchange=$('closed').onchange=()=>{notice=trip?'update':'';if(state.here)f=building.points.get(state.here).floor;on=true;draw()}
 const viewport=mapControls($('map'),pick)
@@ -112,10 +148,34 @@ $('in').onclick=()=>viewport.zoom(1.35)
 $('out').onclick=()=>viewport.zoom(1/1.35)
 $('fit').onclick=()=>viewport.fit()
 $('map').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(+e.target.dataset.room);document.querySelector('[data-room="'+n+'"]')?.focus()}}
-function results(){let v=$('q').value.toUpperCase().replace(/[^A-Z0-9]/g,''),ks=Array.from({length:14},(_,j)=>j).filter(j=>room(j).replace('-','').includes(v));$('results').innerHTML=ks.map(j=>'<button type=button onclick="pick('+j+')">'+room(j)+'</button>').join('')||'<div style="padding:12px">'+L('لا نتائج','No rooms found')+'</div>';return ks}
+function results(){
+ clearResults(true)
+ const query=$('q').value.trim().toUpperCase().replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632)
+ const labs=/^(LABS?|LABORATOR(?:Y|IES)|(?:ال)?مختبر(?:ات)?)/.test(query)
+ const classes=/^(CLASSROOMS?|(?:ال)?قاع(?:ة|ات)|A(?![A-Z]))/.test(query)
+ const term=query.replace(/LABORATOR(?:Y|IES)|LABS?|CLASSROOMS?/g,'').replace(/[^A-Z0-9]/g,'')
+ const rooms=Array.from({length:14},(_,j)=>j).filter(j=>{
+  if(labs&&j%7!==6||classes&&j%7===6)return false
+  return room(j).replace('-','').includes(term)
+ })
+ appendSearchGroups(rooms,j=>j%7===6?L('المختبرات','Labs'):L('القاعات الدراسية','Classrooms'),j=>{
+  const button=document.createElement('button')
+  button.type='button'
+  button.dataset.place=j
+  button.textContent=roomLabel(room(j))
+  button.onclick=()=>pick(j)
+  return button
+ },!!query)
+ if(!rooms.length)$('results').textContent=L('لا توجد نتائج','No rooms found')
+ $('results').scrollTop=0
+ return rooms
+}
 $('q').onfocus=$('q').oninput=results;$('search').onsubmit=e=>{e.preventDefault();let ks=results();if(ks.length===1)pick(ks[0])}
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#search'))$('results').replaceChildren()})
-document.onkeydown=e=>{if(e.key==='Escape')$('results').replaceChildren()}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#search'))clearResults()})
+document.onkeydown=e=>{if(e.key==='Escape'&&$('results').childElementCount){
+  e.preventDefault()
+  clearResults()
+ }}
 function setOrigin(key){
  locator.cancel()
  origin=key

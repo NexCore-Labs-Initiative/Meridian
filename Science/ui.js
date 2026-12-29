@@ -1,30 +1,56 @@
 let ar=false,manualOpen=false
 const L=(arabic,english)=>ar?arabic:english
+const labName=number=>L('مختبر ','Lab ')+displayDigits(number)
+const signName=code=>ar?labName(code.slice(4)):code
 function nameOf(p,arabic=ar){
- if(arabic)return p.name
+ if(arabic)return displayDigits(p.name)
  const names={N:'Knowledge Street',S:'South plaza',EN:'East exit · Knowledge Street',E:'East exit · College plaza',4:'East courtyard · Blue benches',W:'West entrance · step',W1:'West · north passage',W2:'West · south passage',D:'Stairs',L:'Stairs & lift',1:'Long dinosaur',2:'Spiny dinosaur',3:'Computer Science courtyard',Q1:'West lab zone',Q2:'East lab zone'}
  return fieldPlaces[p.code]?.[1]||names[p.code]||names[p.code[0]]
 }
-function closeSearch(){
- $('results').replaceChildren()
+const clearPreview=bindMapPreview(value=>{
+ const selector=value.startsWith('lab')?'[data-lab="'+value.slice(3)+'"]':'[data-code="'+value+'"]'
+ return $('drawing').querySelector(selector)
+})
+function closeSearch(refresh=false){
+ clearPreview()
+ clearResults(refresh)
  $('lookupError').textContent=''
 }
 function normalizeSearch(value){
  return value.toLowerCase().replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632))
   .replace(/[إأآ]/g,'ا').replace(/[ً-ْـ]/g,'').replace(/[\s.·_-]/g,'')
 }
+const searchGroups={
+ labs:['المختبرات','Labs'],
+ entrances:['المداخل','Entrances'],
+ departments:['الأقسام والإدارة','Departments & administration'],
+ stairs:['السلالم والمصاعد','Stairs & lifts'],
+ mark:['الساحات والمعالم','Courtyards & landmarks'],
+ exits:['الممرات والمخارج','Passages & exits'],
+ facilities:['المرافق','Facilities']
+}
+function searchCategory(value){
+ if(labOptions.has(value)||['GEO','PHY','Q1','Q2'].includes(value))return 'labs'
+ if(['MAT','CS','STAT','ADM'].includes(value))return 'departments'
+ if(['W1','W2','E','EN'].includes(value))return 'exits'
+ const type=find(value)?.type
+ if(type==='door')return 'entrances'
+ return type in searchGroups?type:'facilities'
+}
 function suggestions(showSaved=false){
- closeSearch()
+ closeSearch(true)
  const term=showSaved===true?'':normalizeSearch($('query').value)
  const matches=[]
  function add(value,title,code,aliases){
   const keys=[title,title+' '+code,...(value===code?[code]:[]),...aliases].map(normalizeSearch)
   const score=keys.includes(term)?0:keys.some(k=>k.startsWith(term))?1:keys.some(k=>k.includes(term))?2:3
-  if(score<3)matches.push({value,title,code,score})
+  const category=searchCategory(value)
+  const groupMatch=term&&searchGroups[category].some(label=>normalizeSearch(label).includes(term))
+  if(score<3||groupMatch)matches.push({value,title,code,score,category})
  }
  for(const n of labNumbers){
   const zone=Object.keys(labGroups).find(k=>labGroups[k].includes(n))
-  add('lab'+n,'Lab '+n,zone,[String(n),'مختبر '+n,'مختبرات','labs'])
+  add('lab'+n,labName(n),zone,[String(n),'Lab '+n,'مختبر '+n,'مختبرات','labs'])
  }
  for(const p of pins){
   const aliases=[p.name,nameOf(p,false)]
@@ -40,13 +66,14 @@ function suggestions(showSaved=false){
   if(p.type==='mark')aliases.push('معالم','landmarks')
   add(p.code,nameOf(p),p.code,aliases.filter(Boolean))
  }
- matches.sort((a,b)=>a.score-b.score)
+ const order=Object.keys(searchGroups)
+ matches.sort((a,b)=>a.score-b.score||order.indexOf(a.category)-order.indexOf(b.category))
  function result(item){
   const btn=document.createElement('button')
   btn.type='button'
   btn.textContent=item.title
   const sub=document.createElement('bdi')
-  sub.textContent=item.code
+  sub.textContent=displayDigits(item.code)
   btn.append(sub)
   btn.onclick=()=>{
    rememberPlace(item.value)
@@ -66,7 +93,7 @@ function suggestions(showSaved=false){
   $('results').append(scan)
  }
  const shown=term?matches:matches.filter(item=>!placeLists.favorites.includes(item.value)&&!placeLists.recent.includes(item.value))
- $('results').append(...shown.map(result))
+ appendSearchGroups(shown,item=>L(...searchGroups[item.category]),result,!!term)
  $('results').scrollTop=0
  if(!matches.length)$('lookupError').textContent=L('لا توجد نتائج. جرّب رقم المختبر أو اسم المعلم.','No matches. Try a lab number or landmark.')
  if(/^\d$/.test(term))return false
@@ -75,27 +102,29 @@ function suggestions(showSaved=false){
 function labels(){
  document.documentElement.lang=ar?'ar':'en'
  document.documentElement.dir=ar?'rtl':'ltr'
+ document.title=L('ميريديان — كلية العلوم','Meridian — College of Science')
+ $('surveyOpen').textContent=L('المعايرة','Calibration')
+ Array.from($('labs').children).forEach((button,i)=>button.textContent=labName(labNumbers[i]))
  $('privacyLabel').textContent=L('مركز الخصوصية','Privacy Center')
  const switchLabel=L('التبديل إلى الإنجليزية','Switch to Arabic')
- $('lang').title=switchLabel
  $('lang').setAttribute('aria-label',switchLabel)
  const copy={heading:L('كلية العلوم','College of Science'),tag:L('جامعة السلطان قابوس  /  مخطط تجريبي','SQU  /  Pilot floor plan'),
- ground:L('الأرضي','Ground'),locate:L('موقعي','Locate'),layerName:L('الطبقات','Layers'),landmarkText:L('أسماء المعالم','Landmark labels'),routeText:L('خط المسار','Route line'),manual:L('اختر المسار','Plan a route'),from:L('من','From'),to:L('إلى','To'),demo:L('فناء النخيل','Palm Court'),forget:L('إخفاء موقعي','Clear location'),
+ ground:L('الطابق الأرضي','Ground'),locate:L('موقعي','Locate'),layerName:L('الطبقات','Layers'),landmarkText:L('أسماء المعالم','Landmark labels'),routeText:L('خط المسار','Route line'),manual:L('اختر المسار','Plan a route'),from:L('من','From'),to:L('إلى','To'),demo:L('فناء النخيل','Palm Court'),forget:L('إخفاء موقعي','Clear location'),
  legend:L('N / S / W / E مداخل · D درج · L درج ومصعد · Q منطقة مختبرات. مخطط غير رسمي، لا يُستخدم للطوارئ.','N / S / W / E entrances · D stairs · L stairs & lift · Q lab zone. Unofficial. Do not use for emergencies.')}
  for(const [id,label] of Object.entries(copy))$(id).textContent=label
- $('query').placeholder=L('مختبر، مدخل أو معلم','Lab, entrance or landmark')
- $('query').ariaLabel=$('query').placeholder
+ $('query').placeholder=L('ابحث…','Search…')
+ $('query').ariaLabel=L('مختبر، مدخل أو معلم','Lab, entrance or landmark')
+ $('clearSearch').ariaLabel=L('مسح البحث','Clear search')
  for(const [id,label] of Object.entries({plus:L('تكبير','Zoom in'),minus:L('تصغير','Zoom out'),fit:L('احتواء','Fit map'),clear:L('إغلاق','Close'),plan:copy.heading})){
   $(id).setAttribute('aria-label',label)
-  $(id).title=label
  }
  for(const select of list)for(const option of select.options){
   const p=find(option.value)
   if(!option.value)option.textContent=L('اختر نقطة','Choose a point')
-  else if(p)option.textContent=nameOf(p)+' · '+p.code
+  else if(p)option.textContent=nameOf(p)+' · '+displayDigits(p.code)
   else {
    const number=labOptions.get(option.value)
-   option.textContent='Lab '+number+' · '+Object.keys(labGroups).find(k=>labGroups[k].includes(number))
+   option.textContent=labName(number)+' · '+displayDigits(Object.keys(labGroups).find(k=>labGroups[k].includes(number)))
   }
  }
 }
@@ -109,14 +138,14 @@ function updatePanel(a,b,route,zone){
  document.body.classList.toggle('selected',visible)
  const point=b||a
  $('code').dir='auto'
- $('code').textContent=lab?'Lab '+lab:point?nameOf(point)+' · '+point.code:L('المسار','Route')
+ $('code').textContent=lab?labName(lab):point?nameOf(point)+' · '+displayDigits(point.code):L('المسار','Route')
  $('starts').hidden=!b||!!a
- $('fromHere').textContent=L('الاتجاهات من موقعي','Directions from here')
+ $('fromHere').textContent=L('المسار من موقعي','Directions from here')
  $('fromSign').textContent=L('مسح لوحة','Scan sign')
  draw()
- $('labNote').textContent=L('التوزيع مؤقت. ينتهي المسار عند منطقة المختبر، وموقع الباب غير مؤكد.','Lab groups are provisional. Routes end at the zone, not a verified door.')
- let message=L('اختر البداية والوجهة','Choose a start and destination')
- if(b&&!a)message=L('اختر نقطة البداية على الخريطة أو من القائمة.','Pick a start on the map or from the list.')
+ $('labNote').textContent=L('توزيع المختبرات مؤقت. ينتهي المسار عند منطقة المختبر لأن موقع الباب غير مؤكّد.','Lab groups are provisional. Routes end at the zone, not a verified door.')
+ let message=L('اختر نقطة البداية والوجهة','Choose a start and destination')
+ if(b&&!a)message=L('اختر نقطة البداية من الخريطة أو من القائمة.','Pick a start on the map or from the list.')
  if(a&&!b)message=L('اختر وجهتك من الخريطة أو ابحث عن مختبر.','Pick a destination or search for a lab.')
  if(a&&b)message=route?'':L('تعذر رسم المسار','No route available')
  $('msg').hidden=!message
@@ -128,7 +157,7 @@ function bindUI(){
  $('fromSign').onclick=()=>$('scan').click()
  $('lookup').onkeydown=e=>{
   if(!['ArrowDown','ArrowUp'].includes(e.key))return
-  const buttons=[...$('results').children]
+  const buttons=[...$('results').querySelectorAll('button:not(#clearRecent)')].filter(btn=>!btn.closest('[inert]'))
   if(!buttons.length)return
   e.preventDefault()
   const i=buttons.indexOf(document.activeElement)
@@ -138,10 +167,13 @@ function bindUI(){
  $('query').onfocus=()=>{$('query').select();suggestions(true)}
  $('query').oninput=()=>suggestions()
  $('lookup').onfocusout=e=>{if(e.relatedTarget&&!$('lookup').contains(e.relatedTarget))closeSearch()}
- $('lang').onclick=()=>{ar=!ar;closeSearch();labels();syncLab();render();refreshPosition();offlineLabel()}
+ $('lang').onclick=()=>switchLanguage(()=>{ar=!ar;closeSearch();labels();syncLab();render();refreshPosition();offlineLabel()})
  $('manual').onclick=()=>{menu(false);manualOpen=true;setSheet($('guide').hidden?'medium':'full');render();$('start').focus()}
  $('landmarks').onchange=e=>$('map').classList.toggle('no-landmarks',!e.target.checked)
  $('routeVisible').onchange=e=>$('map').classList.toggle('no-route',!e.target.checked)
  document.addEventListener('pointerdown',e=>{if(!e.target.closest('#lookup'))closeSearch()})
- document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSearch()})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('results').childElementCount){
+  e.preventDefault()
+  closeSearch()
+ }})
 }

@@ -34,15 +34,15 @@ for(let i=1;i<=3;i++){
 }
 pin('EN','المخرج الشرقي نحو شارع المعرفة','E1',926,222,'door')
 pin('E','المخرج الشرقي نحو ساحة الكلية','E2',926,258,'door')
-pin('W1','الغرب · الممر الشمالي','W1',153,237,'door')
-pin('W2','الغرب · الممر الجنوبي','W2',153,320,'door')
-pin('W','الغرب · درجة بسيطة','w',90,268,'door')
+pin('W1','الممر الشمالي الغربي','W1',153,237,'door')
+pin('W2','الممر الجنوبي الغربي','W2',153,320,'door')
+pin('W','المدخل الغربي · درجة واحدة','w',90,268,'door')
 ;[['D1','l',179,276],['L1','liftWest',315,276],['D2','s2',475,269],['D3','d',582,259],['L2','liftEast',721,249],['D4','s5',875,239]].forEach(([code,node,x,y])=>pin(code,code[0]==='L'?'درج ومصعد':'درج',node,x,y,'stairs'))
 pin('1','الديناصور الطويل','m1',249,275,'mark')
 pin('2','الديناصور ذو الأشواك','m2',398,274,'mark')
 pin('3','ساحة علوم الحاسب','court',647,256,'mark')
-pin('Q1','منطقة القاعات الغربية المعلّمة','q1',629,311,'room')
-pin('Q2','منطقة القاعات الشرقية المعلّمة','q2',816,297,'room')
+pin('Q1','منطقة المختبرات الغربية','q1',629,311,'room')
+pin('Q2','منطقة المختبرات الشرقية','q2',816,297,'room')
 pin('4','الساحة الشرقية · الجلسات الزرقاء','eastCourt',805,250,'mark')
 const fieldPlaces={
  ADM:['إدارة الكلية','College administration','admin'],
@@ -60,7 +60,7 @@ const list=[$('start'),$('end')]
 for(const select of list){
  select.add(new Option('اختر نقطة',''))
  for(const p of pins)select.add(new Option(p.name+' · '+p.code,p.code))
- select.onchange=()=>{if(select===list[0])clearScanOrigin();syncLab();render();frameSelection()}
+ select.onchange=()=>{if(select===list[0])clearScanOrigin();syncLab();frameSelection()}
 }
 let lab=null
 const labGroups={Q1:[17,19,23],Q2:[24,26,27]}
@@ -70,7 +70,7 @@ function syncLab(){
  closeSearch()
  if($('panel').dataset.size==='mini')setSheet('medium')
  lab=labOptions.get(list[1].value)??null
- $('query').value=lab?'Lab '+lab:list[1].value?nameOf(find(list[1].value))+' · '+list[1].value:''
+ $('query').value=lab?labName(lab):list[1].value?nameOf(find(list[1].value))+' · '+displayDigits(list[1].value):''
  $('lookupError').textContent=''
 }
 function selectLab(number){
@@ -80,13 +80,13 @@ function selectLab(number){
 }
 $('lookup').onsubmit=e=>{
  e.preventDefault()
- if(suggestions())$('results').firstElementChild.click()
+ if(suggestions())$('results').querySelector('button[data-place]')?.click()
 }
 for(const number of labNumbers){
  const group=Object.keys(labGroups).find(k=>labGroups[k].includes(number))
- list[1].add(new Option('Lab '+number+' · منطقة '+group,'lab'+number))
+ list[1].add(new Option(labName(number)+' · '+group,'lab'+number))
  const btn=document.createElement('button')
- btn.textContent='Lab '+number
+ btn.textContent=labName(number)
  btn.onclick=()=>selectLab(number)
  $('labs').append(btn)
 }
@@ -96,7 +96,7 @@ function choose(code){
  else if(!list[0].value||list[1].value){list[0].value=code;list[1].value=''}
  else list[1].value=code
  syncLab()
- render();frameSelection()
+ frameSelection()
 }
 let tripKey='',stepIndex=0
 function guidance(route,a,b,zone){
@@ -133,17 +133,17 @@ function guidance(route,a,b,zone){
  steps.push({at:nodes.length-1,icon:'◎',text:nodes.length===1?L('البداية والوجهة في المنطقة نفسها','Start and destination share a zone'):L('نهاية المسار عند ','Route ends at ')+target})
  const distance=route.cost*reference.metresPerPixel
  const minutes=Math.max(1,Math.ceil(distance/1.25/60))
- $('tripStats').textContent=distance?L('تقديريًا ','Est. ')+Math.max(1,Math.round(distance))+L(' م · ',' m · ')+minutes+L(' د',' min'):L('نفس النقطة','Same point')
- $('routeNote').textContent=[links.includes(stepEdge)?L('درجة عند الوصلة الغربية','Step at west passage'):'',[a,b].some(p=>fieldPlaces[p.code])?L('مواقع المداخل تقريبية.','Entrance locations are approximate.'):'',lab?L('المسار للمنطقة فقط، باب المختبر غير مؤكد.','Zone only. Lab door unverified.'):''].filter(Boolean).join(' · ')
+ $('tripStats').textContent=displayDigits(distance?L('حوالي ','Est. ')+Math.max(1,Math.round(distance))+L(' م · ',' m · ')+minutes+L(' د',' min'):L('نفس النقطة','Same point'))
+ $('routeNote').textContent=[links.includes(stepEdge)?L('درجة عند الوصلة الغربية','Step at west passage'):'',[a,b].some(p=>fieldPlaces[p.code])?L('مواقع المداخل تقريبية.','Entrance locations are approximate.'):'',lab?L('ينتهي المسار عند المنطقة فقط. موقع باب المختبر غير مؤكّد.','Zone only. Lab door unverified.'):''].filter(Boolean).join(' · ')
  $('previousStep').textContent=L('السابق','Previous')
  $('tripProgress').ariaLabel=L('خطوات المسار','Route steps')
  $('tripProgress').max=steps.length
  function show(){
   const step=steps[stepIndex],next=steps[stepIndex+1]
-  $('stepCount').textContent=(stepIndex+1)+' / '+steps.length
+  $('stepCount').textContent=displayDigits((stepIndex+1)+' / '+steps.length)
   $('tripProgress').value=stepIndex+1
   $('turnIcon').textContent=step.icon
-  $('cue').textContent=step.text
+  $('cue').textContent=displayDigits(step.text)
   $('previousStep').disabled=!stepIndex
   $('previousStep').hidden=steps.length===1
   $('nextStep').textContent=next?L('التالي','Next'):L('إنهاء','Finish')
@@ -175,7 +175,19 @@ function render(){
  $('drawing').innerHTML=floorPlan(a,b,route,lab,zone)
  guidance(route,a,b,zone)
 }
-$('clear').onclick=()=>{stopZoom();setSheet('medium');manualOpen=false;resetFix();clearScanOrigin();list.forEach(s=>s.value='');syncLab();view(1);render()}
+$('clear').onclick=()=>{
+ stopZoom()
+ const before=svg.getBoundingClientRect()
+ setSheet('medium')
+ manualOpen=false
+ resetFix()
+ clearScanOrigin()
+ list.forEach(s=>s.value='')
+ syncLab()
+ render()
+ if(phoneMap.matches)compensateSheet(before,svg.getBoundingClientRect())
+ overview(true)
+}
 const svg=$('plan')
 let zoom=1,cx=522.5,cy=264.5,mapDrag
 function view(z){
@@ -186,26 +198,60 @@ function view(z){
  svg.setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '))
  svg.dispatchEvent(new Event('viewchange'))
 }
+const phoneMap=matchMedia('(max-width:720px) and (orientation:portrait)')
+function overview(animate=false){
+ const z=phoneMap.matches?1.12:1
+ const center=phoneMap.matches?[502,264.5]:[522.5,264.5]
+ if(animate&&phoneMap.matches)easeZoom(z,null,center)
+ else{[cx,cy]=center;view(z)}
+}
+// Keep the map in place as the sheet changes the available screen height.
+function compensateSheet(before,after){
+ const shift=before.top-after.top+(before.height-after.height)/2
+ if(shift&&!motion.matches){
+  panelShift=svg.animate([{translate:'0 '+shift+'px'},{translate:'0 0'}],
+   {duration:360,easing:'cubic-bezier(.2,.7,.3,1)'})
+ }
+}
 function frameSelection(){
  stopZoom()
- if(!followPosition()){view(1);fitRoute()}
+ const before=svg.getBoundingClientRect()
+ render()
+ if(followPosition())return
+ if(!phoneMap.matches){view(1);fitRoute();return}
+ const after=svg.getBoundingClientRect()
+ compensateSheet(before,after)
+ if($('routeLine'))return fitRoute(true)
+ const pin=svg.querySelector('.pin[aria-pressed=true] > rect')
+ if(!pin)return overview(true)
+ const b=pin.getBBox()
+ const unit=Math.min(after.width/1045,after.height/529)
+ const target=Math.min(2.15,after.width/unit/(b.width+90),after.height/unit/(b.height+90))
+ easeZoom(target,null,[b.x+b.width/2,b.y+b.height/2])
 }
-let zoomFrame,zoomGoal
+let zoomFrame,zoomGoal,panelShift
 function stopZoom(){
+ panelShift?.cancel()
  cancelAnimationFrame(zoomFrame)
  zoomGoal=undefined
 }
-function easeZoom(target,anchor){
- stopZoom()
+function easeZoom(target,anchor,center){
+ if(center)cancelAnimationFrame(zoomFrame)
+ else stopZoom()
+ const x0=cx,y0=cy
  const initial=zoom,start=performance.now()
  const goal=zoomGoal=Math.max(1,Math.min(5,target))
- const duration=anchor?160:300
+ const duration=center?360:anchor?160:300
  function tick(now){
   const t=motion.matches?1:Math.min(1,Math.max(0,(now-start)/duration))
   const z=t===1?goal:goal+(initial-goal)*(1-t)**3
   if(anchor)scaleAt(z,anchor)
   else{
-   if(following&&displayPoint)[cx,cy]=displayPoint
+   if(center){
+    const progress=1-(1-t)**3
+    cx=x0+(center[0]-x0)*progress
+    cy=y0+(center[1]-y0)*progress
+   }else if(following&&displayPoint)[cx,cy]=displayPoint
    view(z)
   }
   if(t<1)zoomFrame=requestAnimationFrame(tick)
@@ -215,17 +261,19 @@ function easeZoom(target,anchor){
 }
 $('minus').onclick=()=>easeZoom((zoomGoal??zoom)/1.4)
 $('plus').onclick=()=>easeZoom((zoomGoal??zoom)*1.4)
-$('fit').onclick=()=>{pauseCenter();easeZoom(1)}
-function fitRoute(){
- if(svg.clientWidth>680)return
+$('fit').onclick=()=>{pauseCenter();stopZoom();if(phoneMap.matches)overview(true);else easeZoom(1)}
+function fitRoute(animate=false){
+ if(!animate&&svg.clientWidth>680)return
  const line=$('routeLine')
  if(!line)return
- const bounds=[line,...svg.querySelectorAll('.pin[aria-pressed=true]')].map(el=>el.getBBox())
+ const bounds=[line,...svg.querySelectorAll('.pin[aria-pressed=true],.pin[data-lab-zone]')].map(el=>el.getBBox())
  const left=Math.min(...bounds.map(b=>b.x)),right=Math.max(...bounds.map(b=>b.x+b.width))
  const top=Math.min(...bounds.map(b=>b.y)),bottom=Math.max(...bounds.map(b=>b.y+b.height))
- cx=(left+right)/2;cy=(top+bottom)/2
+ const center=[(left+right)/2,(top+bottom)/2]
  const unit=Math.min(svg.clientWidth/1045,svg.clientHeight/529)
- view(Math.min(2.35,svg.clientWidth/unit/(right-left+65),svg.clientHeight/unit/(bottom-top+65)))
+ const z=Math.min(2.35,svg.clientWidth/unit/(right-left+65),svg.clientHeight/unit/(bottom-top+65))
+ if(animate)easeZoom(z,null,center)
+ else{[cx,cy]=center;view(z)}
 }
 const fingers=new Map()
 function gesture(){
@@ -267,7 +315,15 @@ svg.onpointerup=e=>{
 }
 svg.onpointercancel=svg.onlostpointercapture=e=>{if(fingers.delete(e.pointerId))mapDrag=null}
 function activate(data){if(data.lab)selectLab(+data.lab);else if(data.code)choose(data.code)}
-svg.onkeydown=e=>{if(['Enter',' '].includes(e.key)&&e.target.matches('.pin')){e.preventDefault();activate(e.target.dataset)}}
+svg.onkeydown=e=>{
+ if(!['Enter',' '].includes(e.key)||!e.target.matches('.pin'))return
+ e.preventDefault()
+ const {lab,code}=e.target.dataset
+ activate({lab,code})
+ // The map was redrawn, so return keyboard focus to the replacement pin.
+ const selector=lab?'[data-lab="'+lab+'"]':'[data-code="'+code+'"]'
+ svg.querySelector(selector)?.focus({preventScroll:true})
+}
 function updateDetail(){
  const scale=Math.min(svg.clientWidth/1045,svg.clientHeight/529)*zoom
  svg.classList.toggle('compact',scale<.72)
@@ -276,4 +332,5 @@ new ResizeObserver(updateDetail).observe(svg)
 svg.addEventListener('viewchange',updateDetail)
 bindUI()
 render()
-if(svg.clientWidth<=720){cx=500;view(1.07)}
+if(phoneMap.matches)overview()
+phoneMap.addEventListener('change',()=>{if($('panel').hidden){stopZoom();overview()}})

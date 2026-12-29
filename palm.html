@@ -21,10 +21,12 @@
 #scanner a{font-size:14px}
 </style>
 <link rel=stylesheet href="assets/map-ui.css">
+<link rel="stylesheet" href="assets/interactions.css">
 <header>
 <form id=search>
 <svg width=22 height=22 stroke=currentColor stroke-width="1.7" fill=none><circle cx=9 cy=9 r="6.5"/><path d="M14 14l6 6"/></svg>
 <input type=search id=q autocomplete=off enterkeyhint=search>
+<button type=button id=clearSearch aria-label="Clear search">×</button>
 <button type=button id=scan><svg width=23 height=23 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.7"><path d="M3 8V5h5l2-2h4l2 2h5v14H3V8Z"/><circle cx="12" cy="12" r="4"/></svg><span hidden id=scanText></span></button>
 <button type=button id=lang></button><div id=results></div></form>
 <div class=row><nav id=tabs><button id=ground></button><button id=first></button></nav>
@@ -60,4 +62,4 @@
 <hr><p id=tryLabel></p><div class=row><select id=example dir=ltr></select><button id=trySign></button></div>
 <p><a href="signs.html" target="_blank" rel="noopener" id=signs></a></p>
 </dialog>
-<script src="assets/building.js"></script><script src="assets/routing.js"></script><script src="assets/navigation.js"></script><script src="assets/guidance.js"></script><script src="assets/controls.js"></script><script src="assets/location.js"></script><script src="assets/plan.js"></script><script src="assets/sheet.js"></script><script src="assets/sign-reader.js"></script><script src="assets/scanner.js?v=auto1"></script></html>
+<script src="assets/building.js"></script><script src="assets/routing.js"></script><script src="assets/navigation.js"></script><script src="assets/guidance.js"></script><script src="assets/controls.js"></script><script src="assets/location.js"></script><script src="assets/tooltips.js"></script><script src="assets/search-preview.js"></script><script src="assets/plan.js"></script><script src="assets/sheet.js"></script><script src="assets/sign-reader.js"></script><script src="assets/scanner.js?v=auto1"></script></html>

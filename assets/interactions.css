@@ -1,0 +1,114 @@
+/* Shared pointer and keyboard feedback. Keep the existing surfaces and geometry. */
+:where(button,select,summary,a,input[type=checkbox],#menu label):not(:disabled){cursor:pointer}
+:focus-visible{outline:2px solid #a6d4ff;outline-offset:2px}
+#results button:focus-visible{outline-offset:-2px}
+#anchors button[aria-pressed=true]:focus-visible{outline:2px dashed #a6d4ff}
+:where(.pin,.unit):focus-visible{outline-offset:3px}
+:is(.pin,.unit)[aria-pressed=true] > rect:first-of-type{
+ stroke:var(--accent,#c5ccd4);stroke-width:2.4;vector-effect:non-scaling-stroke
+}
+.pin[aria-pressed=true] > rect:first-of-type{fill:#414953}
+@media (hover:hover){
+ button:enabled:hover,select:enabled:hover,summary:hover,#menu label:hover{
+  background-image:linear-gradient(#ffffff12,#ffffff12)
+ }
+ :is(#fromHere,#nextStep,#action,#useDoor,#measure):enabled:hover{filter:brightness(1.12)}
+ a:hover{color:var(--paper,#eceae4)}
+ #results:has(button:focus-visible) button:hover:not(:focus-visible){
+  background:transparent
+ }
+ #map:not(.dragging) :is(.pin,.unit)[aria-pressed=false]:hover > rect:first-of-type{
+  stroke:#929eaa;stroke-width:1;vector-effect:non-scaling-stroke
+ }
+ #map:not(.dragging) .pin[aria-pressed=false]:hover > rect:first-of-type{fill:#303640}
+}
+:is(button,select):enabled:active,summary:active,a:active{filter:brightness(.84)!important}
+#map:not(.dragging) :is(.pin,.unit):active > rect:first-of-type{filter:brightness(1.45)}
+@media(prefers-reduced-motion:no-preference){
+ :where(button,select,summary,a,#menu label){
+  transition:background-color .16s,color .16s,box-shadow .16s,scale .12s
+ }
+ button:enabled:active{scale:.97}
+ :is(.pin,.unit) > rect:first-of-type{transition:stroke .15s,fill .15s,stroke-width .15s}
+}
+
+/* A temporary search match stays distinct from the solid selected outline. */
+#map .search-preview > rect:first-of-type{
+ stroke:#a6d4ff;stroke-width:2.5;stroke-dasharray:6 3;
+ vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px #a6d4ff88)
+}
+#map .pin.search-preview[aria-pressed=false] > rect:first-of-type{fill:#34485b}
+nav .preview-floor{outline:2px dashed #a6d4ff;outline-offset:-2px}
+
+#mapTooltip{
+ position:fixed;z-index:1000;pointer-events:none;user-select:none;
+ width:max-content;max-width:min(280px,100vw - 16px);padding:6px 11px;
+ background:#20242b;color:var(--paper);border:1px solid #ffffff29;
+ border-radius:9px;box-shadow:0 4px 14px #0005;
+ font:500 14px/1.5 Figtree,sans-serif;text-align:center
+}
+@media(prefers-reduced-motion:no-preference){
+ #mapTooltip{animation:tooltip-in .12s ease-out}
+ @keyframes tooltip-in{from{opacity:0;translate:0 2px}}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ #menu,#results,#panel{
+  transition:opacity .17s ease-out,translate .19s cubic-bezier(.2,.75,.3,1);
+ }
+ #panel{transition-duration:.2s,.23s}
+ #menu{transition-property:opacity,translate,display;transition-behavior:allow-discrete}
+ #menu[hidden]{opacity:0;translate:0 -4px;pointer-events:none;transition-duration:.12s}
+ @starting-style{
+  #menu:not([hidden]),#results:not(:empty){opacity:0;translate:0 -5px}
+  #panel:not([hidden]){opacity:0;translate:0 10px}
+ }
+}
+
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-old(root){animation:language-out .17s ease-in both}
+ ::view-transition-new(root){animation:language-in .22s ease-out both}
+ @keyframes language-out{to{opacity:0}}
+ @keyframes language-in{from{opacity:0}}
+ dialog{
+  opacity:0;translate:0 7px;scale:.99;
+  transition:opacity .14s ease-in,translate .14s ease-in,scale .14s ease-in,
+   display .14s allow-discrete,overlay .14s allow-discrete
+ }
+ dialog[open]{
+  opacity:1;translate:0;scale:1;
+  transition-duration:.2s;transition-timing-function:cubic-bezier(.2,.75,.3,1)
+ }
+ dialog::backdrop{
+  opacity:0;transition:opacity .15s ease,display .15s allow-discrete,overlay .15s allow-discrete
+ }
+ dialog[open]::backdrop{opacity:1}
+ @starting-style{
+  dialog[open]{opacity:0;translate:0 9px;scale:.99}
+  dialog[open]::backdrop{opacity:0}
+ }
+}
+
+/* Keep a single clear control, including when a place fills the search field. */
+form input[type=search]::-webkit-search-cancel-button{appearance:none;display:none}
+form input:placeholder-shown + #clearSearch{display:none}
+#clearSearch{flex:none;width:36px;padding:0;font-size:22px;line-height:1;color:var(--muted)}
+
+#results .searchGroup:not(:first-child){border-top:1px solid var(--line);margin-top:4px}
+#results .searchGroup h3{display:flex;align-items:center;margin:0}
+#results .groupToggle{
+ display:flex;align-items:center;justify-content:space-between;flex:1;
+ font:600 15px/1.5 Figtree,sans-serif;color:var(--paper);min-height:46px
+}
+.groupToggle::after{
+ content:"";width:7px;height:7px;margin-inline:5px;border:solid var(--muted);
+ border-width:0 1.5px 1.5px 0;transform:rotate(45deg)
+}
+.expanded .groupToggle::after{transform:rotate(225deg)}
+.groupBody{display:grid;grid-template-rows:0fr;opacity:0}
+.groupBody>div{min-height:0;overflow:hidden}
+.expanded>.groupBody{grid-template-rows:1fr;opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ .groupBody{transition:grid-template-rows .22s cubic-bezier(.2,.7,.3,1),opacity .16s}
+ .groupToggle::after{transition:transform .18s ease}
+}

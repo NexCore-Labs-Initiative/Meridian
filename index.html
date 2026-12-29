@@ -25,12 +25,14 @@
 </style>
 <link rel=stylesheet href="assets/map-ui.css">
 <link rel=stylesheet href="Science/layout.css?v=privacy1">
+<link rel="stylesheet" href="assets/interactions.css">
 <header>
 <form id=lookup>
 <svg width=22 height=22 stroke=currentColor stroke-width="1.7" fill=none><circle cx=9 cy=9 r="6.5"/><path d="M14 14l6 6"/></svg>
 <input type=search id=query aria-controls=results autocomplete=off enterkeyhint=search>
+<button type=button id=clearSearch aria-label="Clear search">×</button>
 <button type=button id=scan><svg width=23 height=23 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.7"><path d="M3 8V5h5l2-2h4l2 2h5v14H3V8Z"/><circle cx="12" cy="12" r="4"/></svg><span hidden id=scanText></span></button>
-<button type="button" id="lang" aria-label="Switch to Arabic" title="Switch to Arabic">
+<button type="button" id="lang" aria-label="Switch to Arabic">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true" focusable="false">
 <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>
 </svg>
@@ -41,7 +43,7 @@
 <label><input id=landmarks type=checkbox checked> <span id=landmarkText></span></label>
 <label><input id=routeVisible type=checkbox checked> <span id=routeText></span></label>
 <button id=privacyOpen aria-haspopup=dialog><svg viewBox="0 0 24 24" width=19 height=19 fill=none stroke=currentColor stroke-width="1.7" aria-hidden=true><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg><span id=privacyLabel></span></button>
-<button id=surveyOpen>Calibration · المعايرة</button><button id=manual></button><p id=legend class=meta></p><p id=offlineState class=meta role=status hidden></p><button id=installApp hidden></button>
+<button id=surveyOpen>Calibration</button><button id=manual></button><p id=legend class=meta></p><p id=offlineState class=meta role=status hidden></p><button id=installApp hidden></button>
 <p id=installHelp class=meta hidden></p>
 <p id=updateState class=meta role=status hidden></p>
 <a href="palm.html" id=demo></a>
@@ -80,7 +82,7 @@
 <label><span id=from class=meta></span><select id=start></select></label>
 <label><span id=to class=meta></span><select id=end></select></label>
 <p id=msg role=status></p>
-<div id=details><section><div id=labs dir=ltr></div><p class=meta id=labNote></p></section></div>
+<div id=details><section><div id=labs></div><p class=meta id=labNote></p></section></div>
 </div></aside></main>
 <dialog id=privacy aria-labelledby=privacyTitle>
 <div class=privacyHead><h2 id=privacyTitle></h2><button id=privacyClose autofocus>×</button></div>
@@ -122,6 +124,8 @@
 <small id=signs hidden></small>
 </dialog>
 <script defer src="assets/routing.js?v=085"></script>
+<script defer src="assets/tooltips.js"></script>
+<script defer src="assets/search-preview.js"></script>
 <script defer src="Science/ui.js?v=privacy1"></script>
 <script defer src="Science/places.js?v=privacy1"></script>
 <script defer src="Science/ground.js?v=085"></script>

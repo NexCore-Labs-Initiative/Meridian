@@ -43,12 +43,12 @@ const surveyPrivacy=(()=>{
  function drawSurvey(){
   for(const button of $('anchors').querySelectorAll('button')){
    const id=button.id.slice(6)
-   button.textContent=id+(records[id]?' ✓':'')
+   button.textContent=displayDigits(id,true)+(records[id]?' ✓':'')
    button.ariaPressed=String(selected===id)
    button.disabled=watch!==null
   }
   const count=codes.filter(id=>records[id]).length
-  $('pointHint').textContent=selected+' · '+(checks.includes(selected)?'اختبار مستقل':'نقطة معايرة')+
+  $('pointHint').textContent=displayDigits(selected,true)+' · '+(checks.includes(selected)?'اختبار مستقل':'نقطة معايرة')+
    (records[selected]?' · محفوظة، والحفظ مجددًا يستبدلها':'')
   $('exportSurvey').disabled=!count&&!$('surveyNotes').value
   const result=model()
@@ -58,7 +58,7 @@ const surveyPrivacy=(()=>{
    for(const id of checks)if(records[id])text+=' · فرق '+id+' نحو '+Math.round(result.errorMetres[id])+' م'
    text+=' · للمراجعة فقط'
   }
-  $('quality').textContent=text
+  $('quality').textContent=displayDigits(text,true)
  }
  function stop(){
   token++
@@ -77,7 +77,7 @@ const surveyPrivacy=(()=>{
   stop()
   $('keepFix').disabled=samples.length<3
   status.textContent=samples.length<3?'القراءات غير كافية. أعد المحاولة خارج المبنى.':
-   samples.length+' قراءات · وسيط الدقة المبلّغ عنها '+Math.round(median(samples.map(s=>s.accuracy)))+' م. اضغط حفظ القراءة.'
+   displayDigits(samples.length,true)+' قراءات · وسيط الدقة المبلّغ عنها '+displayDigits(Math.round(median(samples.map(s=>s.accuracy))),true)+' م. اضغط حفظ القراءة.'
  }
  function start(){
   if(watch!==null){discard();status.textContent='أُلغي القياس.';return}
@@ -88,8 +88,8 @@ const surveyPrivacy=(()=>{
   function tick(){
    const left=30-Math.floor((Date.now()-started)/1000)
    if(left<=0){finish();return}
-   status.textContent='اثبت مكانك · '+left+' ث · '+samples.length+' قراءات مقبولة'+
-    (samples.length?' · آخر دقة '+Math.round(samples.at(-1).accuracy)+' م':' · ننتظر دقة 15 م أو أفضل')
+   status.textContent='اثبت مكانك · '+displayDigits(left,true)+' ث · '+displayDigits(samples.length,true)+' قراءات مقبولة'+
+    (samples.length?' · آخر دقة '+displayDigits(Math.round(samples.at(-1).accuracy),true)+' م':' · ننتظر دقة ١٥ م أو أفضل')
   }
   try{
    const receive=fix=>{
