@@ -40,7 +40,7 @@ export function corridorNetwork({points,edges}, closed=new Set()) {
       throw RangeError('Invalid matching settings')
     let last, clock=-Infinity
     const skip=reason=>({reason,point:null,edge:null})
-    function match(fix) {
+    function match(fix, uncertainty) {
       const {x,y,timestamp,accuracy}=fix??{}
       if (![x,y,timestamp,accuracy].every(Number.isFinite)||accuracy<=0) return skip('invalid')
       if (timestamp<=clock) return skip('order')
@@ -66,7 +66,13 @@ export function corridorNetwork({points,edges}, closed=new Set()) {
       if (!candidates.length) return skip(blocked?'disconnected':'outside')
       candidates.sort((a,b)=>a.score-b.score)
       const [best,second]=candidates
-      if (second && second.score-best.score<=Math.min(1.5,accuracy*.2)) return skip('ambiguous')
+      // Raw callers have no filtered spread. Retain the raw-fix tie band.
+      const tie=uncertainty===undefined ? Math.min(1.5,accuracy*.2)
+        : Math.min(1.5,accuracy/4,uncertainty*.39)
+      if(second && second.score-best.score<=tie){
+        // A tie cannot identify a turn. Preserve contenders for endpoint checks.
+        return {...skip('ambiguous'), candidates:candidates.filter(c=>c.score-best.score<=tie).map(c=>c.edge)}
+      }
       last={...best,accuracy,timestamp}
       return {reason:'matched',edge:best.edge,point:{...best.point,timestamp},fraction:best.fraction,offset:best.offset}
     }
@@ -77,7 +83,7 @@ export function corridorNetwork({points,edges}, closed=new Set()) {
       update(result,accuracy){
         if (result.state!=='live'||result.reason==='recovered'||result.reason==='initial') {last=null;clock=-Infinity}
         if (result.state!=='live'||!result.accepted) return skip(result.reason==='tick'&&result.state==='live'?'missing':result.reason==='tick'?result.state:result.reason)
-        return match({...result.point,accuracy})
+        return match({...result.point,accuracy},result.uncertainty)
       }
     }
   }

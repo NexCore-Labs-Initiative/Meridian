@@ -24,9 +24,10 @@ export function fromSketch([px, py], {x, y, a, b}) {
 export function createTracker({maxAccuracy = 20, staleMs = 20000, speedLimit = 3, smoothingSeconds = 1.4} = {}) {
   if (![maxAccuracy, staleMs, speedLimit, smoothingSeconds].every(n => Number.isFinite(n) && n > 0))
     throw new RangeError('Invalid tracking settings')
+  let history = [], variance = 0
   let last, estimate, clock = -Infinity
   const snapshot = (reason, accepted = false) => ({
-    accepted, reason,
+    accepted, reason, uncertainty: Math.sqrt(variance),
     state: !last ? 'waiting' : clock - last.timestamp >= staleMs ? 'stale' : 'live',
     point: estimate ? {...estimate} : null
   })
@@ -35,7 +36,7 @@ export function createTracker({maxAccuracy = 20, staleMs = 20000, speedLimit = 3
     clock = now
   }
   return {
-    reset() { last = estimate = undefined; clock = -Infinity },
+    reset() { history = []; variance = 0; last = estimate = undefined; clock = -Infinity },
     tick(now) { advance(now); return snapshot('tick') },
     update(sample, now) {
       advance(now)
@@ -47,16 +48,29 @@ export function createTracker({maxAccuracy = 20, staleMs = 20000, speedLimit = 3
       const restart = !last || now - last.timestamp >= staleMs
       if (restart) {
         estimate = {x, y, timestamp}
+        history = []
+        variance = accuracy ** 2
       } else {
         const dt = (timestamp - last.timestamp) / 1000
         // Compare consecutive raw fixes, not the lagging smoothed output.
         const allowance = speedLimit * dt + last.accuracy + accuracy
         if (Math.hypot(x - last.x, y - last.y) > allowance) return snapshot('jump')
-        const tau = smoothingSeconds * Math.max(0.5, Math.min(3, accuracy / 4))
-        // Preserve precise fixes instead of adding smoothing lag.
-        const gain = accuracy <= 1 ? 1 : 1 - Math.exp(-dt / tau)
-        estimate = {x: estimate.x + gain * (x - estimate.x), y: estimate.y + gain * (y - estimate.y), timestamp}
+        // Triangular time window: recent fixes carry more weight. Keep precise fixes exact.
+        const windowMs = smoothingSeconds * 3000 * Math.min(3, accuracy / 4)
+        history = accuracy <= 1 ? [] : history.filter(p => timestamp - p.timestamp < windowMs)
+        let sx=x, sy=y, weights=1, spread=accuracy**2
+        for(const p of history){
+          const w=1-(timestamp-p.timestamp)/windowMs
+          sx+=p.x*w
+          sy+=p.y*w
+          weights+=w
+          spread+=(w*p.accuracy)**2
+        }
+        estimate={x:sx/weights,y:sy/weights,timestamp}
+        variance=spread/weights**2
       }
+      history.push({x,y,timestamp,accuracy})
+      if(history.length>128)history.shift()
       const reason = !last ? 'initial' : restart ? 'recovered' : 'accepted'
       last = {x, y, timestamp, accuracy}
       return snapshot(reason, true)

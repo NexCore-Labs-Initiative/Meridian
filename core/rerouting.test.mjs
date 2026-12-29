@@ -96,3 +96,12 @@ test('Persistent second departure triggers a new route after cooldown',()=>{
   assert.equal(feed(r,'DE',.4,t).change,null)
  assert.equal(feed(r,'DE',.4,14000).status,'rerouted')
 })
+
+test('Deferral near a junction is bounded for persistent fresh fixes',()=>{
+ const r=start()
+ const update=t=>r.update(fix('BD',.95,t),t,{uncertainty:2,point:{x:0,y:19}})
+ update(0)
+ update(1000)
+ for(let t=2000;t<7000;t+=1000)assert.equal(update(t).status,'awaiting-fix')
+ assert.equal(update(7000).status,'rerouted')
+})

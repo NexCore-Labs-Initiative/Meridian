@@ -16,6 +16,7 @@ export function createRerouter({points,edges}, initial, {cooldownMs=8000,stepFre
   const network={points,edges:metric}
   let nav=createNavigation(network,initial)
   let route=[...initial],closed=new Set(),tree,clock=-Infinity,lastFix=-Infinity,lastChange=-Infinity
+  let junctionWait=null
   let pending=null,finished=initial.length===1
   function setClosed(names){
     const next=new Set(names)
@@ -59,7 +60,19 @@ export function createRerouter({points,edges}, initial, {cooldownMs=8000,stepFre
       navigation=nav.update(fresh||match?.reason==='ambiguous'?match:null,now,estimate)
       if(match?.reason==='ambiguous'&&navigation.observed)lastFix=estimate.point.timestamp
       if(navigation.state==='arrived'){finished=true;return result('finished',navigation)}
-      if(navigation.state!=='off-route'||!navigation.observed||!fresh)return result('tracking',navigation)
+      if(navigation.state!=='off-route'||!navigation.observed||!fresh){
+        junctionWait=null
+        return result('tracking',navigation)
+      }
+      // A lagging fix close to the next junction may still name the previous edge.
+      // Wait for a stable interior match instead of routing from the wrong side.
+      const boundary=Math.min(match.fraction,1-match.fraction)*edge.cost
+      if(estimate?.uncertainty>1 && boundary<2*estimate.uncertainty){
+        // Bound the delay for a walker who stops or stays on a short segment.
+        if(junctionWait?.edge!==edge.name)junctionWait={edge:edge.name,since:now}
+        if(now-junctionWait.since<5000)return result('awaiting-fix',navigation)
+      }
+      junctionWait=null
       if(now-lastChange<cooldownMs)return result('cooldown',navigation)
     }
     if(!fresh)return result('awaiting-fix')

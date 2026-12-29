@@ -52,9 +52,15 @@ export function createNavigation({points,edges}, nodes, {arrivalRadius=3, gapMs=
     const end=points[nodes.at(-1)]
     const raw=estimate?.point
     // At a tied junction we can confirm proximity, never a new segment or turn.
-    if(!gap && state==='on-route' && total-progress<=8 && match?.reason==='ambiguous' &&
+    // A run of ties can outlast the gap timer near several short segments.
+    // Require prior approach evidence and a fresh three-fix sequence after a gap.
+    const remaining=progress===null?Infinity:total-progress
+    const terminalTie=match?.candidates?.some(id=>path.get(id)===legs.at(-1))
+    const approaching=state==='on-route' && !gap && remaining<=8
+    const reacquired=terminalTie && state!=='off-route' && remaining<=20
+    if((approaching||reacquired) && match?.reason==='ambiguous' &&
        estimate?.accepted && estimate.state==='live' && raw?.timestamp>lastTime &&
-       raw.timestamp<=now && Math.hypot(raw.x-end.x,raw.y-end.y)<=radius){
+       raw.timestamp<=now && now-raw.timestamp<gapMs && Math.hypot(raw.x-end.x,raw.y-end.y)<=radius){
       lastTime=raw.timestamp
       away=back=0
       return confirmArrival()
@@ -80,7 +86,14 @@ export function createNavigation({points,edges}, nodes, {arrivalRadius=3, gapMs=
         away=back=0
         return confirmArrival()
       }
-      if(ends.some(([id,d])=>nodes.includes(id)&&d<4)){
+      // Avoid declaring a deviation while the position envelope still overlaps the route.
+      const margin=Math.max(4,2*(estimate?.uncertainty??0))
+      const overlaps=raw && legs.some(({from,dx,dy,length})=>{
+        const x=raw.x-points[from].x,y=raw.y-points[from].y
+        const t=Math.max(0,Math.min(1,(x*dx+y*dy)/(length*length)))
+        return Math.hypot(x-t*dx,y-t*dy)<margin
+      })
+      if(overlaps||ends.some(([id,d])=>nodes.includes(id)&&d<4)){
         if(gap&&progress!==null)state='signal-lost'
         near=away=back=0
         return snapshot()

@@ -68,3 +68,13 @@ test('An outage during a short walk still covers recovery at the destination',()
   }
   assert.equal(state.state,'live')
 })
+
+test('Uncertainty shrinks with independent fixes and resets after loss',()=>{
+ const t=createTracker()
+ assert.equal(t.update(fix(0,0,8),0).uncertainty,8)
+ assert.ok(t.update(fix(1000,1,8),1000).uncertainty<8)
+ assert.equal(t.update(fix(22000,40,8),22000).uncertainty,8)
+ assert.equal(t.update(fix(23000,42,1),23000).point.x,42)
+ t.reset()
+ assert.equal(t.update(fix(0,0,4),0).uncertainty,4)
+})

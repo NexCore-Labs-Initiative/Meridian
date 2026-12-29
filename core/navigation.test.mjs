@@ -74,3 +74,24 @@ test('An adjoining branch near the junction does not immediately mean departure'
  step(nav,'ab',.9,0)
  for(let t=1000;t<=5000;t+=1000)assert.equal(step(nav,'be',.2,t).state,'on-route')
 })
+
+test('Terminal ties after loss require three new readings and prior approach',()=>{
+ const nav=start()
+ const tied=(t,edge='cd')=>nav.update({reason:'ambiguous',candidates:[edge]},t,
+   {state:'live',accepted:true,point:{...points.d,timestamp:t}})
+ step(nav,'ab',0,0)
+ for(const t of [1000,2000,3000])assert.equal(tied(t).observed,false)
+ step(nav,'cb',.5,4000)
+ assert.equal(tied(13000,'ab').observed,false)
+ assert.equal(tied(14000).observed,true)
+ assert.equal(tied(15000).events.length,0)
+ assert.equal(tied(16000).state,'arrived')
+})
+test('An uncertain projection overlapping the planned path cannot trigger a departure',()=>{
+ const nav=start()
+ step(nav,'ab',.7,0)
+ for(const t of [1000,2000,3000]){
+  const out=nav.update(fix('be',.5,t),t,{point:{x:10,y:-5},uncertainty:3})
+  assert.equal(out.state,'on-route')
+ }
+})
