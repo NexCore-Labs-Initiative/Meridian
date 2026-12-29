@@ -120,3 +120,7 @@ Run `node core/landmark-benchmark.mjs` for bilingual cue checks and `node core/l
 ## Phase 10.4 · [Synthetic sensor fusion](fusion-report.md)
 
 Use `node core/lab.mjs --fusion` for the optional replay. Motion is simulated locally. No device access is requested.
+
+## Phase 10.5 · [Route Quality Intelligence](quality-report.md)
+
+Use `node core/lab.mjs --quality` for fusion with optional route ranking and `node core/quality-benchmark.mjs` to audit the full pilot catalogue.

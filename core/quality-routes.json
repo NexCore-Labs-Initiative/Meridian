@@ -1,0 +1,572 @@
+{
+  "initial": {
+    "plans": 10000,
+    "changed": 364,
+    "fewerTurns": 364,
+    "moreTurns": 0,
+    "before": {
+      "metres": 1090942.224,
+      "turns": 11448,
+      "decisions": 26567,
+      "marked": 5456,
+      "unmarked": 21111,
+      "score": 1222963.224
+    },
+    "after": {
+      "metres": 1091539.723,
+      "turns": 10720,
+      "decisions": 26567,
+      "marked": 5092,
+      "unmarked": 21475,
+      "score": 1220284.723
+    }
+  },
+  "catalog": {
+    "plans": 209,
+    "changed": 12,
+    "fewerTurns": 8,
+    "moreTurns": 0,
+    "before": {
+      "metres": 24555.255,
+      "turns": 267,
+      "decisions": 609,
+      "marked": 148,
+      "unmarked": 461,
+      "score": 27540.255
+    },
+    "after": {
+      "metres": 24591.543,
+      "turns": 251,
+      "decisions": 609,
+      "marked": 151,
+      "unmarked": 458,
+      "score": 27471.543
+    }
+  },
+  "changes": [
+    {
+      "name": "N2 to D1",
+      "before": {
+        "nodes": [
+          "N2",
+          "bend",
+          "c",
+          "b",
+          "a",
+          "liftWest",
+          "s1",
+          "m1",
+          "l"
+        ],
+        "metres": 141.25939087552308,
+        "turns": 3,
+        "decisions": 3,
+        "marked": 0,
+        "unmarked": 3,
+        "score": 168.25939087552308
+      },
+      "after": {
+        "nodes": [
+          "N2",
+          "bend",
+          "c",
+          "s3",
+          "s2",
+          "m2",
+          "s1",
+          "m1",
+          "l"
+        ],
+        "metres": 146.44183340823128,
+        "turns": 1,
+        "decisions": 3,
+        "marked": 0,
+        "unmarked": 3,
+        "score": 161.44183340823128,
+        "minimum": 141.25939087552308,
+        "examined": 2
+      }
+    },
+    {
+      "name": "N2 to 1",
+      "before": {
+        "nodes": [
+          "N2",
+          "bend",
+          "c",
+          "b",
+          "a",
+          "liftWest",
+          "s1",
+          "m1"
+        ],
+        "metres": 120.2954750495498,
+        "turns": 3,
+        "decisions": 3,
+        "marked": 0,
+        "unmarked": 3,
+        "score": 147.2954750495498
+      },
+      "after": {
+        "nodes": [
+          "N2",
+          "bend",
+          "c",
+          "s3",
+          "s2",
+          "m2",
+          "s1",
+          "m1"
+        ],
+        "metres": 125.47791758225799,
+        "turns": 1,
+        "decisions": 3,
+        "marked": 0,
+        "unmarked": 3,
+        "score": 140.477917582258,
+        "minimum": 120.2954750495498,
+        "examined": 2
+      }
+    },
+    {
+      "name": "N3 to D1",
+      "before": {
+        "nodes": [
+          "N3",
+          "e",
+          "csNorth",
+          "d",
+          "c",
+          "b",
+          "a",
+          "liftWest",
+          "s1",
+          "m1",
+          "l"
+        ],
+        "metres": 201.9800835727321,
+        "turns": 3,
+        "decisions": 5,
+        "marked": 1,
+        "unmarked": 4,
+        "score": 231.9800835727321
+      },
+      "after": {
+        "nodes": [
+          "N3",
+          "e",
+          "liftEast",
+          "s4",
+          "m3",
+          "q1",
+          "s3",
+          "s2",
+          "m2",
+          "s1",
+          "m1",
+          "l"
+        ],
+        "metres": 209.15826223924242,
+        "turns": 1,
+        "decisions": 5,
+        "marked": 1,
+        "unmarked": 4,
+        "score": 227.15826223924242,
+        "minimum": 201.98008357273213,
+        "examined": 4
+      }
+    },
+    {
+      "name": "N3 to D2",
+      "before": {
+        "nodes": [
+          "N3",
+          "e",
+          "csNorth",
+          "d",
+          "c",
+          "s3",
+          "s2"
+        ],
+        "metres": 118.30759366307903,
+        "turns": 3,
+        "decisions": 4,
+        "marked": 1,
+        "unmarked": 3,
+        "score": 145.30759366307905
+      },
+      "after": {
+        "nodes": [
+          "N3",
+          "e",
+          "liftEast",
+          "s4",
+          "m3",
+          "q1",
+          "s3",
+          "s2"
+        ],
+        "metres": 120.30332979688112,
+        "turns": 1,
+        "decisions": 4,
+        "marked": 1,
+        "unmarked": 3,
+        "score": 135.30332979688112,
+        "minimum": 118.30759366307905,
+        "examined": 3
+      }
+    },
+    {
+      "name": "N3 to 1",
+      "before": {
+        "nodes": [
+          "N3",
+          "e",
+          "csNorth",
+          "d",
+          "c",
+          "b",
+          "a",
+          "liftWest",
+          "s1",
+          "m1"
+        ],
+        "metres": 181.0161677467588,
+        "turns": 3,
+        "decisions": 5,
+        "marked": 1,
+        "unmarked": 4,
+        "score": 211.0161677467588
+      },
+      "after": {
+        "nodes": [
+          "N3",
+          "e",
+          "liftEast",
+          "s4",
+          "m3",
+          "q1",
+          "s3",
+          "s2",
+          "m2",
+          "s1",
+          "m1"
+        ],
+        "metres": 188.19434641326913,
+        "turns": 1,
+        "decisions": 5,
+        "marked": 1,
+        "unmarked": 4,
+        "score": 206.19434641326913,
+        "minimum": 181.01616774675884,
+        "examined": 4
+      }
+    },
+    {
+      "name": "N3 to 2",
+      "before": {
+        "nodes": [
+          "N3",
+          "e",
+          "csNorth",
+          "d",
+          "c",
+          "s3",
+          "s2",
+          "m2"
+        ],
+        "metres": 141.03688650259318,
+        "turns": 3,
+        "decisions": 4,
+        "marked": 1,
+        "unmarked": 3,
+        "score": 168.03688650259318
+      },
+      "after": {
+        "nodes": [
+          "N3",
+          "e",
+          "liftEast",
+          "s4",
+          "m3",
+          "q1",
+          "s3",
+          "s2",
+          "m2"
+        ],
+        "metres": 143.03262263639527,
+        "turns": 1,
+        "decisions": 4,
+        "marked": 1,
+        "unmarked": 3,
+        "score": 158.03262263639527,
+        "minimum": 141.0368865025932,
+        "examined": 3
+      }
+    },
+    {
+      "name": "N3 to Q1",
+      "before": {
+        "nodes": [
+          "N3",
+          "e",
+          "csNorth",
+          "court",
+          "m3",
+          "q1"
+        ],
+        "metres": 73.45016782386489,
+        "turns": 3,
+        "decisions": 3,
+        "marked": 2,
+        "unmarked": 1,
+        "score": 94.45016782386489
+      },
+      "after": {
+        "nodes": [
+          "N3",
+          "e",
+          "liftEast",
+          "s4",
+          "m3",
+          "q1"
+        ],
+        "metres": 75.09164992510499,
+        "turns": 1,
+        "decisions": 3,
+        "marked": 1,
+        "unmarked": 2,
+        "score": 87.09164992510499,
+        "minimum": 73.45016782386489,
+        "examined": 2
+      }
+    },
+    {
+      "name": "S3 to GEO",
+      "before": {
+        "nodes": [
+          "S3",
+          "s4",
+          "m3",
+          "q1",
+          "s3",
+          "c",
+          "b"
+        ],
+        "metres": 121.12139228279464,
+        "turns": 3,
+        "decisions": 4,
+        "marked": 1,
+        "unmarked": 3,
+        "score": 148.12139228279466
+      },
+      "after": {
+        "nodes": [
+          "S3",
+          "s4",
+          "liftEast",
+          "e",
+          "csNorth",
+          "d",
+          "c",
+          "b"
+        ],
+        "metres": 121.71782350043345,
+        "turns": 1,
+        "decisions": 4,
+        "marked": 1,
+        "unmarked": 3,
+        "score": 136.71782350043344,
+        "minimum": 121.12139228279466,
+        "examined": 3
+      }
+    },
+    {
+      "name": "EN to D2",
+      "before": {
+        "nodes": [
+          "E1",
+          "t2",
+          "csDoor",
+          "e",
+          "csNorth",
+          "d",
+          "c",
+          "s3",
+          "s2"
+        ],
+        "metres": 144.39291441314478,
+        "turns": 2,
+        "decisions": 4,
+        "marked": 1,
+        "unmarked": 3,
+        "score": 165.39291441314478
+      },
+      "after": {
+        "nodes": [
+          "E1",
+          "t2",
+          "csDoor",
+          "e",
+          "csNorth",
+          "court",
+          "m3",
+          "q1",
+          "s3",
+          "s2"
+        ],
+        "metres": 144.74716844570676,
+        "turns": 2,
+        "decisions": 4,
+        "marked": 2,
+        "unmarked": 2,
+        "score": 162.74716844570676,
+        "minimum": 144.39291441314475,
+        "examined": 3
+      }
+    },
+    {
+      "name": "EN to 2",
+      "before": {
+        "nodes": [
+          "E1",
+          "t2",
+          "csDoor",
+          "e",
+          "csNorth",
+          "d",
+          "c",
+          "s3",
+          "s2",
+          "m2"
+        ],
+        "metres": 167.12220725265894,
+        "turns": 2,
+        "decisions": 4,
+        "marked": 1,
+        "unmarked": 3,
+        "score": 188.12220725265894
+      },
+      "after": {
+        "nodes": [
+          "E1",
+          "t2",
+          "csDoor",
+          "e",
+          "csNorth",
+          "court",
+          "m3",
+          "q1",
+          "s3",
+          "s2",
+          "m2"
+        ],
+        "metres": 167.47646128522092,
+        "turns": 2,
+        "decisions": 4,
+        "marked": 2,
+        "unmarked": 2,
+        "score": 185.47646128522092,
+        "minimum": 167.1222072526589,
+        "examined": 3
+      }
+    },
+    {
+      "name": "E to D3",
+      "before": {
+        "nodes": [
+          "E2",
+          "s5",
+          "physics",
+          "q2",
+          "eastCourt",
+          "glass",
+          "s4",
+          "liftEast",
+          "e",
+          "csNorth",
+          "d"
+        ],
+        "metres": 106.26774470419792,
+        "turns": 2,
+        "decisions": 3,
+        "marked": 1,
+        "unmarked": 2,
+        "score": 124.26774470419792
+      },
+      "after": {
+        "nodes": [
+          "E2",
+          "s5",
+          "physics",
+          "q2",
+          "eastCourt",
+          "glass",
+          "s4",
+          "m3",
+          "court",
+          "csNorth",
+          "d"
+        ],
+        "metres": 108.28401453005495,
+        "turns": 2,
+        "decisions": 3,
+        "marked": 2,
+        "unmarked": 1,
+        "score": 123.28401453005495,
+        "minimum": 106.26774470419791,
+        "examined": 2
+      }
+    },
+    {
+      "name": "E to GEO",
+      "before": {
+        "nodes": [
+          "E2",
+          "s5",
+          "physics",
+          "q2",
+          "eastCourt",
+          "glass",
+          "s4",
+          "m3",
+          "q1",
+          "s3",
+          "c",
+          "b"
+        ],
+        "metres": 150.16766702419503,
+        "turns": 2,
+        "decisions": 4,
+        "marked": 1,
+        "unmarked": 3,
+        "score": 171.16766702419503
+      },
+      "after": {
+        "nodes": [
+          "E2",
+          "s5",
+          "physics",
+          "q2",
+          "eastCourt",
+          "glass",
+          "s4",
+          "m3",
+          "court",
+          "csNorth",
+          "d",
+          "c",
+          "b"
+        ],
+        "metres": 152.78036806769083,
+        "turns": 2,
+        "decisions": 4,
+        "marked": 2,
+        "unmarked": 2,
+        "score": 170.78036806769083,
+        "minimum": 150.16766702419503,
+        "examined": 3
+      }
+    }
+  ]
+}

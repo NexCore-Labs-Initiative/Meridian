@@ -10,7 +10,8 @@ import {createRerouter} from './rerouting.mjs'
 
 import {createFusionTracker} from './fusion.mjs'
 import {simulatedMotion} from './motion-sim.mjs'
-const fusion=process.argv.includes('--fusion')
+const quality=process.argv.includes('--quality')
+const fusion=quality||process.argv.includes('--fusion')
 const holdout=process.argv.includes('--holdout')
 const checkLandmarks=fusion||process.argv.includes('--check-landmarks')
 let missing=0,predicted=0,gapSquared=0
@@ -29,9 +30,12 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const coordinates=nodes=>nodes.map(id=>points[id])
 function journey(index,profile,options){
  const seed=(holdout?30001:10001)+index
- const [plan,alternate]=profile==='detour'?cases[index%cases.length]:[pilot.routes[index%pilot.routes.length].nodes]
+ const [original,alternate]=profile==='detour'?cases[index%cases.length]:[pilot.routes[index%pilot.routes.length].nodes]
  const motion=fusion?simulatedMotion(seed):null
- const tracker=fusion?createFusionTracker():createTracker(),matcher=matcherFactory(),router=createRerouter(network,plan,checkLandmarks?{landmark:scienceLandmark}:{})
+ const tracker=fusion?createFusionTracker():createTracker(),matcher=matcherFactory(),router=createRerouter(network,original,checkLandmarks?{landmark:scienceLandmark,quality}:{})
+ const plan=router.initialPlan?.nodes??original
+ // Preserve the planted wrong turns in both arms.
+ if(alternate)assert.deepEqual(plan,original)
  const end=points[plan.at(-1)]
  const stats={seed,profile,path:(alternate??plan).join('>'),changes:0,frames:0,live:0,squared:0}
  const finish=outcome=>({...stats,outcome})
@@ -99,7 +103,7 @@ console.table(summary)
 const gapStats={missing,predicted,gapRMSE:Math.sqrt(gapSquared/missing)}
 console.log(gapStats)
 if(fusion||holdout){
- const file=holdout?(fusion?'fusion-holdout':'control-holdout'):'fusion-results'
+ const file=quality?(holdout?'quality-holdout':'quality-results'):holdout?(fusion?'fusion-holdout':'control-holdout'):'fusion-results'
  if(process.argv.includes('--write'))writeFileSync(new URL('./'+file+'.json',import.meta.url),JSON.stringify({...report,gapStats})+'\n')
 }else if(checkLandmarks){
  assert.deepEqual(report,JSON.parse(readFileSync(new URL('./lab-results.json',import.meta.url),'utf8')))

@@ -15,7 +15,7 @@ try {
         routes.push({name:door.code+' to '+zone, nodes:route.nodes, edges:route.links.map(e=>e.name), points:route.nodes.map(k=>graph.points.get(k).xy)})
       }
     }
-    return {routes, edges:graph.edges, points:Object.fromEntries([...graph.points].map(([k,v])=>[k,v.xy])), calibration:{x:reference.x,y:reference.y,a:reference.metresPerPixel,b:0}}
+    return {routes, places:pins.map(({code,node,type})=>({code,node,type})), edges:graph.edges, points:Object.fromEntries([...graph.points].map(([k,v])=>[k,v.xy])), calibration:{x:reference.x,y:reference.y,a:reference.metresPerPixel,b:0}}
   })
 } finally { await browser.close() }
 
