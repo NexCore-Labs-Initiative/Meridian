@@ -108,3 +108,7 @@ A confirmed departure triggers a reverse shortest-path tree rooted at the origin
 Call session.setClosed(edgeNames) with the complete set of current closures and rebuild the matcher with the same closures. A blocked plan needs a fresh match on an open segment. Treat awaiting-fix and unreachable as suspended guidance. A change in closures invalidates the cached tree. Recreate the session for a different destination.
 
 Run node --test core/*.test.mjs and node core/rerouting-benchmark.mjs from the repository root. Six detour paths, twenty seeds and two noise profiles produced 240 simulated detours. Each reached the original zone after one replacement. None of 800 on-route controls triggered a replacement. These simulations follow the computed alternative from the simulated walker position and use the same schematic as routing. They do not validate actual entrances, accessibility, outages on real phones or field accuracy.
+
+## Phase 10.1 · [Virtual Testing Lab](lab-report.md)
+
+Run `node core/lab.mjs` from the repository root using the same Edge and Playwright setup. Add `--write` to regenerate the synthetic failure log.

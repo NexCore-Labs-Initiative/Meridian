@@ -38,7 +38,8 @@ for(const [profile,options] of Object.entries({clean:{noise:0},noisy:{},disrupte
  }
  // Missing sensor frames cannot be matched. Keep them in the published coverage.
  const available=total-(skipped.missing??0)
- assert.ok(matched/available>.65 && correct/matched>.9)
+ assert.ok(matched/available>.65 && correct/matched>.9,
+  profile+' available coverage '+matched+'/'+available+', correct segments '+correct+'/'+matched)
  if(profile==='disrupted')assert.equal(skipped.missing,25*runs)
  assert.equal(matched+Object.values(skipped).reduce((a,b)=>a+b,0),total)
  if(profile==='clean')assert.ok(after<1e-10)

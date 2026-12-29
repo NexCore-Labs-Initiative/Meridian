@@ -1,3 +1,4 @@
+import {cases} from './detours.mjs'
 import assert from 'node:assert/strict'
 import pilot from './pilot.mjs'
 import {fromSketch,createTracker} from './position.mjs'
@@ -41,14 +42,6 @@ function walk(nodes,detour,seed,noise){
   if(replacement)follow(replacement,false)
   return result
 }
-const cases=[
- [['N2','bend','c','s3','q1'],['N2','bend','c','d']],
- [['N2','bend','c','s3','q1'],['N2','bend','c','b']],
- [['S2','s3','q1'],['S2','s3','s2','m2']],
- [['N1','a','s1','m2','s2','s3','q1'],['N1','a','b']],
- [['N3','e','s4','q2'],['N3','e','t2']],
- [['S3','s4','q2'],['S3','s4','m3','q1']]
-]
 for(const noise of [0,4]){
  const trials=[],controls=[]
  for(let seed=201;seed<=220;seed++){

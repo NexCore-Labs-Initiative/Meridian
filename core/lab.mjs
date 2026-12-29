@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict'
+import {writeFileSync} from 'node:fs'
+import pilot from './pilot.mjs'
+import {cases} from './detours.mjs'
+import {fromSketch,createTracker} from './position.mjs'
+import {simulate} from './simulate.mjs'
+import {corridorNetwork} from './matching.mjs'
+import {createRerouter} from './rerouting.mjs'
+
+const points=Object.fromEntries(Object.entries(pilot.points).map(([id,p])=>[id,fromSketch(p,pilot.calibration)]))
+const network={points,edges:pilot.edges}
+const matcherFactory=corridorNetwork(network)
+const gap=Object.fromEntries(Array.from({length:12},(_,i)=>[i+6,{drop:true}]))
+const profiles=[
+ ['baseline',{noise:0}],
+ ['moderate',{noise:4}],
+ ['heavy',{noise:8}],
+ ['outage',{noise:4,events:{...gap,18:{dx:80},19:{delayMs:15000}}}],
+ ['detour',{noise:4}]
+]
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+const coordinates=nodes=>nodes.map(id=>points[id])
+function journey(index,profile,options){
+ const seed=10001+index
+ const [plan,alternate]=profile==='detour'?cases[index%cases.length]:[pilot.routes[index%pilot.routes.length].nodes]
+ const tracker=createTracker(),matcher=matcherFactory(),router=createRerouter(network,plan)
+ const end=points[plan.at(-1)]
+ const stats={seed,profile,path:(alternate??plan).join('>'),changes:0,frames:0,live:0,squared:0}
+ const finish=outcome=>({...stats,outcome})
+ let path=coordinates(alternate??plan),offset=0
+ // Keep tracker state across the wrong turn. Never move the walker to a GPS fix.
+ for(let leg=0;leg<2;leg++){
+  const frames=simulate(path,{...options,seed:seed+leg*100000,speed:[1,1.25,1.5][Math.floor(index/11)%3],
+   pauseMs:leg?0:5000,arrivalMs:12000})
+  let resume=false
+  for(const frame of frames){
+   if(leg&&frame.now===0)continue
+   const {sample,truth,segment}=frame
+   const now=frame.now+offset
+   if(sample)sample.timestamp+=offset
+   const estimate=sample?tracker.update(sample,now):tracker.tick(now)
+   stats.frames++
+   if(estimate.state==='live'&&sample){
+    stats.live++
+    stats.squared+=distance(estimate.point,truth)**2
+   }
+   const match=sample?matcher.update(estimate,sample.accuracy):null
+   const result=router.update(match,now,estimate)
+   if(result.status==='finished'){
+    if(distance(truth,end)>3)return finish('early')
+    return finish(alternate&&!leg?'missed':'pass')
+   }
+   if(!result.change)continue
+   stats.changes++
+   if(!alternate)return finish('falseReroute')
+   if(leg)return finish('repeated')
+   const {waypoints,from}=result.change
+   assert.equal(waypoints.at(-1),plan.at(-1))
+   const edge=network.edges.find(e=>e.name===from.edge)
+   const i=Math.min(segment,alternate.length-2)
+   if(![alternate[i],alternate[i+1]].every(n=>n===edge.a||n===edge.b))return finish('wrongEdge')
+   path=[truth,...coordinates(waypoints)]
+   offset=now
+   resume=true
+   break
+  }
+  if(!resume)break
+ }
+ return finish(alternate&&!stats.changes?'missed':'timeout')
+}
+
+const rows=profiles.flatMap(([name,options])=>Array.from({length:2000},(_,i)=>journey(i,name,options)))
+assert.equal(rows.length,10000)
+const summary={}
+for(const name of [...profiles.map(([n])=>n),'all']){
+ const group=rows.filter(r=>name==='all'||r.profile===name)
+ const sum=k=>group.reduce((total,r)=>total+r[k],0)
+ const counts={runs:group.length}
+ for(const {outcome} of group)counts[outcome]=(counts[outcome]??0)+1
+ summary[name]={...counts,frames:sum('frames'),liveSamples:sum('live'),rmseM:+Math.sqrt(sum('squared')/sum('live')).toFixed(3)}
+}
+const failures=rows.filter(r=>r.outcome!=='pass').map(({profile,seed,path,outcome})=>[profile,seed,path,outcome])
+const report={summary,columns:['profile','seed','initialWalk','firstFailure'],failures}
+console.table(summary)
+if(process.argv.includes('--write'))writeFileSync(new URL('./lab-results.json',import.meta.url),JSON.stringify(report)+'\n')
+assert.equal(summary.baseline.pass,2000)
