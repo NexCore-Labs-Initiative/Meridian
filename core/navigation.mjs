@@ -1,5 +1,5 @@
 // Consume chronological matcher outputs on a simple path in east/north metres.
-export function createNavigation({points,edges}, nodes, {arrivalRadius=3, gapMs=8000}={}) {
+export function createNavigation({points,edges}, nodes, {arrivalRadius=3, gapMs=8000, landmark}={}) {
   if (!nodes.length || new Set(nodes).size!==nodes.length ||
       !nodes.every(n=>Number.isFinite(points[n]?.x)&&Number.isFinite(points[n]?.y)) ||
       ![arrivalRadius,gapMs].every(n=>Number.isFinite(n)&&n>0)) throw RangeError('Invalid path or settings')
@@ -26,12 +26,20 @@ export function createNavigation({points,edges}, nodes, {arrivalRadius=3, gapMs=
     const a=legs[i-1],b=legs[i]
     const angle=Math.atan2(a.dx*b.dy-a.dy*b.dx,a.dx*b.dx+a.dy*b.dy)
     const junction=open.filter(e=>e.a===b.from||e.b===b.from).length>2
-    if(junction||Math.abs(angle)>Math.PI/3){
-      cues.push({node:b.from,at:b.start,type:Math.abs(angle)<=Math.PI/3?'straight':angle>0?'left':'right'})
+    const type=Math.abs(angle)<=Math.PI/3?'straight':angle>0?'left':'right'
+    if(junction||type!=='straight')cues.push({node:b.from,at:b.start,type})
+    if(landmark){
+      const cue=landmark(a.from,b.from,nodes[i+1],type)
+      // A turn into a courtyard already announces the crossing.
+      const duplicate=cue && cue.action==='straight' && legs[i-2]?.cue?.references
+        .some(ref=>cue.references.some(r=>r.id===ref.id))
+      if(!duplicate)a.cue=cue
     }
   }
+  const announced=new Set()
   let state,clock,progress,lastTime,confirmed,near,away,back,previous
   function reset(){
+    announced.clear()
     state=total?'waiting':'same-zone'
     clock=lastTime=-Infinity
     progress=previous=null
@@ -125,6 +133,13 @@ export function createNavigation({points,edges}, nodes, {arrivalRadius=3, gapMs=
     state='on-route'
     while(cues[confirmed]&&current>=cues[confirmed].at+1.5){
       events.push({...cues[confirmed++]})
+    }
+    // Only a fresh on-path match on the incoming leg can announce a landmark.
+    const metres=leg.start+leg.length-current
+    if(leg.cue && !announced.has(leg) && current>=progress && metres>0 && metres<=10 &&
+       !events.some(e=>e.type==='backtrack') && !(cues[confirmed]?.at<current)){
+      announced.add(leg)
+      events.push({type:'landmark',...leg.cue,metres})
     }
     previous=current
     if(total-current<=radius)return confirmArrival(events)

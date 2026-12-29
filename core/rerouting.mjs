@@ -2,7 +2,7 @@ import routesFrom from '../assets/routing.js'
 import {createNavigation} from './navigation.mjs'
 
 // One session per destination. All geometry is in local metres, time in ms.
-export function createRerouter({points,edges}, initial, {cooldownMs=8000,stepFree=false}={}) {
+export function createRerouter({points,edges}, initial, {cooldownMs=8000,stepFree=false,landmark}={}) {
   if (!Number.isFinite(cooldownMs)||cooldownMs<0) throw RangeError('Invalid cooldown')
   const destination=initial.at(-1)
   const metric=edges.map(e=>{
@@ -14,7 +14,7 @@ export function createRerouter({points,edges}, initial, {cooldownMs=8000,stepFre
   const known=new Set(metric.map(e=>e.name))
   if(known.size!==metric.length)throw Error('Duplicate edge ID')
   const network={points,edges:metric}
-  let nav=createNavigation(network,initial)
+  let nav=createNavigation(network,initial,{landmark})
   let route=[...initial],closed=new Set(),tree,clock=-Infinity,lastFix=-Infinity,lastChange=-Infinity
   let junctionWait=null
   let pending=null,finished=initial.length===1
@@ -82,7 +82,7 @@ export function createRerouter({points,edges}, initial, {cooldownMs=8000,stepFre
     pending=null
     lastChange=now
     route=chosen.nodes
-    nav=createNavigation(network,route)
+    nav=createNavigation(network,route,{landmark})
     const change={reason,from:{edge:edge.name,fraction:match.fraction},
       waypoints:chosen.waypoints,metres:chosen.metres}
     return result('rerouted',nav.update(match,now,estimate),change)

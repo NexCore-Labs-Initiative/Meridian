@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import {writeFileSync} from 'node:fs'
+import {scienceLandmark} from './landmarks.mjs'
+import {readFileSync,writeFileSync} from 'node:fs'
 import pilot from './pilot.mjs'
 import {cases} from './detours.mjs'
 import {fromSketch,createTracker} from './position.mjs'
@@ -7,6 +8,7 @@ import {simulate} from './simulate.mjs'
 import {corridorNetwork} from './matching.mjs'
 import {createRerouter} from './rerouting.mjs'
 
+const checkLandmarks=process.argv.includes('--check-landmarks')
 const points=Object.fromEntries(Object.entries(pilot.points).map(([id,p])=>[id,fromSketch(p,pilot.calibration)]))
 const network={points,edges:pilot.edges}
 const matcherFactory=corridorNetwork(network)
@@ -23,7 +25,7 @@ const coordinates=nodes=>nodes.map(id=>points[id])
 function journey(index,profile,options){
  const seed=10001+index
  const [plan,alternate]=profile==='detour'?cases[index%cases.length]:[pilot.routes[index%pilot.routes.length].nodes]
- const tracker=createTracker(),matcher=matcherFactory(),router=createRerouter(network,plan)
+ const tracker=createTracker(),matcher=matcherFactory(),router=createRerouter(network,plan,checkLandmarks?{landmark:scienceLandmark}:{})
  const end=points[plan.at(-1)]
  const stats={seed,profile,path:(alternate??plan).join('>'),changes:0,frames:0,live:0,squared:0}
  const finish=outcome=>({...stats,outcome})
@@ -82,5 +84,8 @@ for(const name of [...profiles.map(([n])=>n),'all']){
 const failures=rows.filter(r=>r.outcome!=='pass').map(({profile,seed,path,outcome})=>[profile,seed,path,outcome])
 const report={summary,columns:['profile','seed','initialWalk','firstFailure'],failures}
 console.table(summary)
-if(process.argv.includes('--write'))writeFileSync(new URL('./lab-results.json',import.meta.url),JSON.stringify(report)+'\n')
+if(checkLandmarks){
+ assert.deepEqual(report,JSON.parse(readFileSync(new URL('./lab-results.json',import.meta.url),'utf8')))
+ console.log('Landmark replay matches the saved report and all failure rows.')
+}else if(process.argv.includes('--write'))writeFileSync(new URL('./lab-results.json',import.meta.url),JSON.stringify(report)+'\n')
 assert.equal(summary.baseline.pass,2000)

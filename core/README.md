@@ -112,3 +112,7 @@ Run node --test core/*.test.mjs and node core/rerouting-benchmark.mjs from the r
 ## Phase 10.1 · [Virtual Testing Lab](lab-report.md)
 
 Run `node core/lab.mjs` from the repository root using the same Edge and Playwright setup. Add `--write` to regenerate the synthetic failure log.
+
+## Phase 10.3 · [Landmark Intelligence](landmark-report.md)
+
+Run `node core/landmark-benchmark.mjs` for bilingual cue checks and `node core/lab.mjs --check-landmarks` for a read-only comparison against the Phase 10.2 results.
