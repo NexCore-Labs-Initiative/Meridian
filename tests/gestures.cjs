@@ -5,6 +5,32 @@ const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../pa
  const browser=await chromium.launch({channel:'msedge'})
  try{
   for(const mobile of [false,true]){
+  // Exercise the real toolbar after the device compass handler has loaded.
+  for(const name of ['index.html','palm.html']){
+   const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1360,height:850},hasTouch:mobile,isMobile:mobile})
+   await page.goto(file.replace('palm.html',name))
+   const reset=page.locator('#mapCompassReset')
+   assert.equal(await reset.count(),1)
+   assert.equal(await reset.isVisible(),false)
+   const box=await page.locator('#map').boundingBox()
+   await page.mouse.move(box.x+box.width/2,box.y+box.height/2)
+   await page.keyboard.down('Shift')
+   await page.mouse.down()
+   await page.mouse.move(box.x+box.width/2+70,box.y+box.height/2,{steps:5})
+   await page.mouse.up()
+   await page.keyboard.up('Shift')
+   await reset.waitFor({state:'visible',timeout:2500})
+   if(mobile)await reset.tap()
+   else await reset.click()
+   await reset.waitFor({state:'hidden',timeout:2500})
+   await page.waitForFunction(()=>{
+    const plane=document.querySelector('#mapPlane')||document.querySelector('#map svg')
+    const m=new DOMMatrix(getComputedStyle(plane).transform)
+    return m.a>0&&Math.abs(m.b)<1e-6
+   },null,{timeout:2500})
+   console.log(name,mobile?'touch':'mouse','compass passed')
+   await page.close()
+  }
    const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1360,height:850},hasTouch:mobile,isMobile:mobile})
    const errors=[]
    page.on('pageerror',e=>errors.push(e.message))

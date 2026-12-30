@@ -47,7 +47,7 @@ h1,#brand{font:500 30px var(--title);letter-spacing:-.8px;margin:6px 0}
 .float{bottom:var(--gap)}
 .tools{flex-direction:column;gap:0;padding:3px}
 .tools button{width:44px;font-size:23px;padding:0}
-#compass{order:-3;display:grid;place-items:center;min-height:44px}
+#mapCompassReset{order:-3;display:grid;place-items:center;min-height:44px}
 #in{order:-1}
 #fit{border-top:1px solid transparent}
 #fit::after{top:-1px;inset-inline:20%;height:1px}

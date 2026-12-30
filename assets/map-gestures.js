@@ -74,7 +74,7 @@ function rotateOffset(x,y,angle){
 function mapCompass(stop,rotate,setFrame){
  const button=document.createElement('button')
  button.type='button'
- button.id='compass'
+ button.id='mapCompassReset'
  button.hidden=true
  button.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" stroke="currentColor" stroke-opacity=".45" fill="none"/><g><path fill="#ff8079" d="M12 3 16 12 12 11 8 12Z"/><path fill="currentColor" d="M12 21 8 12 12 11 16 12Z"/></g></svg>'
  const needle=button.querySelector('g')
