@@ -38,6 +38,7 @@ async function run(){
   console.log('Browser plans',stats)
   const trip=(from='N2',to='lab17')=>p.evaluate(([from,to])=>{
    $('clear').click()
+   if($('endPrompt').open)$('confirmEnd').click()
    $('start').value=from
    $('end').value=to
    $('end').onchange()
@@ -52,6 +53,16 @@ async function run(){
   assert.match(await p.innerText('#cue'),/على يسارك/)
   await p.tap('#lang')
   assert.equal(await p.evaluate(()=>watches),0)
+  const cue=await p.innerText('#cue')
+  await p.tap('#clear')
+  assert.ok(await p.isVisible('#endPrompt'))
+  await p.tap('#continueTrip')
+  assert.equal(await p.isVisible('#endPrompt'),false)
+  assert.equal(await p.innerText('#cue'),cue)
+  await p.tap('#clear')
+  await p.tap('#confirmEnd')
+  assert.equal(await p.isVisible('#endPrompt'),false)
+  assert.equal(await p.evaluate(()=>navigating),false)
   await trip()
   await p.tap('#locate')
   const saved=await p.evaluate(()=>JSON.stringify(localStorage))
