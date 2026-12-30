@@ -5,7 +5,7 @@ function run(...args){
  console.log('Running node',...args)
  const result=spawnSync(process.execPath,args,{stdio:'inherit'})
  if(result.error)throw result.error
- if(result.status!==0)process.exit(result.status??1)
+ if(result.status!==0)process.exitCode=1
 }
 const suite=process.argv[2]||'all'
 if(!['all','core','browser'].includes(suite))throw Error('Expected core or browser')
