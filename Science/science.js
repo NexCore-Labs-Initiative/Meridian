@@ -185,7 +185,7 @@ function guidance(route,a,b,zone){
    crossings=0
   }else if(pin)steps.push({at:i,icon:'↑',text:L('مرّ بجانب ','Pass ')+landmark})
  }
- steps.push({at:nodes.length-1,icon:'◎',text:nodes.length===1?L('البداية والوجهة في المنطقة نفسها','Start and destination share a zone'):L('نهاية المسار عند ','Route ends at ')+target})
+ steps.push({at:nodes.length-1,icon:'✓',text:nodes.length===1?L('البداية والوجهة في المنطقة نفسها','Start and destination share a zone'):L('وصلت إلى ','You have reached ')+target})
  const distance=route.cost*reference.metresPerPixel
  const minutes=Math.max(1,Math.ceil(distance/1.25/60))
  $('tripStats').textContent=displayDigits(distance?L('حوالي ','Est. ')+Math.max(1,Math.round(distance))+L(' م · ',' m · ')+minutes+L(' د',' min'):L('نفس النقطة','Same point'))
@@ -196,6 +196,7 @@ function guidance(route,a,b,zone){
  $('previewFrom').textContent=L('من ','From ')+list[0].selectedOptions[0].textContent
  $('startNavigation').textContent=L('ابدأ الملاحة','Start navigation')
  function show(animate=false){
+  $('guide').classList.toggle('arrived',navigating&&stepIndex===steps.length-1)
   $('guide').classList.toggle('preview',!navigating)
   $('previewFrom').hidden=$('startNavigation').hidden=navigating
   for(const id of ['stepCount','tripProgress','instructionRow','previousStep','nextStep'])$(id).hidden=!navigating
@@ -207,7 +208,7 @@ function guidance(route,a,b,zone){
   $('cue').textContent=displayDigits(step.text)
   $('previousStep').disabled=!stepIndex
   $('previousStep').hidden=steps.length===1
-  $('nextStep').textContent=next?L('التالي','Next'):L('إنهاء','Finish')
+  $('nextStep').textContent=next?L('التالي','Next'):L('إنهاء الرحلة','End trip')
   const until=next?.at??step.at
   paintRoute(nodes,step.at,until)
   followStep(nodes,step.at,until,animate)
@@ -223,8 +224,7 @@ function guidance(route,a,b,zone){
  $('previousStep').onclick=()=>{if(stepIndex){stepIndex--;show(true)}}
  $('nextStep').onclick=()=>{
   if(stepIndex<steps.length-1){stepIndex++;show(true);return}
-  list[1].value=''
-  list[1].onchange()
+  $('clear').click()
  }
  if(!navigating)paintRoute(nodes)
  show()
