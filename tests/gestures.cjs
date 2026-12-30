@@ -70,7 +70,9 @@ const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../pa
      await client.send('Input.dispatchTouchEvent',{type,touchPoints:offset===null?[]:[{x:164,y:y+offset}]})
     }
     await page.waitForSelector('#panel[data-size=full]')
+    await page.locator('#panel').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
     await page.tap('#sheet')
+    await page.waitForSelector('#panel[data-size=medium]',{timeout:5000})
     assert.equal(await page.getAttribute('#panel','data-size'),'medium')
    }
    assert.deepEqual(errors,[])
