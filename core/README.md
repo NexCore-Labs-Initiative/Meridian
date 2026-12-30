@@ -1,8 +1,8 @@
 # Meridian Core · Simulation and position processing
 
-محرك تجريبي مستقل لا يغيّر واجهة مريديان أو التتبّع المباشر. النتائج من بيانات افتراضية فقط. لا تعتمد عليها لتقدير دقة الهاتف داخل الكلية.
+تستخدم الخريطة الآن محركات التخطيط والمعالم والتتبّع محليًا. نتائج المحاكاة لا تقيس دقة الهاتف داخل الكلية.
 
-The app does not import these modules. The benchmark opens a fresh local Edge session, reads the existing route graph and provisional scale, and generates synthetic fixes in memory. It does not start device sensors or write field data.
+The [browser adapter](live.mjs) connects the pilot to Core. See the [integration notes](../docs/phase11/integration.md) for build and rollout details. The benchmark opens a fresh local Edge session, reads the existing route graph and provisional scale, and generates synthetic fixes in memory. It does not start device sensors or write field data.
 
 ## Reproduce
 
@@ -73,7 +73,7 @@ Disrupted walks include 5,000 missing frames and 6,183 ambiguous frames. Simulat
 
 ## Navigation intelligence
 
-[Navigation](navigation.mjs) is a simulation-only state machine. No live marker or UI integration. Build one instance per simple route using the same open edges as the matcher and ordered node IDs. Rebuild it after changing the planned route or graph. Coordinates are east/north metres and timestamps are milliseconds.
+[Navigation](navigation.mjs) tracks progress for simulated and live routes. Build one instance per simple route using the same open edges as the matcher and ordered node IDs. Rebuild it after changing the planned route or graph. Coordinates are east/north metres and timestamps are milliseconds.
 
 ```js
 const nav = createNavigation(network, route.nodes)
@@ -91,7 +91,7 @@ Run `node core/navigation-benchmark.mjs` with the same setup as the matching ben
 
 ## Smart rerouting
 
-[The rerouter](rerouting.mjs) wraps navigation in a simulation-only session. It does not change the live application. Use the same undirected local-metre graph for tracking and routing. Initial nodes must form a simple open route. Step-free mode requires explicitly certified links throughout.
+[The rerouter](rerouting.mjs) wraps navigation in a per-trip session. Use the same undirected local-metre graph for tracking and routing. Initial nodes must form a simple open route. Step-free mode requires explicitly certified links throughout.
 
 ```js
 const session = createRerouter(network, plannedNodes)

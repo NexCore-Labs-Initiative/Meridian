@@ -198,7 +198,7 @@ function guidance(route,a,b,zone){
   const cross=(x-x0)*(y1-y)-(y-y0)*(x1-x)
   const landmark=pin?nameOf(pin)+' · '+pin.code:''
   const cue=liveCore&&MeridianLive.scienceLandmark(nodes[i-1],k,nodes[i+1],cross>0?'right':cross<0?'left':'straight')
-  if(cue&&(cross||pin)){
+  if(cue&&(cross||pin||k==='hall')){
    steps.push({at:i,icon:cross>0?'↱':cross<0?'↰':'↑',text:L(cue.ar,cue.en)})
    if(cross)crossings=0
   }else if(cross){

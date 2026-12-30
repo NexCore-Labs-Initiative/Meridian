@@ -26,9 +26,9 @@ export function connect(graph,reference,drawing){
   })
  }
  function select(id,shortest){
-  if(id!==key){
+  if(id!==key||(!engine&&shortest)){
+   if(id!==key)manual=false
    key=id
-   manual=false
    route=engine=null
    if(shortest){
     engine=createRerouter(network,shortest.nodes,{quality:true,landmark:scienceLandmark})
@@ -43,14 +43,17 @@ export function connect(graph,reference,drawing){
   match.reset()
   stamp=-Infinity
   const restore=!!route?.origin
-  key=engine=route=null
+  engine=route=null
   return restore
  }
  function observe(fix,now,navigating){
   const sample=plane.fromFix(fix)
   if(sample.timestamp<=stamp)return {ignored:true}
   const estimate=tracker.update(sample,now)
-  if(!estimate.accepted)return {rejected:true}
+  if(!estimate.accepted){
+   if(navigating&&!manual)engine?.update(null,now)
+   return {rejected:true}
+  }
   stamp=sample.timestamp
   const {x,y}=estimate.point
   const result={px:reference.x+x/scale,py:reference.y-y/scale}
@@ -61,7 +64,11 @@ export function connect(graph,reference,drawing){
    result.point=a.map((v,i)=>v+(b[i]-v)*matched.fraction)
   }
   // Never infer motion from compass orientation or advance on an uncertain fix.
-  if(!engine||manual||!navigating||sample.accuracy>5||now-stamp>=8000)return result
+  if(!engine||manual||!navigating)return result
+  if(sample.accuracy>5||now-stamp>=8000){
+   engine.update(null,now)
+   return result
+  }
   const {navigation,change}=engine.update(matched,now,estimate)
   if(change){
    // Clip the first segment to the matched position, preserving the confirmed

@@ -74,6 +74,7 @@ async function run(){
   p.on('pageerror',e=>errors.push(e.message))
   const response=await p.goto(base+'?place=lab17')
   assert.ok(response.fromServiceWorker())
+  assert.ok(await p.evaluate(()=>!!liveCore))
   await p.waitForSelector('#fromHere')
   if(!process.env.SCIENCE_URL)await p.waitForFunction(async()=> (await caches.keys()).includes('meridian-science-second')&&!(await caches.keys()).includes('meridian-science-test'))
   assert.equal(await p.inputValue('#end'),'lab17')

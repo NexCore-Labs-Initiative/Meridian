@@ -55,11 +55,15 @@ Open **Layers → Privacy Center** to inspect location and camera permissions wh
 
 ## Live location
 
-Tracking is opt-in. A blue dot represents the latest device estimate and a muted marker with a dashed ring represents the last known position. The accuracy halo is illustrative on the schematic. No fix for 20 seconds, an unusable reading or loss of visibility marks the fix stale. The watch pauses in the background and restarts on return. Stop or close the trip to clear it. No journey history is persisted. The direction cone uses absolute compass data when available or the direction of travel from a moving device. A confirmed scan identifies the starting zone separately. A GPS reading does not determine an indoor floor, snap to a corridor or advance instructions.
+Tracking is opt-in. A blue dot represents the latest device estimate and a muted marker with a dashed ring represents the last known position. The accuracy halo is illustrative on the schematic. No fix for 20 seconds, an unusable reading or loss of visibility marks the fix stale. The watch pauses in the background and restarts on return. Stop or close the trip to clear it. No journey history is persisted. The direction cone uses absolute compass data when available or the direction of travel from a moving device. A confirmed scan identifies the starting zone separately. The pilot cannot determine your floor.
+
+During navigation, a recent fix with reported accuracy of 5 m or better can advance guidance. A clear corridor match within 3 m places the marker on the drawing. Repeated evidence of a deviation can redraw the remaining route from the matched point. Next or Previous takes manual control for this trip. Stopping location restores the selected endpoints and removes any temporary detour.
+
+مع تشغيل الموقع وبدء الملاحة، تساعد القراءات الموثوقة في تحديث الخطوات وإعادة حساب المسار عند تكرار الانحراف. استخدم «السابق» أو «التالي» للتحكم يدويًا. إيقاف الموقع يحذف نقطة التحويل المؤقتة ويعيد المسار بين النقطتين المختارتين.
 
 ## Calibration and limits
 
-The north-up sketch uses an estimated centre and scale from the reference view. No entrance has been surveyed. A fix outside the sketch or worse than 35 m is rejected. A provisional suggestion needs accuracy within 20 m, a door within 40 m and a gap to the second door exceeding twice the reported accuracy plus 10 m. These heuristics cannot compensate for unverified map alignment. Nearby distances are straight-line estimates to corridor points. Routes start at the confirmed point, not at the GPS dot. Tracking runs only while the page is visible. No Google Maps key is required.
+The north-up sketch uses an estimated centre and scale from the reference view. No entrance has been surveyed. A fix outside the sketch or worse than 20 m with Core enabled is rejected. A provisional suggestion needs accuracy within 20 m, a door within 40 m and a gap to the second door exceeding twice the reported accuracy plus 10 m. These heuristics cannot compensate for unverified map alignment. Nearby distances are straight-line estimates to corridor points. The initial route starts at the confirmed point. Tracking runs only while the page is visible. No Google Maps key is required.
 
 Run **node Science/test.cjs** from the repository root with Playwright and Edge installed. Tests use synthetic positions and generated signs. Verify reference points and real signage on site before relying on any results. The annotated reference photo remains local and is excluded from this repository.
 

@@ -17,7 +17,7 @@ Search for a destination in either language, save it as a favorite and review on
 - A shared link includes the destination only. The recipient chooses where to start.
 - Install Meridian from **Layers** where supported. Once **Map ready offline** appears, you can search and plan routes without a connection.
 
-**Current focus** — The next step is to verify map alignment, landmarks and routes on site. The pilot guides you to approximate zones. Door locations are unverified. Steps advance manually and the route does not automatically change as you move. Do not rely on it for emergencies.
+**Current focus** — The next step is to verify map alignment, landmarks and routes on site. The pilot guides you to approximate zones. Door locations are unverified. With location enabled and reliable fixes, navigation can advance steps and reroute. Use Next or Previous to take manual control. Do not rely on it for emergencies.
 
 ## مريديان
 
@@ -34,7 +34,7 @@ Search for a destination in either language, save it as a favorite and review on
 - رابط المشاركة يحدّد الوجهة فقط، وكل شخص يختار نقطة بدايته.
 - تقدر تثبّت مريديان من **الطبقات** إذا كان جهازك يدعم التثبيت. انتظر ظهور **الخريطة جاهزة بدون إنترنت** قبل فصل الاتصال.
 
-**تركيزنا الحالي** هو التحقق ميدانيًا من دقة المخطط والمعالم والمسارات. تنتهي الرحلة في النسخة التجريبية عند منطقة تقريبية، ومواقع الأبواب ما زالت غير مؤكدة. تنتقل بين الخطوات يدويًا، ولا يتغيّر المسار تلقائيًا مع حركتك. لا تعتمد عليه في الطوارئ.
+**تركيزنا الحالي** هو التحقق ميدانيًا من دقة المخطط والمعالم والمسارات. تنتهي الرحلة في النسخة التجريبية عند منطقة تقريبية، ومواقع الأبواب ما زالت غير مؤكدة. عند تشغيل الموقع وتوفّر قراءات موثوقة، يمكن للملاحة تقديم الخطوات وتعديل المسار تلقائيًا. اضغط «التالي» أو «السابق» للتحكم يدويًا. لا تعتمد عليه في الطوارئ.
 
 ---
 
