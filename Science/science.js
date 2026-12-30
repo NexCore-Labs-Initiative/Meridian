@@ -186,9 +186,14 @@ function guidance(route,a,b,zone){
   }else if(pin)steps.push({at:i,icon:'↑',text:L('مرّ بجانب ','Pass ')+landmark})
  }
  steps.push({at:nodes.length-1,icon:'✓',text:nodes.length===1?L('البداية والوجهة في المنطقة نفسها','Start and destination share a zone'):L('وصلت إلى ','You have reached ')+target})
- const distance=route.cost*reference.metresPerPixel
- const minutes=Math.max(1,Math.ceil(distance/1.25/60))
- $('tripStats').textContent=displayDigits(distance?L('حوالي ','Est. ')+Math.max(1,Math.round(distance))+L(' م · ',' m · ')+minutes+L(' د',' min'):L('نفس النقطة','Same point'))
+ function tripEstimate(at){
+  const distance=links.slice(at).reduce((sum,edge)=>sum+edge.cost,0)*reference.metresPerPixel
+  if(!distance)return navigating?L('المتبقي 0 م · 0 د','0 m · 0 min left'):L('نفس النقطة','Same point')
+  const seconds=Math.ceil(distance/1.25)
+  const time=navigating&&seconds<60?seconds+L(' ث',' sec'):Math.ceil(seconds/60)+L(' د',' min')
+  const stats=Math.max(1,Math.round(distance))+L(' م · ',' m · ')+time
+  return navigating?L('المتبقي '+stats,stats+' left'):L('حوالي ','Est. ')+stats
+ }
  $('routeNote').textContent=[links.includes(stepEdge)?L('درجة عند الوصلة الغربية','Step at west passage'):'',[a,b].some(p=>fieldPlaces[p.code])?L('مواقع المداخل تقريبية.','Entrance locations are approximate.'):'',labOptions.has(list[0].value)?L('المسار بين المناطق، ومواقع أبواب المختبرات غير مؤكّدة.','Lab doors unverified. Route uses lab zones.'):lab?L('ينتهي المسار عند المنطقة فقط. موقع باب المختبر غير مؤكّد.','Zone only. Lab door unverified.'):''].filter(Boolean).join(' · ')
  $('previousStep').textContent=L('السابق','Previous')
  $('tripProgress').ariaLabel=L('خطوات المسار','Route steps')
@@ -200,6 +205,7 @@ function guidance(route,a,b,zone){
   $('guide').classList.toggle('preview',!navigating)
   $('previewFrom').hidden=$('startNavigation').hidden=navigating
   for(const id of ['stepCount','tripProgress','instructionRow','previousStep','nextStep'])$(id).hidden=!navigating
+  $('tripStats').textContent=displayDigits(tripEstimate(navigating?steps[stepIndex].at:0))
   if(!navigating)return
   const step=steps[stepIndex],next=steps[stepIndex+1]
   $('stepCount').textContent=displayDigits((stepIndex+1)+' / '+steps.length)
