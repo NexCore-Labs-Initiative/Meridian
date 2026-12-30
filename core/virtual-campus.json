@@ -1,0 +1,33 @@
+{
+  "files": [
+    "virtual-A.json",
+    "virtual-B.json",
+    "virtual-C.json"
+  ],
+  "connectors": [
+    {
+      "id": "AB",
+      "from": "A:E",
+      "to": "B:W",
+      "stepFree": false
+    },
+    {
+      "id": "AB-north",
+      "from": "A:NE",
+      "to": "B:NW",
+      "stepFree": true
+    },
+    {
+      "id": "BC",
+      "from": "B:E",
+      "to": "C:W",
+      "stepFree": false
+    },
+    {
+      "id": "BC-north",
+      "from": "B:NE",
+      "to": "C:NW",
+      "stepFree": true
+    }
+  ]
+}

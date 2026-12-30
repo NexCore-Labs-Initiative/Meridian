@@ -128,3 +128,7 @@ Use `node core/lab.mjs --quality` for fusion with optional route ranking and `no
 ## Phase 10.6 · [Map Validation Engine](validation-report.md)
 
 Run `node core/validate-pilot.mjs` for the ground-floor audit and `node core/validation-benchmark.mjs` for isolated link and place removal tests. Use `node core/lab.mjs --quality --verify` to check the saved replay.
+
+## Phase 10.7 · [Multi-building routing](campus-report.md)
+
+Run `node core/campus-benchmark.mjs` for the fictional campus and `node core/lab.mjs --campus` for the 10,000-trip Science compatibility check.

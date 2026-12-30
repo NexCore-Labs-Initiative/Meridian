@@ -10,13 +10,27 @@ import {createRerouter} from './rerouting.mjs'
 
 import {createFusionTracker} from './fusion.mjs'
 import {simulatedMotion} from './motion-sim.mjs'
-const quality=process.argv.includes('--quality')
+import {createCampus} from './campus.mjs'
+const campus=process.argv.includes('--campus')?
+ createCampus([{id:'SCI',origin:[0,0],map:pilot,landmark:scienceLandmark}]):null
+const qualify=node=>campus?'SCI:'+node:node
+// Compare local labels to the saved single-building report only after checking scope.
+function localLabel(node){
+ if(!campus)return node
+ const [building,id]=node.split(':')
+ assert.equal(building,'SCI')
+ return id
+}
+const quality=!!campus||process.argv.includes('--quality')
 const fusion=quality||process.argv.includes('--fusion')
 const holdout=process.argv.includes('--holdout')
 const checkLandmarks=fusion||process.argv.includes('--check-landmarks')
 let missing=0,predicted=0,gapSquared=0
-const points=Object.fromEntries(Object.entries(pilot.points).map(([id,p])=>[id,fromSketch(p,pilot.calibration)]))
-const network={points,edges:pilot.edges}
+const network=campus?.network??{
+ points:Object.fromEntries(Object.entries(pilot.points).map(([id,p])=>[id,fromSketch(p,pilot.calibration)])),
+ edges:pilot.edges
+}
+const {points}=network
 const matcherFactory=corridorNetwork(network)
 const gap=Object.fromEntries(Array.from({length:12},(_,i)=>[i+6,{drop:true}]))
 const profiles=[
@@ -30,14 +44,15 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const coordinates=nodes=>nodes.map(id=>points[id])
 function journey(index,profile,options){
  const seed=(holdout?30001:10001)+index
- const [original,alternate]=profile==='detour'?cases[index%cases.length]:[pilot.routes[index%pilot.routes.length].nodes]
+ const [base,detour]=profile==='detour'?cases[index%cases.length]:[pilot.routes[index%pilot.routes.length].nodes]
+ const original=base.map(qualify),alternate=detour?.map(qualify)
  const motion=fusion?simulatedMotion(seed):null
- const tracker=fusion?createFusionTracker():createTracker(),matcher=matcherFactory(),router=createRerouter(network,original,checkLandmarks?{landmark:scienceLandmark,quality}:{})
+ const tracker=fusion?createFusionTracker():createTracker(),matcher=matcherFactory(),router=createRerouter(network,original,checkLandmarks?{landmark:campus?.landmark??scienceLandmark,quality}:{})
  const plan=router.initialPlan?.nodes??original
  // Preserve the planted wrong turns in both arms.
  if(alternate)assert.deepEqual(plan,original)
  const end=points[plan.at(-1)]
- const stats={seed,profile,path:(alternate??plan).join('>'),changes:0,frames:0,live:0,squared:0}
+ const stats={seed,profile,path:(alternate??plan).map(localLabel).join('>'),changes:0,frames:0,live:0,squared:0}
  const finish=outcome=>({...stats,outcome})
  let path=coordinates(alternate??plan),offset=0
  // Keep tracker state across the wrong turn. Never move the walker to a GPS fix.
@@ -105,7 +120,7 @@ console.log(gapStats)
 if(fusion||holdout){
  const file=quality?(holdout?'quality-holdout':'quality-results'):holdout?(fusion?'fusion-holdout':'control-holdout'):'fusion-results'
  const url=new URL('./'+file+'.json',import.meta.url)
- if(process.argv.includes('--verify')){
+ if(campus||process.argv.includes('--verify')){
   assert.deepEqual({...report,gapStats},JSON.parse(readFileSync(url,'utf8')))
   console.log('Matched saved summary, gap statistics and all failure rows: '+file)
  }else if(process.argv.includes('--write'))writeFileSync(url,JSON.stringify({...report,gapStats})+'\n')

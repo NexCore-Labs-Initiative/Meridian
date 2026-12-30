@@ -1,0 +1,56 @@
+{
+  "counts": {
+    "orderedPairs": 324,
+    "sameBuilding": 108,
+    "betweenBuildings": 216,
+    "stepFree": 324
+  },
+  "closures": [
+    {
+      "name": ":AB",
+      "checked": 30
+    },
+    {
+      "name": ":AB-north",
+      "checked": 30
+    },
+    {
+      "name": ":BC",
+      "checked": 30
+    },
+    {
+      "name": ":BC-north",
+      "checked": 30
+    }
+  ],
+  "profiles": [
+    {
+      "noise": 0,
+      "runs": 300,
+      "localPass": 60,
+      "crossPass": 240,
+      "early": 0,
+      "timeout": 0,
+      "offRouteTrips": 0
+    },
+    {
+      "noise": 4,
+      "runs": 300,
+      "localPass": 60,
+      "crossPass": 240,
+      "early": 0,
+      "timeout": 0,
+      "offRouteTrips": 0
+    },
+    {
+      "noise": 8,
+      "runs": 300,
+      "localPass": 60,
+      "crossPass": 240,
+      "early": 0,
+      "timeout": 0,
+      "offRouteTrips": 0
+    }
+  ],
+  "failures": []
+}

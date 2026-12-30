@@ -1,0 +1,146 @@
+{
+  "id": "A",
+  "origin": [
+    0,
+    0
+  ],
+  "map": {
+    "calibration": {
+      "x": 0,
+      "y": 0,
+      "a": 1,
+      "b": 0
+    },
+    "points": {
+      "w": [
+        0,
+        0
+      ],
+      "j": [
+        16,
+        0
+      ],
+      "e": [
+        32,
+        0
+      ],
+      "n": [
+        16,
+        -16
+      ],
+      "v": [
+        0,
+        -16
+      ],
+      "t": [
+        32,
+        -16
+      ],
+      "r1": [
+        16,
+        -32
+      ],
+      "r2": [
+        16,
+        16
+      ]
+    },
+    "edges": [
+      {
+        "name": "w-j",
+        "a": "w",
+        "b": "j",
+        "cost": 16,
+        "horizontal": 16,
+        "open": true,
+        "stepFree": true
+      },
+      {
+        "name": "j-e",
+        "a": "j",
+        "b": "e",
+        "cost": 16,
+        "horizontal": 16,
+        "open": true,
+        "stepFree": true
+      },
+      {
+        "name": "j-n",
+        "a": "j",
+        "b": "n",
+        "cost": 16,
+        "horizontal": 16,
+        "open": true,
+        "stepFree": true
+      },
+      {
+        "name": "v-n",
+        "a": "v",
+        "b": "n",
+        "cost": 16,
+        "horizontal": 16,
+        "open": true,
+        "stepFree": true
+      },
+      {
+        "name": "n-t",
+        "a": "n",
+        "b": "t",
+        "cost": 16,
+        "horizontal": 16,
+        "open": true,
+        "stepFree": true
+      },
+      {
+        "name": "n-r1",
+        "a": "n",
+        "b": "r1",
+        "cost": 16,
+        "horizontal": 16,
+        "open": true,
+        "stepFree": true
+      },
+      {
+        "name": "j-r2",
+        "a": "j",
+        "b": "r2",
+        "cost": 16,
+        "horizontal": 16,
+        "open": true,
+        "stepFree": true
+      }
+    ],
+    "places": [
+      {
+        "code": "W",
+        "type": "door",
+        "node": "w"
+      },
+      {
+        "code": "E",
+        "type": "door",
+        "node": "e"
+      },
+      {
+        "code": "NW",
+        "type": "door",
+        "node": "v"
+      },
+      {
+        "code": "NE",
+        "type": "door",
+        "node": "t"
+      },
+      {
+        "code": "101",
+        "type": "room",
+        "node": "r1"
+      },
+      {
+        "code": "102",
+        "type": "room",
+        "node": "r2"
+      }
+    ]
+  }
+}
