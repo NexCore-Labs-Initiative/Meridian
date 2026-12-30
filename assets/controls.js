@@ -6,7 +6,15 @@ function mapControls(map, selectRoom) {
   let scale = overview(), x = 0, y = 0, frame = 0, target = scale
   let angle=0
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
+  const updateCompass=mapCompass(stop,next=>{
+    const offset=rotateOffset(x,y,next-angle)
+    x=offset.x
+    y=offset.y
+    angle=next
+    render()
+  },id=>frame=id)
   function render() {
+    updateCompass(angle)
     const w = map.clientWidth, h = map.clientHeight
     // Allow a little travel at fit, but keep part of the actual drawing visible.
     const unit = Math.min(w/880, h/630)

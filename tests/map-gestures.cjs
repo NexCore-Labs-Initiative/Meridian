@@ -14,6 +14,11 @@ const map={
  addEventListener:(name,handler)=>handlers[name]=handler
 }
 let picks=0
+const compass={querySelector:()=>({setAttribute(){}})}
+context.document={createElement:()=>compass,querySelector:()=>({prepend(){}}),documentElement:{lang:'en'},addEventListener(){}}
+context.performance={now:()=>0}
+let tick
+context.requestAnimationFrame=fn=>{tick=fn;return 1}
 const controls=context.mapControls(map,()=>picks++)
 function pointer(name,id,x,y,shiftKey=false){
  handlers['pointer'+name]({type:'pointer'+name,button:0,pointerId:id,clientX:440+x,clientY:315+y,shiftKey,
@@ -41,7 +46,31 @@ assert.equal(picks,0)
 pointer('down',1,0,0)
 pointer('up',1,0,0)
 assert.equal(picks,1)
+assert.equal(compass.hidden,false)
+compass.onclick()
+tick(170)
+const mid=Math.PI/8
+verify(20*Math.cos(mid)+40*Math.sin(mid),20*Math.sin(mid)-40*Math.cos(mid),mid,2)
+assert.equal(compass.hidden,false)
+tick(340)
+verify(20,-40,0,2)
+assert.equal(compass.hidden,true)
 console.log('Pinch, twist, pan, Shift rotation and tap passed')
+
+context.matchMedia=()=>({matches:true})
+context.document.documentElement.lang='ar'
+let result,frame
+const update=context.mapCompass(()=>{},a=>{result=a;update(a)},id=>frame=id)
+update(4*Math.PI)
+assert.equal(compass.hidden,true)
+update(-4.5*Math.PI)
+assert.equal(compass.hidden,false)
+assert.match(compass.ariaLabel,/اتجاه/)
+compass.onclick()
+assert.equal(Math.abs(result),0)
+assert.equal(frame,0)
+assert.equal(compass.hidden,true)
+console.log('Compass reset, full turns, Arabic and reduced motion passed')
 
 // The Science SVG stores a map-space centre instead of screen-space offsets.
 const science=fs.readFileSync(path.join(__dirname,'../Science/science.js'),'utf8')

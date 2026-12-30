@@ -69,3 +69,34 @@ function rotateOffset(x,y,angle){
  const c=Math.cos(angle),s=Math.sin(angle)
  return {x:x*c-y*s,y:x*s+y*c}
 }
+
+// The needle tracks the plan's original orientation, not geographic north.
+function mapCompass(stop,rotate,setFrame){
+ const button=document.createElement('button')
+ button.type='button'
+ button.id='compass'
+ button.hidden=true
+ button.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" stroke="currentColor" stroke-opacity=".45" fill="none"/><g><path fill="#ff8079" d="M12 3 16 12 12 11 8 12Z"/><path fill="currentColor" d="M12 21 8 12 12 11 16 12Z"/></g></svg>'
+ const needle=button.querySelector('g')
+ document.querySelector('.tools').prepend(button)
+ const label=()=>button.ariaLabel=document.documentElement.lang==='ar'?'استعادة اتجاه الخريطة الأصلي':'Reset map orientation'
+ label()
+ document.addEventListener('meridian:language',label)
+ let heading=0
+ button.onclick=()=>{
+  stop()
+  const initial=heading,start=performance.now()
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  function tick(now){
+   const t=reduced?1:Math.min(1,Math.max(0,(now-start)/340))
+   rotate(initial*(1-t)**3)
+   setFrame(t<1?requestAnimationFrame(tick):0)
+  }
+  tick(start)
+ }
+ return angle=>{
+  heading=Math.atan2(Math.sin(angle),Math.cos(angle))
+  button.hidden=Math.abs(heading)<1e-6
+  if(!button.hidden)needle.setAttribute('transform','rotate('+heading*180/Math.PI+' 12 12)')
+ }
+}

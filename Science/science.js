@@ -270,7 +270,9 @@ $('clear').onclick=()=>{
 }
 const svg=$('plan')
 let zoom=1,cx=522.5,cy=264.5,rotation=0
+const updateCompass=mapCompass(stopZoom,a=>{rotation=a;view(zoom)},id=>zoomFrame=id)
 function view(z){
+ updateCompass(rotation)
  zoom=Math.max(.65,Math.min(6,z))
  const w=1045/zoom,h=529/zoom
  // Pan in map coordinates even when the screen axes have turned.
