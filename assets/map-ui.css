@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-body{margin:0;background:#101216;color:var(--paper);font:500 15px Figtree,sans-serif;overflow:hidden;--gap:20px;--width:352px}
+body{margin:0;background:#101216;color:var(--paper);font:500 15px var(--ui-font,Figtree),sans-serif;overflow:hidden;--gap:20px;--width:352px}
 button,input,select{font:inherit;color:inherit;background:none;border:none;min-width:0}
 button,select{cursor:pointer}
 button{min-height:40px;padding:0 14px;border-radius:12px}

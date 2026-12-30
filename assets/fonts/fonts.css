@@ -34,3 +34,28 @@
   src: url(display.ttf) format('truetype');
 }
 
+
+/* Installed fonts only. https://font.thmanyah.com/licenses */
+@font-face {
+  font-family: 'Meridian Arabic';
+  font-weight: 400;
+  src: local('thmanyah Sans Regular'), local('thmanyahSans-Regular');
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Meridian Arabic';
+  font-weight: 500;
+  src: local('thmanyah Sans Medium'), local('thmanyahSans-Medium');
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Meridian Arabic';
+  font-weight: 700;
+  src: local('thmanyah Sans Bold'), local('thmanyahSans-Bold');
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+:root:lang(ar) body {
+  --ui-font: 'Meridian Arabic', 'thmanyah Sans', Figtree;
+  --mono: 'Meridian Arabic', 'thmanyah Sans', 'IBM Plex Mono', monospace;
+  --title: 'Meridian Arabic', 'thmanyah Sans', Newsreader, sans-serif;
+}

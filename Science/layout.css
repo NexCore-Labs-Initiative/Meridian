@@ -22,7 +22,7 @@
 #nearby small{display:block;margin:5px 0}
 #location{border-bottom:1px solid var(--line);padding-bottom:10px}
 #results button{display:flex;justify-content:space-between;align-items:center}
-#results small{font-family:Figtree,sans-serif}
+#results small{font-family:var(--ui-font,Figtree),sans-serif}
 @media(max-width:720px){
  #drawing .number{font-size:20px}
  #drawing .minor,#drawing .landmark{font-size:15px}
@@ -123,7 +123,7 @@
 #routeLine{stroke:#c5ccd4;stroke-width:4;vector-effect:non-scaling-stroke}
 @media(max-width:360px){#brand{font-size:17px}.tools button{width:42px}}
 
-#results button{font:500 15px Figtree,sans-serif;min-height:46px;gap:10px}
+#results button{font:500 15px var(--ui-font,Figtree),sans-serif;min-height:46px;gap:10px}
 #results bdi{font:14px var(--mono);color:var(--muted)}
 #starts{display:flex;gap:8px;margin:6px 0 12px}
 #starts button{min-height:44px;font-size:14px;padding:0 10px}
@@ -135,7 +135,7 @@
 #location #scanNearby,#location #useDoor{min-height:44px}
 #code{overflow-wrap:anywhere;font-size:clamp(18px,5vw,24px)}
 
-#code[dir=auto]:lang(ar){font-family:Figtree,sans-serif}
+#code[dir=auto]:lang(ar){font-family:var(--ui-font,Figtree),sans-serif}
 
 /* Route card */
 #guide{padding:6px 0 12px;border-bottom:1px solid var(--line);margin-bottom:10px}
@@ -157,7 +157,7 @@
 #routeNote{font-size:13px;color:#c1c0bb;margin-bottom:10px}
 .tripRow button{flex:1;min-height:44px;border:1px solid var(--edge)}
 #previewFrom{font-size:14px;margin:2px 0 8px}
-#guide.preview #tripStats{font:600 17px/1.5 Figtree,sans-serif;color:var(--paper);margin-bottom:10px}
+#guide.preview #tripStats{font:600 17px/1.5 var(--ui-font,Figtree),sans-serif;color:var(--paper);margin-bottom:10px}
 #startNavigation,#nextStep{background:var(--accent);color:#101216}
 #routeOverlay polyline{
  fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke
@@ -256,7 +256,7 @@
 .privacyHead,.privacyRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .privacyHead{position:sticky;top:0;background:#171a20;z-index:1;padding:10px 0 4px}
 #privacy h2{font:500 28px var(--title);margin:0;letter-spacing:-.5px}
-#privacy h2:lang(ar){font:600 21px Figtree,sans-serif}
+#privacy h2:lang(ar){font:600 21px var(--ui-font,Figtree),sans-serif}
 #privacy h3{font-size:15px;margin:16px 0 8px}
 #privacy p,#privacy small{font-size:14px;line-height:1.5;color:#c5ccd4;margin:4px 0}
 #privacy button{min-height:44px;padding:0 10px;font-size:14px}
@@ -271,7 +271,7 @@
 #privacy #privacyStatus:empty{display:none}
 #privacy small{text-align:end}
 
-#drawing .field-label{font:12px Figtree,sans-serif;fill:var(--paper)}
+#drawing .field-label{font:12px var(--ui-font,Figtree),sans-serif;fill:var(--paper)}
 
 #controls .pointField{
  display:flex;align-items:center;justify-content:space-between;text-align:start;

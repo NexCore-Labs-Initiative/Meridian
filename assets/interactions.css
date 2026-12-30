@@ -45,7 +45,7 @@ nav .preview-floor{outline:2px dashed #a6d4ff;outline-offset:-2px}
  width:max-content;max-width:min(280px,100vw - 16px);padding:6px 11px;
  background:#20242b;color:var(--paper);border:1px solid #ffffff29;
  border-radius:9px;box-shadow:0 4px 14px #0005;
- font:500 14px/1.5 Figtree,sans-serif;text-align:center
+ font:500 14px/1.5 var(--ui-font,Figtree),sans-serif;text-align:center
 }
 @media(prefers-reduced-motion:no-preference){
  #mapTooltip{animation:tooltip-in .12s ease-out}
@@ -98,7 +98,7 @@ form input:placeholder-shown + #clearSearch{display:none}
 :is(#results,#pointResults) .searchGroup h3{display:flex;align-items:center;margin:0}
 :is(#results,#pointResults) .groupToggle{
  display:flex;align-items:center;justify-content:space-between;flex:1;
- font:600 15px/1.5 Figtree,sans-serif;color:var(--paper);min-height:46px
+ font:600 15px/1.5 var(--ui-font,Figtree),sans-serif;color:var(--paper);min-height:46px
 }
 .groupToggle::after{
  content:"";width:7px;height:7px;margin-inline:5px;border:solid var(--muted);
