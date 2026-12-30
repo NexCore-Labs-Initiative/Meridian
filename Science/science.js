@@ -308,8 +308,16 @@ function frameSelection(){
  if(!pin)return overview(true)
  const b=pin.getBBox()
  const unit=Math.min(after.width/1045,after.height/529)
- const target=Math.min(2.15,after.width/unit/(b.width+90),after.height/unit/(b.height+90))
- easeZoom(target,null,[b.x+b.width/2,b.y+b.height/2])
+ // Frame the selection with the entrance labels inside the unobstructed map.
+ const doors=[...svg.querySelectorAll('.pin[data-code] text')]
+  .filter(el=>find(el.parentElement.dataset.code)?.type==='door')
+ const xs=doors.map(el=>el.x.baseVal[0].value)
+ const ys=doors.map(el=>el.y.baseVal[0].value-5)
+ const left=Math.min(b.x,...xs),right=Math.max(b.x+b.width,...xs)
+ const top=Math.min(b.y,...ys),bottom=Math.max(b.y+b.height,...ys)
+ if(!unit)return overview(true)
+ const target=Math.min(2.15,(after.width-32)/unit/(right-left),(after.height-36)/unit/(bottom-top))
+ easeZoom(target,null,[(left+right)/2,(top+bottom)/2])
 }
 let zoomFrame,zoomGoal,panelShift
 function stopZoom(){

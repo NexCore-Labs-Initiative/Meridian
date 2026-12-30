@@ -171,7 +171,9 @@ function bindUI(){
  $('fromSign').onclick=()=>$('scan').click()
  $('lookup').onkeydown=e=>{
   if(!['ArrowDown','ArrowUp'].includes(e.key))return
-  const buttons=[...$('results').querySelectorAll('button:not(#clearRecent)')].filter(btn=>!btn.closest('[inert]'))
+  const visible=[...$('results').querySelectorAll('button:not(#clearRecent)')].filter(btn=>!btn.closest('[inert]'))
+  const options=visible.filter(btn=>btn.dataset.place)
+  const buttons=$('query').value && options.length ? options : visible
   if(!buttons.length)return
   e.preventDefault()
   const i=buttons.indexOf(document.activeElement)

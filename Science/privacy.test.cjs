@@ -20,10 +20,15 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    const tap=id=>p.tap('#'+id)
    const open=async()=>{await tap('layers');await tap('privacyOpen');await p.waitForSelector('#privacy[open]')}
    const search=async term=>{await p.fill('#query',term);await p.press('#query','Enter')}
-   if(width===375)await tap('lang')
+   if(width===375){
+    await tap('lang')
+    await p.waitForFunction(()=>document.documentElement.lang==='ar')
+   }
    await search('Lab 17')
    await tap('savePlace')
-   await p.tap('[data-code="N2"]')
+   await p.waitForFunction(()=>zoomGoal===undefined)
+   await p.tap('[data-code="N2"] text')
+   assert.equal(await p.inputValue('#start'),'N2')
    await open()
    await p.waitForTimeout(300)
    assert.equal(await p.evaluate(()=>window.requests),0)

@@ -70,6 +70,7 @@ async function run(){
   await p.fill('#query','Lab 27')
   await p.press('#query','Enter')
   await p.tap('[data-code="N2"]')
+  await p.tap('#startNavigation')
   await p.tap('#nextStep')
   assert.match(await p.innerText('#stepCount'),/^2 /)
   assert.ok(await p.isVisible('#routeLine'))
