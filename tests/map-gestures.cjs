@@ -45,12 +45,18 @@ console.log('Pinch, twist, pan, Shift rotation and tap passed')
 
 // The Science SVG stores a map-space centre instead of screen-space offsets.
 const science=fs.readFileSync(path.join(__dirname,'../Science/science.js'),'utf8')
-const viewCode=science.slice(science.indexOf('function transformMap('),science.indexOf("mapGestures($('map')"))
+const viewCode=science.slice(science.indexOf('function manualMapMove('),science.indexOf("mapGestures($('map')"))
 vm.runInContext('var zoom=1,cx=500,cy=250,rotation=0,svg={clientWidth:1045,clientHeight:529}; function pauseCenter(){} function view(z){zoom=z}'+viewCode,context)
+context.navigating=false
+const button={hidden:true}
+context.$=id=>{assert.equal(id,'stepCenter');return button}
 context.transformMap({x:50,y:0},{x:20,y:60},2,Math.PI/2)
 assert.equal(context.cx,520)
 assert.equal(context.cy,260)
+assert.equal(button.hidden,true)
+context.navigating=true
 context.transformMap({x:0,y:0},{x:40,y:20},1,0)
 assert.equal(context.cx,510)
 assert.equal(context.cy,280)
+assert.equal(button.hidden,false)
 console.log('Science rotated anchor and pan passed')

@@ -162,6 +162,9 @@ function guidance(route,a,b,zone){
   tripKey=key
  }
  $('guide').hidden=!route
+ const centerStep=$('stepCenter')
+ centerStep.ariaLabel=L('العودة للخطوة الحالية','Back to current step')
+ if(!route||!navigating)centerStep.hidden=true
  if(!route){updateDetail();return}
  const {nodes,links}=route
  const target=lab?L('منطقة المختبرات ','Lab zone ')+zone:nameOf(b)+' · '+b.code
@@ -217,7 +220,12 @@ function guidance(route,a,b,zone){
   $('nextStep').textContent=next?L('التالي','Next'):L('إنهاء الرحلة','End trip')
   const until=next?.at??step.at
   paintRoute(nodes,step.at,until)
+  if(animate)centerStep.hidden=true
   followStep(nodes,step.at,until,animate)
+ }
+ centerStep.onclick=()=>{
+  pauseCenter()
+  show(true)
  }
  $('startNavigation').onclick=()=>{
   navigating=true
@@ -312,7 +320,7 @@ function stopZoom(){
 }
 function easeZoom(target,anchor,center){
  if(center)cancelAnimationFrame(zoomFrame)
- else stopZoom()
+ else {stopZoom();if(!anchor&&navigating)manualMapMove()}
  const x0=cx,y0=cy,angle0=Math.atan2(Math.sin(rotation),Math.cos(rotation))
  const initial=zoom,start=performance.now()
  const goal=zoomGoal=Math.max(.65,Math.min(6,target))
@@ -337,7 +345,7 @@ function easeZoom(target,anchor,center){
 }
 $('minus').onclick=()=>easeZoom((zoomGoal??zoom)/1.4)
 $('plus').onclick=()=>easeZoom((zoomGoal??zoom)*1.4)
-$('fit').onclick=()=>{pauseCenter();stopZoom();if(phoneMap.matches)overview(true);else easeZoom(1,null,[522.5,264.5])}
+$('fit').onclick=()=>{manualMapMove();stopZoom();if(phoneMap.matches)overview(true);else easeZoom(1,null,[522.5,264.5])}
 function fitRoute(animate=false){
  if(!animate&&svg.clientWidth>680)return
  const line=$('routeLine')
@@ -351,8 +359,12 @@ function fitRoute(animate=false){
  if(animate)easeZoom(z,null,center)
  else{[cx,cy]=center;view(z)}
 }
-function transformMap(from,to,ratio,angle){
+function manualMapMove(){
+ if(navigating)$('stepCenter').hidden=false
  pauseCenter()
+}
+function transformMap(from,to,ratio,angle){
+ manualMapMove()
  const unit=Math.min(svg.clientWidth/1045,svg.clientHeight/529)
  if(!unit)return
  const z=Math.max(.65,Math.min(6,zoom*ratio))
