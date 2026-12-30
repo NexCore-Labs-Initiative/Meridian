@@ -20,7 +20,7 @@ const R=(a,b,w,h,c='#1c1f24',stroke='#eceae438')=>'<rect x="'+a+'" y="'+b+'" wid
 const T=(a,b,t,c='#9a9b96',cl='')=>'<text class="'+cl+'" x="'+a+'" y="'+b+'" text-anchor="middle" fill="'+c+'">'+displayDigits(t)+'</text>'
 const C=(a,b,r,c='none',stroke='#eceae438')=>'<circle cx="'+a+'" cy="'+b+'" r="'+r+'" fill="'+c+'" stroke="'+stroke+'"/>'
 const P=(d,c='#eceae438',w=1)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none"/>'
-function palm(a,b){let g=C(a,b,20);for(let j=0;j<12;j++)g+='<path transform="translate('+a+' '+b+') rotate('+j*30+')" d="M0 0 Q-8 -9 0 -23 Q6 -9 0 0" fill="#eceae40c" stroke="#eceae448"/>';return g}
+function palm(a,b){let g=C(a,b,20);for(let j=0;j<12;j++)g+='<path transform="translate('+a+' '+b+') rotate('+j*30+')" d="M0 0 Q-8 -9 0 -23 Q6 -9 0 0" fill="#eceae40c" stroke="#eceae448"/>';return '<g class="map-palm">'+g+'</g>'}
 function setup(){
  document.documentElement.lang=ar?'ar':'en'
  document.documentElement.dir=ar?'rtl':'ltr'
@@ -78,7 +78,7 @@ function drawFloor(f){
  let g=R(80,70,800,500,'#1c1f24')+R(210,170,540,300,'#25282e')+R(270,230,420,180,'#101216')
  for(let a of [285,504])for(let b of [244,337])g+=R(a,b,171,59,'#16181c')+palm(a+30,b+29)+palm(a+139,b+29)
  for(let r of [44,36,29,8])g+=C(480,320,r,'#101216')
- g+=T(365,325,L('رواق النخيل','Palm arcade'))+T(595,325,L('رواق الفسيفساء','Mosaic arcade'))
+ g+='<g class="arcade-labels">'+T(365,325,L('رواق النخيل','Palm arcade'))+T(595,325,L('رواق الفسيفساء','Mosaic arcade'))+'</g>'
  for(let a=270;a<=690;a+=42)for(let b of [230,410])g+=R(a-4,b-4,8,8,'#6e6f6b')
  for(let b=260;b<410;b+=30)for(let a of [270,690])g+=R(a-4,b-4,8,8,'#6e6f6b')
  g+=R(80,70,190,100)+T(152,125,L('الدرج الغربي','West stairs'))+R(690,70,190,100)+T(802,125,($('closed').checked?L('المصعد مغلق','Lift closed'):L('المصعد الشرقي','East lift')))+R(700,95,40,50,'#25282e')+P('M712 132v-24m-5 6 5-6 5 6m11-6v24m-5-6 5 6 5-6','#9a9b96',2)

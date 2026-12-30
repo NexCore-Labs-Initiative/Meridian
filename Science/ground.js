@@ -40,7 +40,7 @@ function floorPlan(start,end,route,lab,zone,startLab){
  function palm(x,y,r){
   let petals=''
   for(let i=0;i<12;i++)petals+=`<path transform="rotate(${i*30})" d="M0 0Q-8 -8 0 -20Q8 -8 0 0" fill="#eceae408" stroke="#eceae450"/>`
-  return `<g transform="translate(${x} ${y}) scale(${r/20})">${petals}</g>`
+  return `<g class="map-palm" transform="translate(${x} ${y}) scale(${r/20})">${petals}</g>`
  }
  function pin(code,content){
   const p=find(code)

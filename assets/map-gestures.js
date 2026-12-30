@@ -93,6 +93,13 @@ function mapGestures(map,{stop,move,wheel,pick}){
  })
 }
 
+// Account for small screens without requiring desktop-sized labels on phones.
+function mapDetail(svg,zoom,unit){
+ const level=zoom*Math.min(1,Math.max(.6,unit))
+ svg.classList.toggle('show-context',level>=.76)
+ svg.classList.toggle('show-fine',level>=.94)
+}
+
 function rotateOffset(x,y,angle){
  const c=Math.cos(angle),s=Math.sin(angle)
  return {x:x*c-y*s,y:x*s+y*c}

@@ -10,12 +10,17 @@ const handlers={}
 const map={
  clientWidth:880,clientHeight:630,firstElementChild:{style:{}},
  getBoundingClientRect:()=>({left:0,top:0,width:880,height:630}),
- setPointerCapture(){},classList:{add(){},remove(){}},
+ setPointerCapture(){},classList:{add(){},remove(){},toggle(key,on){this[key]=on}},
  addEventListener:(name,handler)=>handlers[name]=handler
 }
 let pendingTap
 context.setTimeout=fn=>{pendingTap=fn;return 1}
 context.clearTimeout=()=>{pendingTap=null}
+for(const [zoom,unit,contextOn,fineOn] of [[.65,1,false,false],[.85,1,true,false],[1,1,true,true],[1.12,.37,false,false],[1.4,.37,true,false],[2,.37,true,true]]){
+ context.mapDetail(map,zoom,unit)
+ assert.equal(map.classList['show-context'],contextOn)
+ assert.equal(map.classList['show-fine'],fineOn)
+}
 let picks=0
 const compass={querySelector:()=>({setAttribute(){}})}
 context.document={createElement:()=>compass,querySelector:()=>({prepend(){}}),documentElement:{lang:'en'},addEventListener(){}}

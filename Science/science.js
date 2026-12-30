@@ -485,7 +485,9 @@ function directionMarks(scale){
  if(layer.lastMarks!==markup){layer.innerHTML=markup;layer.lastMarks=markup}
 }
 function updateDetail(){
- const scale=Math.min(svg.clientWidth/1045,svg.clientHeight/529)*zoom
+ const unit=Math.min(svg.clientWidth/1045,svg.clientHeight/529)
+ const scale=unit*zoom
+ mapDetail($('map'),zoom,unit)
  svg.classList.toggle('compact',scale<.72)
  if(scale>0)svg.style.setProperty('--symbol-scale',1/scale)
  directionMarks(scale)

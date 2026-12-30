@@ -18,6 +18,7 @@ function mapControls(map, selectRoom) {
     const w = map.clientWidth, h = map.clientHeight
     // Allow a little travel at fit, but keep part of the actual drawing visible.
     const unit = Math.min(w/880, h/630)
+    mapDetail(map,scale,unit)
     const offset=rotateOffset(x,y,-angle)
     const bounded=rotateOffset(clamp(offset.x,-400*unit*scale,400*unit*scale),
       clamp(offset.y,-280*unit*scale,280*unit*scale),angle)

@@ -116,8 +116,9 @@
 #locate.stale{color:var(--muted)}
 .tools button{min-height:44px}
 #plan.compact .number{font-size:23px}
-#plan.compact [data-lab] .minor{display:none}
-#plan.compact [data-lab] .number{font-size:29px;transform:translateY(-7px)}
+#map:not(.show-fine) #plan [data-lab] .minor{opacity:0}
+#map:not(.show-fine) #plan.compact [data-lab] .number{font-size:29px}
+#map:not(.show-fine) #plan [data-lab] .number{transform:translateY(-7px)}
 #plan.compact .landmark{font-size:17px;fill:var(--paper)}
 #plan.compact .street{font-size:24px}
 #routeLine{stroke:#c5ccd4;stroke-width:4;vector-effect:non-scaling-stroke}
