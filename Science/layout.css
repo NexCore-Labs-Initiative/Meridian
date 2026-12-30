@@ -308,14 +308,14 @@
 #panel[data-size=mini] #guide:not([hidden],.preview){
  display:flex;flex-direction:column;gap:4px;border:0;margin:0;padding:0
 }
-#panel[data-size=mini] #guide :is(#tripProgress,#routeNote,.tripRow:last-child){display:none}
+#panel[data-size=mini] #guide :is(#tripProgress,#routeNote){display:none}
 #panel[data-size=mini] #instructionRow{order:-1;min-height:32px;font-size:15px;line-height:1.35}
 #panel[data-size=mini] #turnIcon{color:var(--accent);font-size:24px}
 #panel[data-size=mini] #guide.arrived #turnIcon{color:#101216;font-size:19px}
 #panel[data-size=mini] #tripStats{color:var(--paper)}
 @media(max-width:720px){
  body:has(#panel[data-size=mini]:not([hidden]) #guide:not([hidden],.preview)){
-  --bottom:calc(124px + env(safe-area-inset-bottom))
+  --bottom:calc(172px + env(safe-area-inset-bottom))
  }
  #panel[data-size=mini]:has(#guide:not([hidden],.preview)){height:auto;min-height:var(--bottom)}
  #panel[data-size=mini]:has(#guide:not([hidden],.preview)) #sheet:before{inset-inline-start:calc(50% - 1px)}
