@@ -1,5 +1,7 @@
 // Browser adapter. No DOM, permissions, storage, timers or network access.
-import {fromSketch,localPlane} from './position.mjs'
+import {fromSketch} from './position.mjs'
+import {alignedPlane,acquisition} from './alignment.mjs'
+export {registration,alignedPlane} from './alignment.mjs'
 import {createFusionTracker} from './fusion.mjs'
 import {corridorNetwork} from './matching.mjs'
 import {scienceLandmark} from './landmarks.mjs'
@@ -9,7 +11,8 @@ export {scienceLandmark}
 
 export function connect(graph,reference,drawing){
  const scale=reference.metresPerPixel
- const plane=localPlane(reference)
+ const plane=alignedPlane(reference)
+ const gate=acquisition()
  const points=Object.fromEntries([...graph.points].map(([id,{xy}])=>
   [id,fromSketch(xy,{...reference,a:scale,b:0})]))
  const network={points,edges:graph.edges}
@@ -39,6 +42,7 @@ export function connect(graph,reference,drawing){
   return route
  }
  function stop(){
+  gate.reset()
   tracker.reset()
   match.reset()
   stamp=-Infinity
@@ -48,16 +52,22 @@ export function connect(graph,reference,drawing){
  }
  function observe(fix,now,navigating){
   const sample=plane.fromFix(fix)
-  if(sample.timestamp<=stamp)return {ignored:true}
+  const decision=gate.check(sample,now)
+  if(decision==='ignore')return {ignored:true}
+  if(decision==='wait')return {pending:true}
+  if(decision==='reject'){interrupt(now);return {rejected:true}}
+  if(sample.timestamp-stamp>=8000){tracker.reset();match.reset()}
   const estimate=tracker.update(sample,now)
   if(!estimate.accepted){
    if(navigating&&!manual)engine?.update(null,now)
    return {rejected:true}
   }
+  gate.commit(sample.timestamp)
   stamp=sample.timestamp
   const {x,y}=estimate.point
   const result={px:reference.x+x/scale,py:reference.y-y/scale}
-  const matched=match.update(estimate,sample.accuracy)
+  const accuracy=Math.max(sample.accuracy,estimate.uncertainty)
+  const matched=match.update(estimate,accuracy)
   const edge=edges.get(matched.edge)
   if(edge){
    const a=drawing[edge.a],b=drawing[edge.b]
@@ -65,7 +75,7 @@ export function connect(graph,reference,drawing){
   }
   // Never infer motion from compass orientation or advance on an uncertain fix.
   if(!engine||manual||!navigating)return result
-  if(sample.accuracy>5||now-stamp>=8000){
+  if(accuracy>5){
    engine.update(null,now)
    return result
   }
@@ -85,5 +95,8 @@ export function connect(graph,reference,drawing){
   }
   return result
  }
- return {select,observe,stop,takeControl(){manual=true}}
+ function interrupt(now){
+  if(engine&&!manual)engine.update(null,now)
+ }
+ return {select,observe,stop,interrupt,takeControl(){manual=true}}
 }

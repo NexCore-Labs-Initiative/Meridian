@@ -58,11 +58,13 @@ async function run(){
   const emit=(x,y,accuracy=1)=>p.evaluate(([x,y,accuracy])=>{
    window.clock=(window.clock||Date.now())+2000
    Date.now=()=>window.clock
-   const {lat,lon,x:u,y:v,metresPerPixel:s}=reference
-   fix({timestamp:clock,coords:{accuracy,latitude:lat+(v-y)*s/111320,
-    longitude:lon+(x-u)*s/(111320*Math.cos(lat*Math.PI/180))}})
+   const {x:u,y:v,metresPerPixel:s}=reference
+   fix(aligned.toFix({timestamp:clock,accuracy,x:(x-u)*s,y:(v-y)*s}))
   },[x,y,accuracy])
   const step=()=>p.innerText('#stepCount')
+  await emit(400,292,7)
+  await emit(537,291)
+  assert.equal(await p.locator('#userPoint').count(),0)
   await emit(537,291)
   assert.equal(await p.evaluate(()=>last.point[1]),312)
   await emit(553,288)

@@ -1,10 +1,12 @@
 const labZone=n=>Object.keys(labGroups).find(zone=>labGroups[zone].includes(n))
 let requestId=0
-function projectFix({latitude,longitude,accuracy}){
+const aligned=window.MeridianLive?.alignedPlane?.(reference)
+function projectFix({latitude,longitude,accuracy},estimate){
  const {lat,lon,x,y,metresPerPixel:s}=reference
- if(![latitude,longitude,accuracy].every(Number.isFinite)||accuracy<=0||accuracy>35)return null
- const px=x+(longitude-lon)*111320*Math.cos(lat*Math.PI/180)/s
- const py=y-(latitude-lat)*111320/s
+ if(![latitude,longitude,accuracy].every(Number.isFinite)||accuracy<=0||accuracy>20)return null
+ const local=aligned?.fromFix({coords:{latitude,longitude,accuracy}})
+ const px=estimate?.px??(x+(local?.x??(longitude-lon)*111320*Math.cos(lat*Math.PI/180))/s)
+ const py=estimate?.py??(y-(local?.y??(latitude-lat)*111320)/s)
  if(px<0||px>1045||py<0||py>529)return null
  const nearby=pins.map(p=>{
   const [u,v]=graph.points.get(p.node).xy
@@ -173,7 +175,7 @@ function refreshPosition(){
  const {accuracy,nearby}=last
  const doors=nearby.filter(p=>p.type==='door')
  const [first,second]=doors
- const suggest=accuracy<=20&&first.distance<=40&&second.distance-first.distance>2*accuracy+10
+ const suggest=accuracy<=20&&first.distance<=20&&second.distance-first.distance>2*accuracy+10
  if(!suggest&&!list[0].value){
   $('location').classList.add('uncertain')
   $('scanNearby').textContent=L('امسح لوحة لتحديد البداية','Scan sign to set start')
@@ -194,6 +196,7 @@ function refreshPosition(){
  }
 }
 function invalidate(reason){
+ liveCore?.interrupt(Date.now())
  issue=reason
  cancelAnimationFrame(animation)
  if(last){
@@ -222,8 +225,7 @@ function beginWatch(){
   if(!Number.isFinite(time)||time>now){invalidate('weak');return}
   const age=now-time
   if(age>=20000){invalidate('stale');return}
-  const match=fix.coords&&projectFix(fix.coords)
-  if(!match||(match.accuracy>20&&last&&last.accuracy<=20)){invalidate('weak');return}
+  if(!fix.coords||!projectFix(fix.coords)){invalidate('weak');return}
   let result
   if(liveCore){
    try{result=liveCore.observe({timestamp:time,coords:fix.coords},now,navigating)}
@@ -233,12 +235,18 @@ function beginWatch(){
     render()
     console.warn('Core unavailable. Using device position.')
    }
+   if(result?.pending){
+    if(last)invalidate('stale')
+    return
+   }
    if(result?.ignored)return
    if(result?.rejected){invalidate('weak');return}
   }
+  const match=projectFix(fix.coords,result)
+  if(!match){invalidate('weak');return}
   const first=!last
   issue=''
-  last={...match,time,point:result?.point??mapPosition(result?.px??match.px,result?.py??match.py)}
+  last={...match,time,point:result?.point??mapPosition(match.px,match.py)}
   if(result?.rerouted){resetProgress();render()}
   if(result)applyProgress?.(result)
   bearing=Number.isFinite(fix.coords.heading)&&fix.coords.speed>0?fix.coords.heading:null

@@ -98,9 +98,8 @@ function choose(code){
  syncLab()
  frameSelection()
 }
-// Approximate north-up registration from the reference view centre, crop and scale bar.
-// Replace with field-checked anchors before using distances for directions.
-const reference={lat:23.5918845,lon:58.1678281,x:537,y:307,metresPerPixel:20/66}
+// Legacy north-up fallback when the optional engine bundle is unavailable.
+const reference=window.MeridianLive?.registration??{lat:23.5918845,lon:58.1678281,x:537,y:307,metresPerPixel:20/66}
 let liveCore,applyProgress
 try{liveCore=window.MeridianLive?.connect(graph,reference,planPoints)}
 catch{console.warn('Core unavailable. Using manual routes.')}
