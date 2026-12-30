@@ -71,7 +71,9 @@ const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../pa
     }
     await page.waitForSelector('#panel[data-size=full]')
     await page.locator('#panel').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
-    await page.tap('#sheet')
+    // A separate tap after the swipe, outside Chromium's fling-cancellation interval.
+    await page.waitForTimeout(650)
+    await page.locator('#sheet').tap()
     await page.waitForSelector('#panel[data-size=medium]',{timeout:5000})
     assert.equal(await page.getAttribute('#panel','data-size'),'medium')
    }
