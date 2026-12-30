@@ -57,6 +57,10 @@ grip.onpointerup=e=>{
  }
  drag=null
 }
+// The sheet moves on pointerup. Prevent a synthetic tap on the field now underneath.
+grip.addEventListener('touchend',e=>{
+ if(handledTouch&&e.cancelable)e.preventDefault()
+},{passive:false})
 grip.onpointercancel=()=>{drag=null;panel.style.height=''}
 function menu(open){
  $('menu').hidden=!open
