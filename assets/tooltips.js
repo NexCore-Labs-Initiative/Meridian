@@ -1,5 +1,5 @@
 ;(()=>{
- const selector='.pin,.unit,.tools button,#scan,#clearSearch,#lang,#layers,#savePlace,#sharePlace,#clear,#end,#exitScan,#privacyClose,#surveyClose'
+ const selector='.pin,.unit,.tools button,#scan,#clearSearch,#lang,#layers,#savePlace,#sharePlace,#swapPoints,#pointClose,#pointClear,#clear,#end,#exitScan,#privacyClose,#surveyClose'
  const tip=document.createElement('div')
  tip.id='mapTooltip'
  // The controls already expose their names to assistive technology.

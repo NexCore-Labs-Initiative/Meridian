@@ -49,23 +49,25 @@
 <a href="palm.html" id=demo></a>
 </div></header>
 <main><article><div id=map>
-<svg id=plan viewBox="0 0 1045 529"><g id=drawing></g><g id=dot pointer-events="none"></g></svg></div>
+<svg id=plan viewBox="0 0 1045 529"><g id=mapPlane><g id=drawing></g><g id=dot pointer-events="none"></g></g></svg></div>
 <div class=bar><small id=tag></small><h1 id=heading></h1></div>
 <div id=brand>Meridian</div>
 <div class="float tools"><button id=minus>−</button><button id=plus>+</button><button id=locate></button><button id=recenter hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></button><button id=fit><svg width=17 height=17 stroke=currentColor fill=none><path d="M1 6V1H6M11 1H16V6M16 11V16H11M6 16H1V11"/></svg></button></div></article>
 <aside id=panel data-size=medium hidden>
 <div id=grip><button id=sheet></button><div class=row><h2 id=code dir=ltr></h2><div id=placeActions hidden>
+<button id=swapPoints type=button hidden><svg viewBox="0 0 24 24"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg></button>
 <button id=savePlace><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg></button>
 <button id=sharePlace><svg viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2"/></svg></button>
 </div><button id=clear>×</button></div></div>
 <div id=placeNotice role=status></div>
 <input id=placeLink readonly hidden dir=ltr>
 <section id=guide hidden>
+<div id=previewFrom class=meta hidden></div>
 <div class=tripRow><span id=tripStats></span><span id=stepCount dir=ltr></span></div>
 <progress id=tripProgress></progress>
 <div id=instructionRow role=status aria-atomic=true><span id=turnIcon aria-hidden=true></span><strong id=cue></strong></div>
 <div id=routeNote></div>
-<div class=tripRow><button id=previousStep></button><button id=nextStep></button></div>
+<div class=tripRow><button type=button id=startNavigation hidden></button><button id=previousStep></button><button id=nextStep></button></div>
 </section>
 <div id=controls>
 <div id=starts hidden>
@@ -79,11 +81,16 @@
 <button id=compass hidden></button>
 </div>
 <p class=meta id=scanOrigin hidden></p>
-<label><span id=from class=meta></span><select id=start></select></label>
-<label><span id=to class=meta></span><select id=end></select></label>
+<label><span id=from class=meta></span><select hidden id=start></select><button type=button class=pointField id=startField aria-haspopup=dialog></button></label>
+<label><span id=to class=meta></span><select hidden id=end></select><button type=button class=pointField id=endField aria-haspopup=dialog></button></label>
 <p id=msg role=status></p>
 <div id=details><section><div id=labs></div><p class=meta id=labNote></p></section></div>
 </div></aside></main>
+<dialog id=pointPicker aria-labelledby=pointTitle>
+<div class=row><strong id=pointTitle></strong><button type=button id=pointClose>×</button></div>
+<div class=pointSearch><input type=search id=pointQuery autocomplete=off enterkeyhint=search><button type=button id=pointClear>×</button></div>
+<div id=pointResults></div>
+</dialog>
 <dialog id=privacy aria-labelledby=privacyTitle>
 <div class=privacyHead><h2 id=privacyTitle></h2><button id=privacyClose autofocus>×</button></div>
 <p id=privacyIntro></p>
@@ -125,6 +132,7 @@
 </dialog>
 <script defer src="assets/routing.js?v=085"></script>
 <script defer src="assets/tooltips.js"></script>
+<script defer src="assets/map-gestures.js"></script>
 <script defer src="assets/search-preview.js"></script>
 <script defer src="Science/ui.js?v=privacy1"></script>
 <script defer src="Science/places.js?v=privacy1"></script>

@@ -84,7 +84,7 @@ $('lookup').onsubmit=e=>{
 }
 for(const number of labNumbers){
  const group=Object.keys(labGroups).find(k=>labGroups[k].includes(number))
- list[1].add(new Option(labName(number)+' · '+group,'lab'+number))
+ for(const select of list)select.add(new Option(labName(number)+' · '+group,'lab'+number))
  const btn=document.createElement('button')
  btn.textContent=labName(number)
  btn.onclick=()=>selectLab(number)
@@ -98,16 +98,71 @@ function choose(code){
  syncLab()
  frameSelection()
 }
-let tripKey='',stepIndex=0
+// Manual progress is separate from the device-location marker.
+let stepFrame,stepDistance=0,trackingStep=false
+function followStep(nodes,at,until,animate){
+ cancelAnimationFrame(stepFrame)
+ const marker=$('stepMarker'),line=$('routeLine')
+ const points=nodes.map(key=>planPoints[key])
+ let destination=0
+ for(let i=1;i<=at;i++){
+  const [x,y]=points[i],prev=points[i-1]
+  destination+=Math.hypot(x-prev[0],y-prev[1])
+ }
+ function place(distance){
+  stepDistance=distance
+  const {x,y}=distance===destination
+   ?{x:points[at][0],y:points[at][1]}:line.getPointAtLength(distance)
+  marker.setAttribute('transform','translate('+x+' '+y+')')
+  return {x,y}
+ }
+ marker.removeAttribute('display')
+ if(!animate){place(destination);return}
+ stopZoom()
+ const start=performance.now(),from=stepDistance,z0=zoom
+ const origin=place(from)
+ const offsetX=cx-origin.x,offsetY=cy-origin.y
+ const leg=points.slice(at,until+1)
+ // Fit the current segment in screen coordinates, respecting manual rotation.
+ const rotated=leg.map(([x,y])=>rotateOffset(x,y,rotation))
+ const xs=rotated.map(p=>p.x),ys=rotated.map(p=>p.y)
+ const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys)
+ const center=rotateOffset((left+right)/2,(top+bottom)/2,-rotation)
+ const w=svg.clientWidth,h=svg.clientHeight,unit=Math.min(w/1045,h/529)
+ const goal=Math.max(.65,Math.min(phoneMap.matches?2.8:2.1,
+  Math.max(1,w-74)/unit/Math.max(1,right-left),
+  Math.max(1,h-76)/unit/Math.max(1,bottom-top)))
+ const duration=Math.min(720,420+Math.abs(destination-from)*.85)
+ const follow=!following
+ trackingStep=follow
+ function tick(now){
+  const t=motion.matches?1:Math.max(0,Math.min(1,(now-start)/duration))
+  const k=t*t*(3-2*t)
+  const pos=place(t===1?destination:from+(destination-from)*k)
+  if(trackingStep&&!following){
+   cx=pos.x+offsetX*(1-k)+(center.x-points[at][0])*k
+   cy=pos.y+offsetY*(1-k)+(center.y-points[at][1])*k
+   view(z0+(goal-z0)*k)
+  }
+  if(t<1)stepFrame=requestAnimationFrame(tick)
+  else trackingStep=false
+ }
+ tick(start)
+}
+let tripKey='',stepIndex=0,navigating=false
 function guidance(route,a,b,zone){
+ cancelAnimationFrame(stepFrame)
+ trackingStep=false
  const key=route?list.map(s=>s.value).join(':'):''
  const changed=key!==tripKey
  if(changed){
+  stepDistance=0
+  navigating=false
   stepIndex=0
   tripKey=key
  }
  $('guide').hidden=!route
- if(!route)return
+ if(!route){updateDetail();return}
  const {nodes,links}=route
  const target=lab?L('منطقة المختبرات ','Lab zone ')+zone:nameOf(b)+' · '+b.code
  const steps=[]
@@ -134,11 +189,17 @@ function guidance(route,a,b,zone){
  const distance=route.cost*reference.metresPerPixel
  const minutes=Math.max(1,Math.ceil(distance/1.25/60))
  $('tripStats').textContent=displayDigits(distance?L('حوالي ','Est. ')+Math.max(1,Math.round(distance))+L(' م · ',' m · ')+minutes+L(' د',' min'):L('نفس النقطة','Same point'))
- $('routeNote').textContent=[links.includes(stepEdge)?L('درجة عند الوصلة الغربية','Step at west passage'):'',[a,b].some(p=>fieldPlaces[p.code])?L('مواقع المداخل تقريبية.','Entrance locations are approximate.'):'',lab?L('ينتهي المسار عند المنطقة فقط. موقع باب المختبر غير مؤكّد.','Zone only. Lab door unverified.'):''].filter(Boolean).join(' · ')
+ $('routeNote').textContent=[links.includes(stepEdge)?L('درجة عند الوصلة الغربية','Step at west passage'):'',[a,b].some(p=>fieldPlaces[p.code])?L('مواقع المداخل تقريبية.','Entrance locations are approximate.'):'',labOptions.has(list[0].value)?L('المسار بين المناطق، ومواقع أبواب المختبرات غير مؤكّدة.','Lab doors unverified. Route uses lab zones.'):lab?L('ينتهي المسار عند المنطقة فقط. موقع باب المختبر غير مؤكّد.','Zone only. Lab door unverified.'):''].filter(Boolean).join(' · ')
  $('previousStep').textContent=L('السابق','Previous')
  $('tripProgress').ariaLabel=L('خطوات المسار','Route steps')
  $('tripProgress').max=steps.length
- function show(){
+ $('previewFrom').textContent=L('من ','From ')+list[0].selectedOptions[0].textContent
+ $('startNavigation').textContent=L('ابدأ الملاحة','Start navigation')
+ function show(animate=false){
+  $('guide').classList.toggle('preview',!navigating)
+  $('previewFrom').hidden=$('startNavigation').hidden=navigating
+  for(const id of ['stepCount','tripProgress','instructionRow','previousStep','nextStep'])$(id).hidden=!navigating
+  if(!navigating)return
   const step=steps[stepIndex],next=steps[stepIndex+1]
   $('stepCount').textContent=displayDigits((stepIndex+1)+' / '+steps.length)
   $('tripProgress').value=stepIndex+1
@@ -147,32 +208,37 @@ function guidance(route,a,b,zone){
   $('previousStep').disabled=!stepIndex
   $('previousStep').hidden=steps.length===1
   $('nextStep').textContent=next?L('التالي','Next'):L('إنهاء','Finish')
-  $('activeLeg')?.remove()
-  const line=$('routeLine')
-  if(line&&next){
-   const leg=line.cloneNode(false)
-   leg.id='activeLeg'
-   leg.setAttribute('points',nodes.slice(step.at,next.at+1).map(n=>planPoints[n].join(',')).join(' '))
-   line.after(leg)
-  }
+  const until=next?.at??step.at
+  paintRoute(nodes,step.at,until)
+  followStep(nodes,step.at,until,animate)
  }
- $('previousStep').onclick=()=>{if(stepIndex){stepIndex--;show()}}
+ $('startNavigation').onclick=()=>{
+  navigating=true
+  if($('panel').classList.contains('open'))setSheet('medium')
+  show(true)
+  draw()
+  $('panel').scrollTop=0
+  $('nextStep').focus({preventScroll:true})
+ }
+ $('previousStep').onclick=()=>{if(stepIndex){stepIndex--;show(true)}}
  $('nextStep').onclick=()=>{
-  if(stepIndex<steps.length-1){stepIndex++;show();return}
+  if(stepIndex<steps.length-1){stepIndex++;show(true);return}
   list[1].value=''
   list[1].onchange()
  }
+ if(!navigating)paintRoute(nodes)
  show()
  if(changed)$('panel').scrollTop=0
 }
 function render(){
  Array.from($('labs').children).forEach((btn,i)=>btn.ariaPressed=String(lab===labNumbers[i]))
  const zone=Object.keys(labGroups).find(k=>labGroups[k].includes(lab))
- const a=find(list[0].value),b=find(zone||list[1].value)
+ const startLab=labOptions.get(list[0].value)
+ const a=find(startLab?labZone(startLab):list[0].value),b=find(zone||list[1].value)
  const route=a?.node&&b?.node?routesFrom(graph,a.node)(b.node):null
  updatePanel(a,b,route,zone)
  updatePlaceActions()
- $('drawing').innerHTML=floorPlan(a,b,route,lab,zone)
+ $('drawing').innerHTML=floorPlan(a,b,route,lab,zone,startLab)
  guidance(route,a,b,zone)
 }
 $('clear').onclick=()=>{
@@ -189,12 +255,14 @@ $('clear').onclick=()=>{
  overview(true)
 }
 const svg=$('plan')
-let zoom=1,cx=522.5,cy=264.5,mapDrag
+let zoom=1,cx=522.5,cy=264.5,rotation=0
 function view(z){
- zoom=Math.max(1,Math.min(5,z))
+ zoom=Math.max(.65,Math.min(6,z))
  const w=1045/zoom,h=529/zoom
- cx=Math.max(w/2,Math.min(1045-w/2,cx))
- cy=Math.max(h/2,Math.min(529-h/2,cy))
+ // Pan in map coordinates even when the screen axes have turned.
+ cx=Math.max(85,Math.min(955,cx))
+ cy=Math.max(68,Math.min(460,cy))
+ $('mapPlane').setAttribute('transform','rotate('+rotation*180/Math.PI+' '+cx+' '+cy+')')
  svg.setAttribute('viewBox',[cx-w/2,cy-h/2,w,h].join(' '))
  svg.dispatchEvent(new Event('viewchange'))
 }
@@ -203,7 +271,7 @@ function overview(animate=false){
  const z=phoneMap.matches?1.12:1
  const center=phoneMap.matches?[502,264.5]:[522.5,264.5]
  if(animate&&phoneMap.matches)easeZoom(z,null,center)
- else{[cx,cy]=center;view(z)}
+ else{rotation=0;[cx,cy]=center;view(z)}
 }
 // Keep the map in place as the sheet changes the available screen height.
 function compensateSheet(before,after){
@@ -218,7 +286,7 @@ function frameSelection(){
  const before=svg.getBoundingClientRect()
  render()
  if(followPosition())return
- if(!phoneMap.matches){view(1);fitRoute();return}
+ if(!phoneMap.matches){overview();fitRoute();return}
  const after=svg.getBoundingClientRect()
  compensateSheet(before,after)
  if($('routeLine'))return fitRoute(true)
@@ -231,6 +299,7 @@ function frameSelection(){
 }
 let zoomFrame,zoomGoal,panelShift
 function stopZoom(){
+ trackingStep=false
  panelShift?.cancel()
  cancelAnimationFrame(zoomFrame)
  zoomGoal=undefined
@@ -238,17 +307,18 @@ function stopZoom(){
 function easeZoom(target,anchor,center){
  if(center)cancelAnimationFrame(zoomFrame)
  else stopZoom()
- const x0=cx,y0=cy
+ const x0=cx,y0=cy,angle0=Math.atan2(Math.sin(rotation),Math.cos(rotation))
  const initial=zoom,start=performance.now()
- const goal=zoomGoal=Math.max(1,Math.min(5,target))
+ const goal=zoomGoal=Math.max(.65,Math.min(6,target))
  const duration=center?360:anchor?160:300
  function tick(now){
   const t=motion.matches?1:Math.min(1,Math.max(0,(now-start)/duration))
   const z=t===1?goal:goal+(initial-goal)*(1-t)**3
-  if(anchor)scaleAt(z,anchor)
+  if(anchor)transformMap(anchor,anchor,z/zoom,0)
   else{
    if(center){
     const progress=1-(1-t)**3
+    rotation=angle0*(1-progress)
     cx=x0+(center[0]-x0)*progress
     cy=y0+(center[1]-y0)*progress
    }else if(following&&displayPoint)[cx,cy]=displayPoint
@@ -261,7 +331,7 @@ function easeZoom(target,anchor,center){
 }
 $('minus').onclick=()=>easeZoom((zoomGoal??zoom)/1.4)
 $('plus').onclick=()=>easeZoom((zoomGoal??zoom)*1.4)
-$('fit').onclick=()=>{pauseCenter();stopZoom();if(phoneMap.matches)overview(true);else easeZoom(1)}
+$('fit').onclick=()=>{pauseCenter();stopZoom();if(phoneMap.matches)overview(true);else easeZoom(1,null,[522.5,264.5])}
 function fitRoute(animate=false){
  if(!animate&&svg.clientWidth>680)return
  const line=$('routeLine')
@@ -275,45 +345,22 @@ function fitRoute(animate=false){
  if(animate)easeZoom(z,null,center)
  else{[cx,cy]=center;view(z)}
 }
-const fingers=new Map()
-function gesture(){
- const [a,b]=[...fingers.values()]
- return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}:a
-}
-function scaleAt(z,from,to=from){
+function transformMap(from,to,ratio,angle){
  pauseCenter()
- const m=svg.getScreenCTM()
- const s=m.a*Math.max(1,Math.min(5,z))/zoom
- const rect=svg.getBoundingClientRect()
- cx=(from.x-m.e)/m.a-(to.x-rect.left-rect.width/2)/s
- cy=(from.y-m.f)/m.a-(to.y-rect.top-rect.height/2)/s
+ const unit=Math.min(svg.clientWidth/1045,svg.clientHeight/529)
+ if(!unit)return
+ const z=Math.max(.65,Math.min(6,zoom*ratio))
+ const a=rotateOffset(from.x,from.y,-rotation)
+ rotation+=angle
+ const b=rotateOffset(to.x,to.y,-rotation)
+ cx+=(a.x/zoom-b.x/z)/unit
+ cy+=(a.y/zoom-b.y/z)/unit
  view(z)
 }
-svg.onwheel=e=>{
- e.preventDefault()
- easeZoom((zoomGoal??zoom)*(e.deltaY<0?1.2:1/1.2),{x:e.clientX,y:e.clientY})
-}
-svg.onpointerdown=e=>{
- if(e.button!==0)return
- stopZoom()
- fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
- mapDrag=fingers.size===1?{...gesture(),code:e.target.closest('.pin')?.dataset}:null
- svg.setPointerCapture(e.pointerId)
-}
-svg.onpointermove=e=>{
- if(!fingers.has(e.pointerId))return
- const before=gesture()
- fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
- const after=gesture()
- if(mapDrag&&Math.hypot(after.x-mapDrag.x,after.y-mapDrag.y)<=5)return
- if(mapDrag&&Math.hypot(after.x-mapDrag.x,after.y-mapDrag.y)>5)mapDrag=null
- scaleAt(before.d>1?zoom*after.d/before.d:zoom,before,after)
-}
-svg.onpointerup=e=>{
- if(fingers.delete(e.pointerId)&&mapDrag?.code)activate(mapDrag.code)
- mapDrag=null
-}
-svg.onpointercancel=svg.onlostpointercapture=e=>{if(fingers.delete(e.pointerId))mapDrag=null}
+mapGestures($('map'),{
+ stop:stopZoom,move:transformMap,pick:activate,
+ wheel:(anchor,factor)=>easeZoom((zoomGoal??zoom)*factor,anchor)
+})
 function activate(data){if(data.lab)selectLab(+data.lab);else if(data.code)choose(data.code)}
 svg.onkeydown=e=>{
  if(!['Enter',' '].includes(e.key)||!e.target.matches('.pin'))return
@@ -324,9 +371,57 @@ svg.onkeydown=e=>{
  const selector=lab?'[data-lab="'+lab+'"]':'[data-code="'+code+'"]'
  svg.querySelector(selector)?.focus({preventScroll:true})
 }
+// Keep the full polyline for fitting the map, even when rendering individual legs.
+function paintRoute(nodes,at=null,until=null){
+ const line=$('routeLine')
+ if(!line)return
+ const legs=$('routeLegs')
+ legs.replaceChildren()
+ line.classList.toggle('segmented',at!==null)
+ function leg(id,from,to){
+  if(to<=from)return
+  const part=document.createElementNS(line.namespaceURI,'polyline')
+  part.id=id
+  part.setAttribute('points',nodes.slice(from,to+1).map(k=>planPoints[k].join(',')).join(' '))
+  legs.append(part)
+ }
+ if(at!==null){
+  leg('pastLeg',0,at)
+  leg('futureLeg',until,nodes.length-1)
+  leg('activeLeg',at,until)
+ }
+ updateDetail()
+}
+function directionMarks(scale){
+ const overlay=$('routeOverlay')
+ if(!overlay||!scale)return
+ const arrows=[]
+ for(const part of overlay.querySelectorAll('polyline:not(.segmented):not(#pastLeg)')){
+  const points=part.points
+  // Combine straight stretches so tiny graph edges don't crowd the map.
+  for(let i=0;i<points.length-1;){
+   const a=points[i],b=points[++i]
+   const angle=Math.atan2(b.y-a.y,b.x-a.x)
+   while(i+1<points.length&&Math.atan2(points[i+1].y-points[i].y,points[i+1].x-points[i].x)===angle)i++
+   const dx=points[i].x-a.x,dy=points[i].y-a.y
+   const length=Math.hypot(dx,dy)*scale
+   if(length<28)continue
+   const count=Math.ceil(length/78)
+   for(let j=0;j<count;j++){
+    const f=(j+.5)/count
+    arrows.push('<g transform="translate('+(a.x+dx*f)+' '+(a.y+dy*f)+') rotate('+angle*180/Math.PI+')"><path class="routeSymbol" d="M-4 -4 4 0 -4 4 -2 0Z"/></g>')
+   }
+  }
+ }
+ const layer=$('routeArrows')
+ const markup=arrows.join('')
+ if(layer.lastMarks!==markup){layer.innerHTML=markup;layer.lastMarks=markup}
+}
 function updateDetail(){
  const scale=Math.min(svg.clientWidth/1045,svg.clientHeight/529)*zoom
  svg.classList.toggle('compact',scale<.72)
+ if(scale>0)svg.style.setProperty('--symbol-scale',1/scale)
+ directionMarks(scale)
 }
 new ResizeObserver(updateDetail).observe(svg)
 svg.addEventListener('viewchange',updateDetail)

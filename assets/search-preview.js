@@ -1,14 +1,13 @@
 /* Preview only. Never invoke the selection or routing handlers. */
-function bindMapPreview(resolve,restore=()=>{}){
- const results=document.getElementById('results')
- let active,target
+function bindMapPreview(resolve,restore=()=>{},results=document.getElementById('results')){
+ let active,target,translatedMap
  function clear(){
   if(!active)return
   if(target){
    target.classList.remove('search-preview')
-   target.ownerSVGElement?.style.removeProperty('translate')
+   translatedMap?.style.removeProperty('translate')
   }
-  active=target=null
+  active=target=translatedMap=null
   restore()
  }
  function show(button){
@@ -24,6 +23,7 @@ function bindMapPreview(resolve,restore=()=>{}){
   const map=document.getElementById('map').getBoundingClientRect()
   let left=Math.max(0,map.left),right=Math.min(innerWidth,map.right)
   let top=Math.max(0,map.top),bottom=Math.min(innerHeight,map.bottom)
+  if(results.closest('dialog')&&innerWidth<721)return
   if(menu.width>innerWidth*.6)top=Math.max(top,menu.bottom)
   else if(menu.left<innerWidth/2)left=Math.max(left,menu.right)
   else right=Math.min(right,menu.left)
@@ -33,7 +33,10 @@ function bindMapPreview(resolve,restore=()=>{}){
   }
   const dx=offset(rect.left,rect.right,left,right)
   const dy=offset(rect.top,rect.bottom,top,bottom)
-  if(dx||dy)target.ownerSVGElement.style.translate=dx+'px '+dy+'px'
+  if(dx||dy){
+   translatedMap=target.ownerSVGElement
+   translatedMap.style.translate=dx+'px '+dy+'px'
+  }
  }
  results.addEventListener('pointerover',event=>{
   if(event.pointerType==='touch')return
@@ -97,12 +100,12 @@ function searchGroup(label,expanded){
  return {group,head,items}
 }
 
-function appendSearchGroups(items,category,makeButton,expanded){
+function appendSearchGroups(items,category,makeButton,expanded,container=document.getElementById('results')){
  const groups=new Map()
  for(const item of items){
   const label=category(item)
   if(!groups.has(label))groups.set(label,searchGroup(label,expanded&&groups.size===0))
   groups.get(label).items.append(makeButton(item))
  }
- for(const {group} of groups.values())document.getElementById('results').append(group)
+ for(const {group} of groups.values())container.append(group)
 }

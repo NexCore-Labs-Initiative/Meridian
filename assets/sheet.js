@@ -1,11 +1,12 @@
 const panel=$('panel'),grip=$('grip')
 const sizes=['mini','medium','full']
-let resizing
+let resizing,restoreSize
 function setSheet(size){
  const animate=!panel.hidden&&matchMedia('(max-width:720px) and (prefers-reduced-motion:no-preference)').matches
  const from=animate?panel.getBoundingClientRect().height:0
  resizing?.cancel()
  panel.style.height=''
+ if(size==='mini'&&panel.dataset.size!=='mini')restoreSize=panel.dataset.size
  panel.dataset.size=size
  panel.classList.toggle('open',size==='full')
  panel.scrollTop=0
@@ -16,7 +17,8 @@ function setSheet(size){
  }
 }
 $('sheet').onclick=()=>{
- setSheet(panel.classList.contains('open')?'medium':'full')
+ if(panel.dataset.size==='mini')setSheet(restoreSize||'medium')
+ else setSheet(panel.classList.contains('open')?'medium':'full')
  draw()
 }
 let drag
@@ -139,7 +141,13 @@ document.addEventListener('click',e=>{
  if(tap.dialog){
   if(e.target===tap.dialog&&outsideDialog(tap.dialog,e))tap.dialog.close()
  }else if(!panel.hidden&&!document.querySelector('dialog[open]')){
-  closePanelButton.click()
+  // Science shows the guide, Palm Court shows the trip summary.
+  const route=$('guide')||$('summary')
+  if(route&&!route.hidden){
+   if(panel.dataset.size==='mini')return
+   setSheet('mini')
+   $('sheet').textContent=L('التفاصيل','Details')
+  }else closePanelButton.click()
  }
 },true)
 

@@ -31,7 +31,7 @@ function mapPosition(px,py){
  const [a,u,x]=anchors[i-1],[b,v,z]=anchors[i]
  return [blend(py,a,b,x,z),blend(py,a,b,u,v)]
 }
-function floorPlan(start,end,route,lab,zone){
+function floorPlan(start,end,route,lab,zone,startLab){
  const wall='#eceae43b',ink='#101216',room='#25282e',stone='#1c1f24'
  const box=(x,y,w,h,fill=stone,stroke=wall)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}"/>`
  const text=(x,y,t,cl='')=>`<text x="${x}" y="${y}" class="${cl}">${displayDigits(t)}</text>`
@@ -44,7 +44,7 @@ function floorPlan(start,end,route,lab,zone){
  }
  function pin(code,content){
   const p=find(code)
-  return `<g class="pin" data-code="${code}"${zone===code?' data-lab-zone':''} role="button" tabindex="0" aria-pressed="${p===start||(p===end&&code!==zone)}" aria-label="${nameOf(p)} ${displayDigits(code)}">${content}</g>`
+  return `<g class="pin" data-code="${code}"${zone===code?' data-lab-zone':''} role="button" tabindex="0" aria-pressed="${(p===start&&!startLab)||(p===end&&code!==zone)}" aria-label="${nameOf(p)} ${displayDigits(code)}">${content}</g>`
  }
  let g=box(138,94,770,334,room)+box(97,94,22,334,room)+box(104,196,46,28,room,'none')
  g+=line('M119 94V196H138M119 428V224H138')
@@ -89,7 +89,7 @@ function floorPlan(start,end,route,lab,zone){
   g+=pin(code,box(x,328,w,100,focus?'#343a42':room)+text(x+w/2,350,code,'number'))
   labGroups[code].forEach((num,i)=>{
    const left=x+i*w/3
-   g+=`<g role="button" tabindex="0" class="pin" data-lab="${num}" aria-label="${labName(num)} · ${displayDigits(code)}" aria-pressed="${num===lab}">${box(left+1,359,w/3-2,66,num===lab?'#414953':stone,'none')}${text(left+w/6,386,L('مختبر','LAB'),'minor')}${text(left+w/6,408,num,'number')}</g>`
+   g+=`<g role="button" tabindex="0" class="pin" data-lab="${num}" aria-label="${labName(num)} · ${displayDigits(code)}" aria-pressed="${(num===lab||num===startLab)}">${box(left+1,359,w/3-2,66,(num===lab||num===startLab)?'#414953':stone,'none')}${text(left+w/6,386,L('مختبر','LAB'),'minor')}${text(left+w/6,408,num,'number')}</g>`
   })
  }
  // Short labels retain the provisional Q2 lab group pending its survey.
@@ -115,10 +115,16 @@ function floorPlan(start,end,route,lab,zone){
    (top||bottom?box(tx-52,ty-36,104,72,'transparent','none'):p.code==='W'?box(tx-36,ty-42,72,84,'transparent','none'):''))
  }
  g+=line('M121 216h5v-6h5v-6h5','#a7a7a2',1.5)+text(64,241,L('درجة','Step'),'minor')
- if(route)g+='<polyline id="routeLine" points="'+route.nodes.map(k=>planPoints[k].join(',')).join(' ')+'" fill="none" stroke="#eceae4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
+ if(route){
+  const points=route.nodes.map(k=>planPoints[k].join(',')).join(' ')
+  g+='<g id="routeOverlay" pointer-events="none"><polyline id="routeLine" points="'+points+'"/><g id="routeLegs"></g><g id="routeArrows"></g><g id="stepMarker" display="none"><g class="routeSymbol"><circle r="11" fill="#a6d4ff" opacity=".24"/><circle r="6" fill="#101216" stroke="#a6d4ff" stroke-width="2"/><circle r="3.5" fill="#a6d4ff"/></g></g></g>'
+ }
  for(const p of [start,end])if(p){
-   const [x,y]=planPoints[p.node]
-   g+='<g pointer-events="none">'+dot(x,y,8,'#eceae4')+dot(x,y,6,ink)+dot(x,y,p===end?4:2,'#c5ccd4')+'</g>'
+  const [x,y]=planPoints[p.node]
+  const marker=p===end
+   ? '<path d="M0 0C-2 -3 -8 -9 -8 -14a8 8 0 1 1 16 0C8 -9 2 -3 0 0Z" fill="#a6d4ff" stroke="#101216" stroke-width="1.6"/>'+dot(0,-14,3,ink)
+   : dot(0,0,7,ink)+dot(0,0,5.5,'#eceae4')+dot(0,0,2.7,ink)
+  g+='<g pointer-events="none" transform="translate('+x+' '+y+')"><g class="routeSymbol">'+marker+'</g></g>'
  }
  return g
 }

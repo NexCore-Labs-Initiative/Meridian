@@ -128,3 +128,4 @@ aside:not(.open):not(.pending) #details,aside.pending:not(.open) #details sectio
  .bar,.key,#brand{display:none}
  .tools{bottom:8px;flex-direction:row}
 }
+@media(min-width:721px){#panel[data-size=mini]>:not(#grip){display:none}}

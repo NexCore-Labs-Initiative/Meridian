@@ -12,7 +12,7 @@
  button:enabled:hover,select:enabled:hover,summary:hover,#menu label:hover{
   background-image:linear-gradient(#ffffff12,#ffffff12)
  }
- :is(#fromHere,#nextStep,#action,#useDoor,#measure):enabled:hover{filter:brightness(1.12)}
+ :is(#fromHere,#startNavigation,#nextStep,#action,#useDoor,#measure):enabled:hover{filter:brightness(1.12)}
  a:hover{color:var(--paper,#eceae4)}
  #results:has(button:focus-visible) button:hover:not(:focus-visible){
   background:transparent
@@ -94,9 +94,9 @@ form input[type=search]::-webkit-search-cancel-button{appearance:none;display:no
 form input:placeholder-shown + #clearSearch{display:none}
 #clearSearch{flex:none;width:36px;padding:0;font-size:22px;line-height:1;color:var(--muted)}
 
-#results .searchGroup:not(:first-child){border-top:1px solid var(--line);margin-top:4px}
-#results .searchGroup h3{display:flex;align-items:center;margin:0}
-#results .groupToggle{
+:is(#results,#pointResults) .searchGroup:not(:first-child){border-top:1px solid var(--line);margin-top:4px}
+:is(#results,#pointResults) .searchGroup h3{display:flex;align-items:center;margin:0}
+:is(#results,#pointResults) .groupToggle{
  display:flex;align-items:center;justify-content:space-between;flex:1;
  font:600 15px/1.5 Figtree,sans-serif;color:var(--paper);min-height:46px
 }

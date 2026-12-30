@@ -7,10 +7,11 @@ function nameOf(p,arabic=ar){
  const names={N:'Knowledge Street',S:'South plaza',EN:'East exit · Knowledge Street',E:'East exit · College plaza',4:'East courtyard · Blue benches',W:'West entrance · step',W1:'West · north passage',W2:'West · south passage',D:'Stairs',L:'Stairs & lift',1:'Long dinosaur',2:'Spiny dinosaur',3:'Computer Science courtyard',Q1:'West lab zone',Q2:'East lab zone'}
  return fieldPlaces[p.code]?.[1]||names[p.code]||names[p.code[0]]
 }
-const clearPreview=bindMapPreview(value=>{
+function previewPoint(value){
  const selector=value.startsWith('lab')?'[data-lab="'+value.slice(3)+'"]':'[data-code="'+value+'"]'
  return $('drawing').querySelector(selector)
-})
+}
+const clearPreview=bindMapPreview(previewPoint)
 function closeSearch(refresh=false){
  clearPreview()
  clearResults(refresh)
@@ -37,9 +38,7 @@ function searchCategory(value){
  if(type==='door')return 'entrances'
  return type in searchGroups?type:'facilities'
 }
-function suggestions(showSaved=false){
- closeSearch(true)
- const term=showSaved===true?'':normalizeSearch($('query').value)
+function matchingPlaces(term){
  const matches=[]
  function add(value,title,code,aliases){
   const keys=[title,title+' '+code,...(value===code?[code]:[]),...aliases].map(normalizeSearch)
@@ -68,22 +67,29 @@ function suggestions(showSaved=false){
  }
  const order=Object.keys(searchGroups)
  matches.sort((a,b)=>a.score-b.score||order.indexOf(a.category)-order.indexOf(b.category))
- function result(item){
-  const btn=document.createElement('button')
-  btn.type='button'
-  btn.textContent=item.title
-  const sub=document.createElement('bdi')
-  sub.textContent=displayDigits(item.code)
-  btn.append(sub)
-  btn.onclick=()=>{
-   rememberPlace(item.value)
-   list[1].value=item.value
-   list[1].onchange()
-   $('query').blur()
-  }
-  btn.dataset.place=item.value
-  return btn
- }
+ return matches
+}
+function placeButton(item,choosePoint){
+ const btn=document.createElement('button')
+ btn.type='button'
+ btn.textContent=item.title
+ const sub=document.createElement('bdi')
+ sub.textContent=displayDigits(item.code)
+ btn.append(sub)
+ btn.onclick=()=>choosePoint(item.value)
+ btn.dataset.place=item.value
+ return btn
+}
+function suggestions(showSaved=false){
+ closeSearch(true)
+ const term=showSaved===true?'':normalizeSearch($('query').value)
+ const matches=matchingPlaces(term)
+ const result=item=>placeButton(item,value=>{
+  rememberPlace(value)
+  list[1].value=value
+  list[1].onchange()
+  $('query').blur()
+ })
  if(!term){
   const scan=document.createElement('button')
   scan.type='button'
@@ -137,8 +143,15 @@ function updatePanel(a,b,route,zone){
  $('panel').hidden=!visible
  document.body.classList.toggle('selected',visible)
  const point=b||a
+ for(const select of list){
+  const field=$(select.id+'Field')
+  field.textContent=select.selectedOptions[0]?.textContent||''
+  field.ariaLabel=$(select===list[0]?'from':'to').textContent+' · '+field.textContent
+ }
+ $('swapPoints').hidden=!(a&&b)
+ $('swapPoints').ariaLabel=L('تبديل البداية والوجهة','Swap start and destination')
  $('code').dir='auto'
- $('code').textContent=lab?labName(lab):point?nameOf(point)+' · '+displayDigits(point.code):L('المسار','Route')
+ $('code').textContent=lab?labName(lab):!b&&labOptions.has(list[0].value)?labName(labOptions.get(list[0].value)):point?nameOf(point)+' · '+displayDigits(point.code):L('المسار','Route')
  $('starts').hidden=!b||!!a
  $('fromHere').textContent=L('المسار من موقعي','Directions from here')
  $('fromSign').textContent=L('مسح لوحة','Scan sign')
@@ -152,6 +165,7 @@ function updatePanel(a,b,route,zone){
  $('msg').textContent=message
 }
 function bindUI(){
+ bindPointPicker()
  labels()
  $('fromHere').onclick=()=>$('locate').click()
  $('fromSign').onclick=()=>$('scan').click()
@@ -176,4 +190,69 @@ function bindUI(){
   e.preventDefault()
   closeSearch()
  }})
+}
+
+function bindPointPicker(){
+ const dialog=$('pointPicker'),input=$('pointQuery'),results=$('pointResults')
+ const clearPointPreview=bindMapPreview(previewPoint,undefined,results)
+ let target
+ function search(){
+  clearPointPreview()
+  results.replaceChildren()
+  const term=normalizeSearch(input.value)
+  const matches=matchingPlaces(term)
+  appendSearchGroups(matches,item=>L(...searchGroups[item.category]),item=>placeButton(item,value=>{
+   clearPointPreview()
+   dialog.close()
+   if(value===target.value)return
+   target.value=value
+   if(list.every(field=>field.value))setSheet('medium')
+   target.onchange()
+  }),!!term,results)
+  if(!matches.length)results.textContent=L('لا توجد نتائج. جرّب اسمًا أو رقمًا آخر.','No matches. Try another name or number.')
+  results.scrollTop=0
+ }
+ for(const select of list)$(select.id+'Field').onclick=()=>{
+  target=select
+  const title=select===list[0]?L('نقطة البداية','Starting point'):L('الوجهة','Destination')
+  $('pointTitle').textContent=input.ariaLabel=title
+  $('pointClose').ariaLabel=L('إغلاق','Close')
+  $('pointClear').ariaLabel=L('مسح البحث','Clear search')
+  input.placeholder=$('query').placeholder
+  input.value=''
+  search()
+  dialog.showModal()
+  input.focus()
+ }
+ input.oninput=()=>{
+  const pos=input.selectionStart
+  input.value=displayDigits(input.value)
+  input.setSelectionRange(pos,pos)
+  search()
+ }
+ $('pointClear').onclick=()=>{input.value='';search();input.focus()}
+ $('pointClose').onclick=()=>dialog.close()
+ dialog.onclose=clearPointPreview
+ dialog.onkeydown=e=>{
+  if(e.target===input&&e.key==='Enter'){
+   e.preventDefault()
+   const first=results.querySelector('[data-place]')
+   if(first&&!first.closest('[inert]'))first.click()
+  }
+  if(!['ArrowUp','ArrowDown'].includes(e.key))return
+  const buttons=[input,...results.querySelectorAll('button')].filter(b=>!b.closest('[inert]'))
+  const i=buttons.indexOf(e.target)
+  if(i<0)return
+  e.preventDefault()
+  buttons[(i+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus()
+ }
+ $('swapPoints').onclick=()=>{
+  const [from,to]=list
+  if(!from.value||!to.value)return
+  const old=from.value
+  from.value=to.value
+  to.value=old
+  setSheet('medium')
+  from.onchange()
+ }
 }
