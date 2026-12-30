@@ -124,3 +124,7 @@ Use `node core/lab.mjs --fusion` for the optional replay. Motion is simulated lo
 ## Phase 10.5 · [Route Quality Intelligence](quality-report.md)
 
 Use `node core/lab.mjs --quality` for fusion with optional route ranking and `node core/quality-benchmark.mjs` to audit the full pilot catalogue.
+
+## Phase 10.6 · [Map Validation Engine](validation-report.md)
+
+Run `node core/validate-pilot.mjs` for the ground-floor audit and `node core/validation-benchmark.mjs` for isolated link and place removal tests. Use `node core/lab.mjs --quality --verify` to check the saved replay.

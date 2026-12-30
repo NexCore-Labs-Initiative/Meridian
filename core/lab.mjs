@@ -104,7 +104,11 @@ const gapStats={missing,predicted,gapRMSE:Math.sqrt(gapSquared/missing)}
 console.log(gapStats)
 if(fusion||holdout){
  const file=quality?(holdout?'quality-holdout':'quality-results'):holdout?(fusion?'fusion-holdout':'control-holdout'):'fusion-results'
- if(process.argv.includes('--write'))writeFileSync(new URL('./'+file+'.json',import.meta.url),JSON.stringify({...report,gapStats})+'\n')
+ const url=new URL('./'+file+'.json',import.meta.url)
+ if(process.argv.includes('--verify')){
+  assert.deepEqual({...report,gapStats},JSON.parse(readFileSync(url,'utf8')))
+  console.log('Matched saved summary, gap statistics and all failure rows: '+file)
+ }else if(process.argv.includes('--write'))writeFileSync(url,JSON.stringify({...report,gapStats})+'\n')
 }else if(checkLandmarks){
  assert.deepEqual(report,JSON.parse(readFileSync(new URL('./lab-results.json',import.meta.url),'utf8')))
  console.log('Landmark replay matches the saved report and all failure rows.')

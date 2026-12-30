@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "counts": {
+    "nodes": 43,
+    "open": 45,
+    "components": 1,
+    "entrances": 11,
+    "destinations": 19,
+    "labs": 6,
+    "pairs": 209,
+    "reachable": 209
+  },
+  "errors": [],
+  "warnings": [
+    {
+      "code": "walls-not-checked",
+      "items": []
+    },
+    {
+      "code": "unlabelled-end",
+      "items": [
+        "nw"
+      ]
+    },
+    {
+      "code": "unlabelled-end",
+      "items": [
+        "sw"
+      ]
+    },
+    {
+      "code": "step-free-unknown",
+      "items": [
+        44
+      ]
+    }
+  ]
+}

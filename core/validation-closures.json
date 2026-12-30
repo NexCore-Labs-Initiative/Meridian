@@ -1,0 +1,108 @@
+{
+  "removed": 45,
+  "removedWithoutOutage": 20,
+  "missingPins": 30,
+  "closuresLosingReachability": 25,
+  "affected": [
+    {
+      "edge": "s4-glass",
+      "lost": 64
+    },
+    {
+      "edge": "glass-eastCourt",
+      "lost": 55
+    },
+    {
+      "edge": "eastCourt-q2",
+      "lost": 46
+    },
+    {
+      "edge": "W1-t1",
+      "lost": 38
+    },
+    {
+      "edge": "t1-a",
+      "lost": 38
+    },
+    {
+      "edge": "e-csDoor",
+      "lost": 37
+    },
+    {
+      "edge": "m1-s1",
+      "lost": 37
+    },
+    {
+      "edge": "q2-physics",
+      "lost": 37
+    },
+    {
+      "edge": "s1-hall",
+      "lost": 37
+    },
+    {
+      "edge": "csDoor-t2",
+      "lost": 28
+    },
+    {
+      "edge": "l-m1",
+      "lost": 28
+    },
+    {
+      "edge": "physics-s5",
+      "lost": 28
+    },
+    {
+      "edge": "t2-E1",
+      "lost": 19
+    },
+    {
+      "edge": "W2-l",
+      "lost": 19
+    },
+    {
+      "edge": "s5-E2",
+      "lost": 19
+    },
+    {
+      "edge": "N1-a",
+      "lost": 19
+    },
+    {
+      "edge": "hall-S1",
+      "lost": 19
+    },
+    {
+      "edge": "N2-bend",
+      "lost": 19
+    },
+    {
+      "edge": "bend-c",
+      "lost": 19
+    },
+    {
+      "edge": "s3-S2",
+      "lost": 19
+    },
+    {
+      "edge": "N3-e",
+      "lost": 19
+    },
+    {
+      "edge": "s4-S3",
+      "lost": 19
+    },
+    {
+      "edge": "w-W1",
+      "lost": 19
+    },
+    {
+      "edge": "hall-admin",
+      "lost": 11
+    },
+    {
+      "edge": "hall-math",
+      "lost": 11
+    }
+  ]
+}
