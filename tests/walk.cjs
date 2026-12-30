@@ -13,7 +13,7 @@ try{for(let width of [1400,390]){
  await p.fill('#q','A204');await p.press('#q','Enter')
  assert.equal(await p.isVisible('#action'),false)
  await p.selectOption('#start','0')
- assert.equal(await read('eta'),'1:38')
+ assert.equal(await read('eta'),width===390?'١:٣٨':'1:38')
  if(width===390){
   for(const [delta,size] of [[65,'mini'],[-60,'medium'],[-80,'full'],[80,'medium']]){
    const grip=await p.locator('#grip').boundingBox()
@@ -49,9 +49,9 @@ try{for(let width of [1400,390]){
   }
  }
  assert.ok(first)
- assert.match(await read('status'),/A-204/)
- assert.equal(await read('eta'),'0:00')
- await click('action');assert.equal(await read('eta'),'1:38')
+ assert.match(await read('status'),width===390?/A-٢٠٤/:/A-204/)
+ assert.equal(await read('eta'),width===390?'٠:٠٠':'0:00')
+ await click('action');assert.equal(await read('eta'),width===390?'١:٣٨':'1:38')
  await click('end')
  assert.equal(await p.isVisible('#panel'),false)
  assert.equal(await p.evaluate(()=>state.path),null)

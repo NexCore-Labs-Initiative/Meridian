@@ -57,7 +57,7 @@ const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../pa
  assert.equal(await p.isVisible('#capture'),false)
  await p.waitForSelector('#accept')
  assert.equal(await p.evaluate(()=>state.here),null)
- assert.match(await read('feedback'),/LAB-101/)
+ assert.match(await read('feedback'),/مختبر ١٠١/)
  assert.equal(await p.evaluate(()=>fake.getTracks()[0].readyState),'ended')
  await click('accept')
  assert.deepEqual(await p.evaluate(()=>[state.here,f,state.path.nodes.at(-1),state.path.links.some(e=>e.kind==='lift')]),['LAB-101',0,'A-204',true])

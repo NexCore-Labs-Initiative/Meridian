@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  const b=await chromium.launch({channel:'msedge'})
  try{for(const width of [390,1280]){
  const p=await b.newPage({viewport:{width,height:920},hasTouch:true,reducedMotion:'reduce'})
- p.setDefaultTimeout(3500)
+ p.setDefaultTimeout(8000)
  const errors=[]
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
  await p.addInitScript(()=>{

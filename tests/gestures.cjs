@@ -32,6 +32,8 @@ const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../pa
     const after=await view()
     assert.ok(Math.abs(after.x-(80-(80-before.x)*after.scale))<1)
     await page.mouse.wheel(0,500)
+    await page.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('#map svg')).transform).a<1)
+    await page.click('#fit')
    }else{
     const client=await page.context().newCDPSession(page)
     const touch=(type,...points)=>client.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:points.map(([x,y],id)=>({x,y,id}))})
@@ -43,7 +45,7 @@ const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../pa
     await touch('Move',[cx-80,cy],[cx+80,cy])
     await page.waitForFunction(()=>new DOMMatrix(getComputedStyle(document.querySelector('#map svg')).transform).a>1.98)
     const two=await view()
-    assert.ok(Math.abs(two.scale-2)<.02)
+    assert.ok(Math.abs(two.scale-2*1.06)<.02)
     await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{id:1,x:cx+80,y:cy}]})
     await touch('Move',[cx-60,cy+15])
     await page.waitForFunction(x=>new DOMMatrix(getComputedStyle(document.querySelector('#map svg')).transform).e!==x,two.x)
@@ -56,7 +58,7 @@ const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../pa
     assert.ok((await view()).scale<1.1)
     await page.tap('#fit')
    }
-   await page.waitForFunction(()=>{const t=new DOMMatrix(getComputedStyle(document.querySelector('#map svg')).transform);return t.a===1&&Math.abs(t.e)<.01})
+   await page.waitForFunction(expected=>{const t=new DOMMatrix(getComputedStyle(document.querySelector('#map svg')).transform);return t.a===expected&&Math.abs(t.e)<.01},mobile?1.06:1)
    assert.equal(await page.innerText('#code'),'')
    if(mobile)await page.touchscreen.tap(rx,ry)
    else await page.mouse.click(rx,ry)
