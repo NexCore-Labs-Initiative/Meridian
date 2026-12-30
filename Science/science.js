@@ -98,6 +98,20 @@ function choose(code){
  syncLab()
  frameSelection()
 }
+// Approximate north-up registration from the reference view centre, crop and scale bar.
+// Replace with field-checked anchors before using distances for directions.
+const reference={lat:23.5918845,lon:58.1678281,x:537,y:307,metresPerPixel:20/66}
+let liveCore,applyProgress
+try{liveCore=window.MeridianLive?.connect(graph,reference,planPoints)}
+catch{console.warn('Core unavailable. Using manual routes.')}
+function resetProgress(){
+ stepDistance=stepIndex=0
+}
+function releaseTracking(){
+ const restore=liveCore?.stop()
+ if(restore)resetProgress()
+ if(tripKey)render()
+}
 // Manual progress is separate from the device-location marker.
 let stepFrame,stepDistance=0,trackingStep=false
 function followStep(nodes,at,until,animate){
@@ -154,6 +168,7 @@ function guidance(route,a,b,zone){
  cancelAnimationFrame(stepFrame)
  trackingStep=false
  const key=route?list.map(s=>s.value).join(':'):''
+ applyProgress=null
  const changed=key!==tripKey
  if(changed){
   stepDistance=0
@@ -172,7 +187,7 @@ function guidance(route,a,b,zone){
  if(nodes.length>1){
   const [x,y]=planPoints[nodes[0]], [u,v]=planPoints[nodes[1]]
   const heading=u>x?L('شرقًا','east'):u<x?L('غربًا','west'):v>y?L('جنوبًا','south'):L('شمالًا','north')
-  steps.push({at:0,icon:u>x?'→':u<x?'←':v>y?'↓':'↑',text:L('من ','From ')+a.code+L(' اتجه ',' head ')+heading})
+  steps.push({at:0,icon:u>x?'→':u<x?'←':v>y?'↓':'↑',text:(route.origin?L('مسار جديد، اتجه ','Rerouted. Head '):L('من ','From ')+a.code+L(' اتجه ',' head '))+heading})
  }
  let crossings=0
  for(let i=1;i<nodes.length-1;i++){
@@ -182,22 +197,26 @@ function guidance(route,a,b,zone){
   const [[x0,y0],[x,y],[x1,y1]]=nodes.slice(i-1,i+2).map(n=>planPoints[n])
   const cross=(x-x0)*(y1-y)-(y-y0)*(x1-x)
   const landmark=pin?nameOf(pin)+' · '+pin.code:''
-  if(cross){
+  const cue=liveCore&&MeridianLive.scienceLandmark(nodes[i-1],k,nodes[i+1],cross>0?'right':cross<0?'left':'straight')
+  if(cue&&(cross||pin)){
+   steps.push({at:i,icon:cross>0?'↱':cross<0?'↰':'↑',text:L(cue.ar,cue.en)})
+   if(cross)crossings=0
+  }else if(cross){
    const where=landmark?L(' قرب ',' near ')+landmark:L(' عند التقاطع ',' at junction ')+crossings
    steps.push({at:i,icon:cross>0?'↱':'↰',text:(cross>0?L('انعطف يمينًا','Turn right'):L('انعطف يسارًا','Turn left'))+where})
    crossings=0
   }else if(pin)steps.push({at:i,icon:'↑',text:L('مرّ بجانب ','Pass ')+landmark})
  }
  steps.push({at:nodes.length-1,icon:'✓',text:nodes.length===1?L('البداية والوجهة في المنطقة نفسها','Start and destination share a zone'):L('وصلت إلى ','You have reached ')+target})
- function tripEstimate(at){
-  const distance=links.slice(at).reduce((sum,edge)=>sum+edge.cost,0)*reference.metresPerPixel
+ const remaining=nodes.map((_,i)=>links.slice(i).reduce((sum,edge)=>sum+edge.cost,0)*reference.metresPerPixel)
+ function tripEstimate(at,distance=remaining[at]){
   if(!distance)return navigating?L('المتبقي 0 م · 0 د','0 m · 0 min left'):L('نفس النقطة','Same point')
   const seconds=Math.ceil(distance/1.25)
   const time=navigating&&seconds<60?seconds+L(' ث',' sec'):Math.ceil(seconds/60)+L(' د',' min')
   const stats=Math.max(1,Math.round(distance))+L(' م · ',' m · ')+time
   return navigating?L('المتبقي '+stats,stats+' left'):L('حوالي ','Est. ')+stats
  }
- $('routeNote').textContent=[links.includes(stepEdge)?L('درجة عند الوصلة الغربية','Step at west passage'):'',[a,b].some(p=>fieldPlaces[p.code])?L('مواقع المداخل تقريبية.','Entrance locations are approximate.'):'',labOptions.has(list[0].value)?L('المسار بين المناطق، ومواقع أبواب المختبرات غير مؤكّدة.','Lab doors unverified. Route uses lab zones.'):lab?L('ينتهي المسار عند المنطقة فقط. موقع باب المختبر غير مؤكّد.','Zone only. Lab door unverified.'):''].filter(Boolean).join(' · ')
+ $('routeNote').textContent=[links.some(link=>link.name===stepEdge.name)?L('درجة عند الوصلة الغربية','Step at west passage'):'',[a,b].some(p=>fieldPlaces[p.code])?L('مواقع المداخل تقريبية.','Entrance locations are approximate.'):'',labOptions.has(list[0].value)?L('المسار بين المناطق، ومواقع أبواب المختبرات غير مؤكّدة.','Lab doors unverified. Route uses lab zones.'):lab?L('ينتهي المسار عند المنطقة فقط. موقع باب المختبر غير مؤكّد.','Zone only. Lab door unverified.'):''].filter(Boolean).join(' · ')
  $('previousStep').textContent=L('السابق','Previous')
  $('tripProgress').ariaLabel=L('خطوات المسار','Route steps')
  $('tripProgress').max=steps.length
@@ -223,6 +242,19 @@ function guidance(route,a,b,zone){
   if(animate)centerStep.hidden=true
   followStep(nodes,step.at,until,animate)
  }
+ applyProgress=fix=>{
+  if(!navigating||steps.length<2||!Number.isFinite(fix.remaining))return
+  // Do not announce a turn on the approach or arrival on a single near fix.
+  const index=fix.arrived?steps.length-1:steps.findLastIndex((step,i)=>
+   i===0||(i<steps.length-1&&remaining[step.at]>=fix.remaining+1.5))
+  if(index!==stepIndex){
+   stepIndex=index
+   cancelAnimationFrame(stepFrame)
+   trackingStep=false
+   show()
+  }
+  if(!fix.arrived)$('tripStats').textContent=displayDigits(tripEstimate(0,Math.max(1,fix.remaining)))
+ }
  centerStep.onclick=()=>{
   pauseCenter()
   show(true)
@@ -235,9 +267,9 @@ function guidance(route,a,b,zone){
   $('panel').scrollTop=0
   $('nextStep').focus({preventScroll:true})
  }
- $('previousStep').onclick=()=>{if(stepIndex){stepIndex--;show(true)}}
+ $('previousStep').onclick=()=>{if(stepIndex){liveCore?.takeControl();stepIndex--;show(true)}}
  $('nextStep').onclick=()=>{
-  if(stepIndex<steps.length-1){stepIndex++;show(true);return}
+  if(stepIndex<steps.length-1){liveCore?.takeControl();stepIndex++;show(true);return}
   $('clear').click()
  }
  if(!navigating)paintRoute(nodes)
@@ -249,7 +281,14 @@ function render(){
  const zone=Object.keys(labGroups).find(k=>labGroups[k].includes(lab))
  const startLab=labOptions.get(list[0].value)
  const a=find(startLab?labZone(startLab):list[0].value),b=find(zone||list[1].value)
- const route=a?.node&&b?.node?routesFrom(graph,a.node)(b.node):null
+ const shortest=a?.node&&b?.node?routesFrom(graph,a.node)(b.node):null
+ let route=shortest
+ if(liveCore){
+  try{route=liveCore.select(shortest?list.map(s=>s.value).join(':'):'',shortest)}
+  catch{liveCore=null;resetProgress();console.warn('Core unavailable. Using shortest route.')}
+ }
+ if(route?.origin)planPoints.liveStart=route.origin
+ else delete planPoints.liveStart
  updatePanel(a,b,route,zone)
  updatePlaceActions()
  $('drawing').innerHTML=floorPlan(a,b,route,lab,zone,startLab)

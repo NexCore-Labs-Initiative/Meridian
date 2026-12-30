@@ -1,6 +1,3 @@
-// Approximate north-up registration from the reference view centre, crop and scale bar.
-// Replace with field-checked anchors before using distances for directions.
-const reference={lat:23.5918845,lon:58.1678281,x:537,y:307,metresPerPixel:20/66}
 const labZone=n=>Object.keys(labGroups).find(zone=>labGroups[zone].includes(n))
 let requestId=0
 function projectFix({latitude,longitude,accuracy}){
@@ -50,6 +47,7 @@ function resetFix(){
  $('dot').replaceChildren()
  $('nearby').replaceChildren()
  $('around').open=false
+ releaseTracking()
  refreshPosition()
 }
 function pauseCenter(){
@@ -220,13 +218,29 @@ function beginWatch(){
   if(token!==requestId||!active)return
   const time=fix.timestamp??Date.now()
   if(last&&time<last.time)return
-  const age=Math.max(0,Date.now()-time)
+  const now=Date.now()
+  if(!Number.isFinite(time)||time>now){invalidate('weak');return}
+  const age=now-time
   if(age>=20000){invalidate('stale');return}
-  const match=projectFix(fix.coords)
+  const match=fix.coords&&projectFix(fix.coords)
   if(!match||(match.accuracy>20&&last&&last.accuracy<=20)){invalidate('weak');return}
+  let result
+  if(liveCore){
+   try{result=liveCore.observe({timestamp:time,coords:fix.coords},now,navigating)}
+   catch{
+    liveCore=null
+    resetProgress()
+    render()
+    console.warn('Core unavailable. Using device position.')
+   }
+   if(result?.ignored)return
+   if(result?.rejected){invalidate('weak');return}
+  }
   const first=!last
   issue=''
-  last={...match,time,point:mapPosition(match.px,match.py)}
+  last={...match,time,point:result?.point??mapPosition(result?.px??match.px,result?.py??match.py)}
+  if(result?.rerouted){resetProgress();render()}
+  if(result)applyProgress?.(result)
   bearing=Number.isFinite(fix.coords.heading)&&fix.coords.speed>0?fix.coords.heading:null
   clearTimeout(expiry)
   expiry=setTimeout(()=>{if(token===requestId)invalidate('stale')},20000-age)
@@ -252,7 +266,7 @@ $('locate').onclick=()=>{
 }
 document.addEventListener('visibilitychange',()=>{
  if(!active)return
- if(document.hidden){stopSensors();invalidate('paused')}
+ if(document.hidden){stopSensors();invalidate('paused');releaseTracking()}
  else if(watch===null)beginWatch()
 })
 window.addEventListener('pagehide',()=>{resetFix();render()})

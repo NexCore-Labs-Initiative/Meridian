@@ -29,6 +29,8 @@ jobs:
         with:
           node-version: 24
       - name: Install the Edge test driver
-        run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1
+        run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.62.1 esbuild@0.25.12
+      - name: Check browser engine build
+        run: node scripts/build-live.cjs --check
       - name: Run ${{ matrix.suite }} checks
         run: node scripts/qa.cjs ${{ matrix.suite }}
