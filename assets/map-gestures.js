@@ -2,6 +2,28 @@
 function mapGestures(map,{stop,move,wheel,pick}){
  const pointers=new Map()
  let origin,place,turning=false,dragged=false
+ // Wait briefly before selecting a pin or dismissing a sheet.
+ let pending
+ function cancelTap(){
+  if(pending)clearTimeout(pending.timer)
+  pending=null
+ }
+ function tap(e){
+  const anchor=point(e),kind=e.pointerType
+  const radius=kind==='touch'?28:10
+  if(pending&&pending.kind===kind&&Math.hypot(anchor.x-pending.x,anchor.y-pending.y)<=radius){
+   cancelTap()
+   wheel(anchor,1.8,320)
+   return
+  }
+  cancelTap()
+  const selected=place
+  pending={...anchor,kind,timer:setTimeout(()=>{
+   pending=null
+   if(selected)pick(selected)
+   else map.dispatchEvent(new Event('meridian:backgroundtap'))
+  },280)}
+ }
  function point(e){
   const r=map.getBoundingClientRect()
   return {x:e.clientX-r.left-r.width/2,y:e.clientY-r.top-r.height/2}
@@ -18,6 +40,7 @@ function mapGestures(map,{stop,move,wheel,pick}){
  map.addEventListener('wheel',e=>{
   e.preventDefault()
   if(pointers.size)return
+  cancelTap()
   const delta=(e.deltaY||e.deltaX)*(e.deltaMode===1?16:e.deltaMode===2?map.clientHeight:1)
   if(e.shiftKey){stop();rotate(delta*.004)}
   else wheel(point(e),Math.exp(-Math.max(-.65,Math.min(.65,delta*(e.ctrlKey?.009:.0025)))))
@@ -25,6 +48,7 @@ function mapGestures(map,{stop,move,wheel,pick}){
  map.addEventListener('pointerdown',e=>{
   if(e.button!==0||pointers.size>=2)return
   stop()
+  if(pointers.size||e.shiftKey)cancelTap()
   if(!pointers.size){
    origin=point(e)
    turning=e.shiftKey
@@ -38,6 +62,7 @@ function mapGestures(map,{stop,move,wheel,pick}){
   if(!pointers.has(e.pointerId))return
   const p=point(e)
   if(!dragged&&Math.hypot(p.x-origin.x,p.y-origin.y)<5)return
+  cancelTap()
   dragged=true
   map.classList.add('dragging')
   const before=pair()
@@ -51,13 +76,16 @@ function mapGestures(map,{stop,move,wheel,pick}){
   if(!pointers.delete(e.pointerId))return
   if(!pointers.size){
    map.classList.remove('dragging')
-   if(e.type==='pointerup'&&!dragged&&place)pick(place)
+   if(e.type==='pointerup'&&!dragged)tap(e)
+   else cancelTap()
    place=null
   }
  }
  for(const type of ['pointerup','pointercancel','lostpointercapture'])map.addEventListener(type,release)
- window.addEventListener('blur',()=>{pointers.clear();map.classList.remove('dragging')})
+ window.addEventListener('blur',()=>{cancelTap();pointers.clear();map.classList.remove('dragging')})
+ window.addEventListener('pointerdown',e=>{if(pending&&!map.contains(e.target))cancelTap()},true)
  map.addEventListener('keydown',e=>{
+  cancelTap()
   if(!e.shiftKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
   e.preventDefault()
   stop()

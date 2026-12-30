@@ -31,7 +31,7 @@ function mapControls(map, selectRoom) {
     frame = 0
     target = scale
   }
-  function zoomTo(value, anchor, reset=false, focus=null) {
+  function zoomTo(value, anchor, reset=false, focus=null, duration=150) {
     cancelAnimationFrame(frame)
     target = clamp(value,.65,6)
     const ratio = target/scale
@@ -39,7 +39,7 @@ function mapControls(map, selectRoom) {
     const ty = focus ? focus.y : reset ? 0 : anchor.y-(anchor.y-y)*ratio
     const before = {scale,x,y,angle:Math.atan2(Math.sin(angle),Math.cos(angle))}, start = performance.now()
     function animate(now) {
-      const t = reduced.matches ? 1 : 1-Math.pow(1-clamp((now-start)/(focus?360:150),0,1),3)
+      const t = reduced.matches ? 1 : 1-Math.pow(1-clamp((now-start)/(focus?360:duration),0,1),3)
       if(reset||focus)angle=before.angle*(1-t)
       scale = before.scale+(target-before.scale)*t
       x = before.x+(tx-before.x)*t
@@ -52,7 +52,7 @@ function mapControls(map, selectRoom) {
   mapGestures(map,{
     stop,
     pick:data=>selectRoom(+data.room),
-    wheel:(anchor,factor)=>zoomTo(target*factor,anchor),
+    wheel:(anchor,factor,duration)=>zoomTo(target*factor,anchor,false,null,duration),
     move(from,to,ratio,turn){
       const next=clamp(scale*ratio,.65,6)
       const delta=rotateOffset(from.x-x,from.y-y,turn)

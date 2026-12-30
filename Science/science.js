@@ -367,13 +367,13 @@ function stopZoom(){
  cancelAnimationFrame(zoomFrame)
  zoomGoal=undefined
 }
-function easeZoom(target,anchor,center){
+function easeZoom(target,anchor,center,anchorDuration=160){
  if(center)cancelAnimationFrame(zoomFrame)
  else {stopZoom();if(!anchor&&navigating)manualMapMove()}
  const x0=cx,y0=cy,angle0=Math.atan2(Math.sin(rotation),Math.cos(rotation))
  const initial=zoom,start=performance.now()
  const goal=zoomGoal=Math.max(.65,Math.min(6,target))
- const duration=center?360:anchor?160:300
+ const duration=center?360:anchor?anchorDuration:300
  function tick(now){
   const t=motion.matches?1:Math.min(1,Math.max(0,(now-start)/duration))
   const z=t===1?goal:goal+(initial-goal)*(1-t)**3
@@ -426,7 +426,7 @@ function transformMap(from,to,ratio,angle){
 }
 mapGestures($('map'),{
  stop:stopZoom,move:transformMap,pick:activate,
- wheel:(anchor,factor)=>easeZoom((zoomGoal??zoom)*factor,anchor)
+ wheel:(anchor,factor,duration)=>easeZoom((zoomGoal??zoom)*factor,anchor,null,duration)
 })
 function activate(data){if(data.lab)selectLab(+data.lab);else if(data.code)choose(data.code)}
 svg.onkeydown=e=>{

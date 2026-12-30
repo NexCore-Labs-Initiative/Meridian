@@ -140,7 +140,7 @@ document.addEventListener('pointerdown',e=>{
   if(e.target!==dialog||!outsideDialog(dialog,e))return
  }else{
   if(panel.hidden||!$('menu').hidden||$('results').childElementCount)return
-  if(e.target.closest('#panel,header,button,a,input,select,.tools,.pin,.unit,[role=button]'))return
+  if(e.target.closest('#map,#panel,header,button,a,input,select,.tools,.pin,.unit,[role=button]'))return
  }
  outsideTap={x:e.clientX,y:e.clientY,dialog}
 },true)
@@ -154,7 +154,11 @@ document.addEventListener('click',e=>{
  if(!tap||!e.detail||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>5)return
  if(tap.dialog){
   if(e.target===tap.dialog&&outsideDialog(tap.dialog,e))tap.dialog.close()
- }else if(!panel.hidden&&!document.querySelector('dialog[open]')){
+ }else dismissOutside()
+},true)
+$('map').addEventListener('meridian:backgroundtap',dismissOutside)
+function dismissOutside(){
+ if(!panel.hidden&&$('menu').hidden&&!$('results').childElementCount&&!document.querySelector('dialog[open]')){
   // Science shows the guide, Palm Court shows the trip summary.
   const route=$('guide')||$('summary')
   if(route&&!route.hidden){
@@ -163,7 +167,7 @@ document.addEventListener('click',e=>{
    $('sheet').textContent=L('التفاصيل','Details')
   }else closePanelButton.click()
  }
-},true)
+}
 
 $('clearSearch').onclick=()=>{
  const input=$('query')||$('q')

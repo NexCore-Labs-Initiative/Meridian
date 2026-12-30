@@ -13,6 +13,9 @@ const map={
  setPointerCapture(){},classList:{add(){},remove(){}},
  addEventListener:(name,handler)=>handlers[name]=handler
 }
+let pendingTap
+context.setTimeout=fn=>{pendingTap=fn;return 1}
+context.clearTimeout=()=>{pendingTap=null}
 let picks=0
 const compass={querySelector:()=>({setAttribute(){}})}
 context.document={createElement:()=>compass,querySelector:()=>({prepend(){}}),documentElement:{lang:'en'},addEventListener(){}}
@@ -45,6 +48,8 @@ verify(-20,40,Math.PI,2)
 assert.equal(picks,0)
 pointer('down',1,0,0)
 pointer('up',1,0,0)
+assert.equal(picks,0)
+pendingTap()
 assert.equal(picks,1)
 assert.equal(compass.hidden,false)
 compass.onclick()

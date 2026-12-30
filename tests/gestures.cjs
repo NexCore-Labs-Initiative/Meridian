@@ -20,6 +20,26 @@ const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../pa
    await page.mouse.up()
    await page.keyboard.up('Shift')
    await reset.waitFor({state:'visible',timeout:2500})
+   // Zoom around an off-centre point while the map is rotated.
+   const x=Math.round(box.x+box.width/2+36),y=Math.round(box.y+box.height/2-20)
+   const sample=()=>page.evaluate(({x,y})=>{
+    const m=(document.querySelector('#mapPlane')||document.querySelector('#map svg')).getScreenCTM()
+    const p=new DOMPoint(x,y).matrixTransform(m.inverse())
+    return {x:p.x,y:p.y,scale:Math.hypot(m.a,m.b)}
+   },{x,y})
+   const before=await sample()
+   if(mobile){
+    await page.touchscreen.tap(x,y)
+    await page.touchscreen.tap(x,y)
+   }else await page.mouse.dblclick(x,y)
+   await page.waitForFunction(scale=>{
+    const m=(document.querySelector('#mapPlane')||document.querySelector('#map svg')).getScreenCTM()
+    return Math.hypot(m.a,m.b)>scale*1.799
+   },before.scale,{timeout:2200})
+   const after=await sample()
+   assert.ok(Math.hypot(after.x-before.x,after.y-before.y)*after.scale<2)
+   assert.equal(await page.isVisible('#panel'),false)
+   console.log(name,mobile?'double tap':'double click','zoom passed')
    if(mobile)await reset.tap()
    else await reset.click()
    await reset.waitFor({state:'hidden',timeout:2500})
@@ -88,6 +108,7 @@ const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../pa
    assert.equal(await page.innerText('#code'),'')
    if(mobile)await page.touchscreen.tap(rx,ry)
    else await page.mouse.click(rx,ry)
+   await page.waitForSelector('#panel:not([hidden])',{timeout:1500})
    assert.equal(await page.innerText('#code'),'A-102')
    if(mobile){
     const client=await page.context().newCDPSession(page)
