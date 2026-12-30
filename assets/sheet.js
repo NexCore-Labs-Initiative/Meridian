@@ -16,16 +16,23 @@ function setSheet(size){
   if(from!==to)resizing=panel.animate([{height:from+'px'},{height:to+'px'}],{duration:210,easing:'cubic-bezier(.2,.7,.3,1)'})
  }
 }
-$('sheet').onclick=()=>{
+function toggleSheet(){
  if(panel.dataset.size==='mini')setSheet(restoreSize||'medium')
  else setSheet(panel.classList.contains('open')?'medium':'full')
  draw()
 }
-let drag
+// A touch release after a swipe may not generate a compatibility click.
+// Handle it once, leaving keyboard and assistive activation intact.
+let drag,handledTouch=false
+$('sheet').onclick=e=>{
+ if(handledTouch&&e.detail>0)return
+ toggleSheet()
+}
 grip.onpointerdown=e=>{
+ if(e.isPrimary)handledTouch=false
  if(!e.isPrimary||e.button!==0||e.target.closest('#end,#clear')||!matchMedia('(max-width:720px)').matches)return
  e.target.setPointerCapture(e.pointerId)
- drag={y:e.clientY,height:panel.offsetHeight,id:e.pointerId}
+ drag={x:e.clientX,y:e.clientY,height:panel.offsetHeight,id:e.pointerId}
 }
 grip.onpointermove=e=>{
  if(drag?.id!==e.pointerId)return
@@ -44,6 +51,9 @@ grip.onpointerup=e=>{
    setSheet(sizes[Math.max(0,Math.min(2,sizes.indexOf(panel.dataset.size)+step))])
    panel.style.height=''
    draw()
+ }else if(e.pointerType==='touch'&&e.target.closest('#sheet')){
+   handledTouch=true
+   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)toggleSheet()
  }
  drag=null
 }

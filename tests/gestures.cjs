@@ -71,18 +71,9 @@ const file=require('url').pathToFileURL(require('path').resolve(__dirname,'../pa
     }
     await page.waitForSelector('#panel[data-size=full]')
     await page.locator('#panel').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
-    // Use the same touch source for both the swipe and the tap.
-    const sheet=await page.locator('#sheet').boundingBox()
-    await page.evaluate(()=>{
-     for(const type of ['pointerdown','pointerup','pointercancel','click']){
-      document.addEventListener(type,e=>console.log(type,e.target.id,e.clientX,e.clientY),{once:true,capture:true})
-     }
-    })
-    page.on('console',msg=>console.log(msg.text()))
-    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sheet.x+sheet.width-40,y:sheet.y+12,id:0}]})
-    await page.waitForTimeout(90)
-    await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    await page.tap('#sheet')
     await page.waitForSelector('#panel[data-size=medium]',{timeout:5000})
+    await page.locator('#panel').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)))
     assert.equal(await page.getAttribute('#panel','data-size'),'medium')
    }
    assert.deepEqual(errors,[])
