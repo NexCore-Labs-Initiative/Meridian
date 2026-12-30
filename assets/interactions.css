@@ -112,3 +112,12 @@ form input:placeholder-shown + #clearSearch{display:none}
  .groupBody{transition:grid-template-rows .22s cubic-bezier(.2,.7,.3,1),opacity .16s}
  .groupToggle::after{transition:transform .18s ease}
 }
+
+#endPrompt{
+ width:min(340px,92vw);padding:20px;border:1px solid var(--line);border-radius:20px;
+ color:var(--paper);background:#1c1f24;box-shadow:0 12px 36px #0005;font:inherit
+}
+#endPrompt::backdrop{background:#0007}
+#endQuestion{display:block;font-size:18px;margin-bottom:18px}
+#endPrompt button{flex:1;min-height:44px;padding:6px;border:1px solid var(--line)}
+#continueTrip{background:var(--accent);color:#101216}

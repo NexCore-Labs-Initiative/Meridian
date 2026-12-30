@@ -101,7 +101,25 @@ function finishPanelClose(){
  panel.inert=false
  resetPanel()
 }
+const endPrompt=document.createElement('dialog')
+endPrompt.id='endPrompt'
+endPrompt.setAttribute('aria-labelledby','endQuestion')
+endPrompt.innerHTML='<strong id="endQuestion"></strong><div class="row"><button type="button" autofocus id="continueTrip"></button><button type="button" id="confirmEnd"></button></div>'
+document.body.append(endPrompt)
+$('continueTrip').onclick=()=>endPrompt.close()
+$('confirmEnd').onclick=()=>{
+ endPrompt.close()
+ closePanel()
+}
 closePanelButton.onclick=()=>{
+ const inProgress=$('guide')?navigating&&!$('guide').classList.contains('arrived'):trip&&!state.arrived
+ if(!inProgress)return closePanel()
+ $('endQuestion').textContent=L('هل تريد إنهاء الرحلة؟','End this trip?')
+ $('continueTrip').textContent=L('متابعة الملاحة','Continue trip')
+ $('confirmEnd').textContent=L('إنهاء الرحلة','End trip')
+ endPrompt.showModal()
+}
+function closePanel(){
  if(closingPanel)return
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return resetPanel()
  closingPanel=panel.animate([{opacity:getComputedStyle(panel).opacity},{opacity:0,translate:'0 8px'}],
