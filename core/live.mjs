@@ -2,7 +2,7 @@
 import {fromSketch} from './position.mjs'
 import {alignedPlane,acquisition} from './alignment.mjs'
 export {registration,alignedPlane} from './alignment.mjs'
-import {createFusionTracker} from './fusion.mjs'
+import {createGpsFilter} from './gps-filter.mjs'
 import {corridorNetwork} from './matching.mjs'
 import {scienceLandmark} from './landmarks.mjs'
 import {createRerouter} from './rerouting.mjs'
@@ -18,7 +18,7 @@ export function connect(graph,reference,drawing){
  const network={points,edges:graph.edges}
  const edges=new Map(graph.edges.map(edge=>[edge.name,edge]))
  const match=corridorNetwork(network)({maxAccuracy:5,maxOffset:3})
- const tracker=createFusionTracker()
+ const tracker=createGpsFilter()
  let engine,route,key,stamp=-Infinity,manual=false
  function linksFor(nodes){
   return nodes.slice(1).map((to,i)=>{
