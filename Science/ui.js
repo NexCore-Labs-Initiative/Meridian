@@ -141,6 +141,7 @@ function draw(){
 function updatePanel(a,b,route,zone){
  const visible=!!(manualOpen||a||b||!$('location').hidden)
  $('panel').hidden=!visible
+ $('panel').classList.toggle('location-only',visible&&!manualOpen&&!a&&!b)
  document.body.classList.toggle('selected',visible)
  const point=b||a
  for(const select of list){

@@ -30,6 +30,7 @@ function walk(to){
  if(!trip)trip=Navigation.create(origin,room(n))
  if(to){
    const next=trip.move(to)
+   navigationPulse(next.arrived)
    notice=next.changed?'reroute':''
  }
  f=building.points.get(trip.update().here).floor

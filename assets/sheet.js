@@ -1,6 +1,11 @@
 const panel=$('panel'),grip=$('grip')
 const sizes=['mini','medium','full']
 let resizing,restoreSize
+// Feedback belongs to actual navigation changes, never a redraw or reload.
+function navigationPulse(arrived=false){
+ if(document.hidden||!navigator.maxTouchPoints||typeof navigator.vibrate!=='function')return
+ try{navigator.vibrate(arrived?[18,55,18]:12)}catch{} // Device policy may block vibration.
+}
 function setSheet(size){
  const animate=!panel.hidden&&matchMedia('(max-width:720px) and (prefers-reduced-motion:no-preference)').matches
  const from=animate?panel.getBoundingClientRect().height:0
@@ -48,7 +53,8 @@ grip.onpointerup=e=>{
  if(drag.active){
    const dy=drag.y-e.clientY
    const step=Math.abs(dy)>32?Math.sign(dy):0
-   setSheet(sizes[Math.max(0,Math.min(2,sizes.indexOf(panel.dataset.size)+step))])
+   const minSize=panel.classList.contains('location-only')?1:0
+   setSheet(sizes[Math.max(minSize,Math.min(2,sizes.indexOf(panel.dataset.size)+step))])
    panel.style.height=''
    draw()
  }else if(e.pointerType==='touch'&&e.target.closest('#sheet')){

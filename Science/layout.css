@@ -342,3 +342,22 @@
  #panel[data-size=mini]:has(#guide:not([hidden],.preview)){height:auto;min-height:var(--bottom)}
  #panel[data-size=mini]:has(#guide:not([hidden],.preview)) #sheet:before{inset-inline-start:calc(50% - 1px)}
 }
+
+/* A location check needs no route form until the user expands it. */
+#panel.location-only #grip .row,
+#panel.location-only:not(.open) #controls > :not(#location),
+#panel.location-only:not(.open) #location > :is(.tracking-row:not(:first-child),#around,#compass){display:none}
+#panel.location-only:not(.open) #location{border:0;padding:0}
+#panel.location-only:not(.open) #fix{margin:0}
+#panel.location-only #forget{min-height:40px}
+@media(min-width:721px){
+ #panel.location-only #sheet{position:static;padding-inline:0 8px}
+ #panel.location-only #grip{top:0}
+}
+@media(max-width:720px){
+ body:has(#panel.location-only:not(.open):not([hidden])){--bottom:calc(136px + env(safe-area-inset-bottom))}
+ body:has(#panel.location-only.open:not([hidden])){--bottom:min(420px,48dvh)}
+ #panel.location-only.open{height:var(--bottom)}
+ #panel.location-only:not(.open){height:auto;padding-top:4px}
+ #panel.location-only #grip{padding-top:30px}
+}

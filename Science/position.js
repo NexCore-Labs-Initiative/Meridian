@@ -263,13 +263,14 @@ function beginWatch(){
 $('around').ontoggle=()=>{if($('around').open&&matchMedia('(max-width:720px)').matches)setSheet('full')}
 $('forget').onclick=()=>{resetFix();render()}
 $('scanNearby').onclick=()=>$('scan').click()
-$('recenter').onclick=()=>{setSheet('medium');$('panel').scrollTop=0;recenter()}
+$('recenter').onclick=recenter
 $('locate').onclick=()=>{
- if(active){setSheet('medium');$('panel').scrollTop=0;recenter();return}
+ if(active){recenter();return}
  resetFix()
  active=following=true
  refreshPosition()
- setSheet('medium');render()
+ if($('panel').hidden||$('panel').dataset.size==='mini')setSheet('medium')
+ render()
  beginWatch()
 }
 document.addEventListener('visibilitychange',()=>{

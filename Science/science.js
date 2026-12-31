@@ -250,6 +250,7 @@ function guidance(route,a,b,zone){
    i===0||(i<steps.length-1&&remaining[step.at]>=fix.remaining+1.5))
   if(index!==stepIndex){
    stepIndex=index
+   navigationPulse(index===steps.length-1)
    cancelAnimationFrame(stepFrame)
    trackingStep=false
    show()
@@ -268,9 +269,15 @@ function guidance(route,a,b,zone){
   $('panel').scrollTop=0
   $('nextStep').focus({preventScroll:true})
  }
- $('previousStep').onclick=()=>{if(stepIndex){liveCore?.takeControl();stepIndex--;show(true)}}
+ function changeStep(delta){
+  liveCore?.takeControl()
+  stepIndex+=delta
+  show(true)
+  navigationPulse(stepIndex===steps.length-1)
+ }
+ $('previousStep').onclick=()=>{if(stepIndex)changeStep(-1)}
  $('nextStep').onclick=()=>{
-  if(stepIndex<steps.length-1){liveCore?.takeControl();stepIndex++;show(true);return}
+  if(stepIndex<steps.length-1)return changeStep(1)
   $('clear').click()
  }
  if(!navigating)paintRoute(nodes)
