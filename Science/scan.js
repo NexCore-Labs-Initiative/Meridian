@@ -49,11 +49,12 @@
  }
  async function analyse(source){
    if(!frame(source)){scanError(retry());return}
+   const reading=SignReader.scan(source,still).catch(()=>null)
    stop()
    still.hidden=false
    const token=++epoch
    feedback.textContent=L('جارٍ القراءة…','Reading…')
-   const result=await SignReader.read(still).catch(()=>null)
+   const result=await reading
    if(token!==epoch)return
    if(!result){scanError(retry());return}
    confirmSign(result)
@@ -61,6 +62,12 @@
  function confirmSign(result){
    stop()
    still.hidden=false
+   if(!SignReader.codes.includes(result)){
+     candidate=null
+     $('accept').hidden=true
+     feedback.textContent=result+(result.includes('/')?L(' · قرّب لوحة واحدة',' · Centre one sign'):L(' · موقع الباب غير مؤكد',' · Door location unverified'))
+     return
+   }
    candidate=result
    const zone=labZone(Number(result.slice(4)))
    feedback.textContent=signName(result)+' · '+displayDigits(zone)+L(' · هل أنت في هذه المنطقة بالطابق الأرضي؟ توزيع المختبرات مؤقت.',' · Are you in this ground-floor zone? Lab locations are provisional.')
@@ -79,7 +86,7 @@
      if(token!==epoch||!dialog.open)return
      if(video.readyState>=2&&video.currentTime!==lastTime&&frame(video)){
        lastTime=video.currentTime
-       const result=await SignReader.read(still).catch(()=>null)
+       const result=await SignReader.scan(video,still).catch(()=>null)
        if(token!==epoch||!dialog.open)return
        if(result&&previous===result){
          confirmSign(result)

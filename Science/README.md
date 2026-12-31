@@ -48,7 +48,7 @@ Open **Layers → Privacy Center** to inspect location and camera permissions wh
 | --- | --- |
 | Manual routing | No sign-in, device position or camera required. |
 | Search and favorites | The browser stores favorite IDs, the search history preference and, when enabled, up to six recent selections. Use **Clear history** in search or toggle the star on a destination. |
-| Sign scanning | [The reader](reader.js) processes frames on the device. Confirm the zone before use. The six sample codes have not been validated against campus signs. |
+| Sign scanning | [The reader](reader.js) processes frames on the device. Printed door codes are read-only. Only existing LAB codes offer provisional zone confirmation. [Tests and limits](../docs/phase11/scanning.md). |
 | Location | Stop tracking to clear the marker. The map does not store a movement log. |
 | Sharing | A link includes the destination ID in the URL. Anyone with the link can see it. |
 | Survey | Saving a reading stores coordinates, timestamps and accuracy locally. Notes save as you type. Export privately and use the survey's erase button to remove local records. Exported files remain separate. |
