@@ -1,3 +1,26 @@
+// A newer action replaces the previous notice, including its dismissal timer.
+let currentNotice,noticeTimer,noticeAnimation
+function notify(id,message,error=false){
+ if(!message&&currentNotice?.id!==id)return
+ clearTimeout(noticeTimer)
+ noticeAnimation?.cancel()
+ if(currentNotice)currentNotice.textContent=''
+ currentNotice=null
+ if(!message)return
+ const el=currentNotice=$(id)
+ el.classList.toggle('error',error)
+ el.textContent=message
+ const duration=error?4200:2400
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const visible={opacity:1,transform:'translateY(0)'}
+  noticeAnimation=el.animate([
+   {opacity:0,transform:'translateY(-5px)'},{...visible,offset:170/duration},
+   {...visible,offset:1-170/duration},{opacity:0,transform:'translateY(-3px)'}
+  ],{duration,fill:'forwards'})
+ }
+ noticeTimer=setTimeout(()=>notify(id,''),duration)
+}
+document.addEventListener('meridian:language',()=>{if(currentNotice)notify(currentNotice.id,'')})
 let ar=false,manualOpen=false
 const L=(arabic,english)=>ar?arabic:english
 const labName=number=>L('مختبر ','Lab ')+displayDigits(number)
@@ -101,7 +124,7 @@ function suggestions(showSaved=false){
  const shown=term?matches:matches.filter(item=>!placeLists.favorites.includes(item.value)&&!placeLists.recent.includes(item.value))
  appendSearchGroups(shown,item=>L(...searchGroups[item.category]),result,!!term)
  $('results').scrollTop=0
- if(!matches.length)$('lookupError').textContent=L('لا توجد نتائج. جرّب رقم المختبر أو اسم المعلم.','No matches. Try a lab number or landmark.')
+ if(!matches.length)notify('lookupError',L('لا توجد نتائج. جرّب رقم المختبر أو اسم المعلم.','No matches. Try a lab number or landmark.'),true)
  if(/^\d$/.test(term))return false
  return matches.length===1||(matches[0]?.score===0&&matches[1]?.score!==0)
 }

@@ -26,7 +26,12 @@
    video.srcObject=null
    video.hidden=$('capture').hidden=true
  }
+ function scanError(message){
+   feedback.textContent=''
+   notify('scanNotice',message,true)
+ }
  function clear(){
+   notify('scanNotice','')
    stop()
    candidate=null
    $('accept').hidden=still.hidden=true
@@ -43,14 +48,14 @@
    return true
  }
  async function analyse(source){
-   if(!frame(source)){feedback.textContent=retry();return}
+   if(!frame(source)){scanError(retry());return}
    stop()
    still.hidden=false
    const token=++epoch
    feedback.textContent=L('جارٍ القراءة…','Reading…')
    const result=await SignReader.read(still).catch(()=>null)
    if(token!==epoch)return
-   if(!result){feedback.textContent=retry();return}
+   if(!result){scanError(retry());return}
    confirmSign(result)
  }
  function confirmSign(result){
@@ -115,7 +120,7 @@
    }catch{
      if(token!==epoch)return
      stop()
-     feedback.textContent=L('الكاميرا غير متاحة. تحقّق من إذن الكاميرا واتصال HTTPS أو اختر صورة.','Camera unavailable. Check HTTPS and camera permission, or choose a photo.')
+     scanError(L('الكاميرا غير متاحة. تحقّق من إذن الكاميرا واتصال HTTPS أو اختر صورة.','Camera unavailable. Check HTTPS and camera permission, or choose a photo.'))
    }
  }
  $('capture').onclick=()=>analyse(video)
@@ -129,7 +134,7 @@
    try{
      image=await createImageBitmap(file)
      if(token===epoch)await analyse(image)
-   }catch{if(token===epoch)feedback.textContent=retry()}
+   }catch{if(token===epoch)scanError(retry())}
    finally{image?.close()}
  }
  $('trySign').onclick=async()=>{

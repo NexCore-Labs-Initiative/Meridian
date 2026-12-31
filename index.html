@@ -36,7 +36,7 @@
 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true" focusable="false">
 <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>
 </svg>
-</button><div id=results></div><div id=lookupError role=alert></div></form>
+</button><div id=results></div></form>
 <div class=row><nav id=tabs><span id=ground>Ground</span></nav>
 <button id=layers aria-expanded=false aria-controls=menu><svg width=19 height=19 viewBox="0 0 24 24" stroke=currentColor stroke-width="1.6" fill=none><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span id=layerName></span></button></div>
 <div id=menu hidden>
@@ -47,7 +47,9 @@
 <p id=installHelp class=meta hidden></p>
 <p id=updateState class=meta role=status hidden></p>
 </div></header>
-<div id="locationAlert" role="status" aria-atomic="true"></div>
+<div id=notices role=status aria-atomic=true>
+<div id=locationAlert class=toast></div><div id=lookupError class=toast></div><div id=placeNotice class=toast></div>
+</div>
 <main><article><div id=map>
 <div id=mapLoading role=status aria-label="Loading map"></div>
 <script>
@@ -70,7 +72,6 @@
 <button id=savePlace><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg></button>
 <button id=sharePlace><svg viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2"/></svg></button>
 </div><button id=clear>×</button></div></div>
-<div id=placeNotice role=status></div>
 <input id=placeLink readonly hidden dir=ltr>
 <section id=guide hidden>
 <div id=previewFrom class=meta hidden></div>
@@ -135,7 +136,7 @@
 <div class=row><h2 id=scanTitle></h2><button id=exitScan>×</button></div>
 <p id=scanHelp></p>
 <video id=feed playsinline muted autoplay hidden></video><canvas id=still hidden width=560 height=160></canvas>
-<button id=capture hidden></button><p role=status id=feedback></p>
+<button id=capture hidden></button><p role=status id=feedback></p><div class=toast role=status id=scanNotice></div>
 <button id=accept hidden></button>
 <div class=row><button id=camera></button><button id=upload></button><input type=file hidden id=photo accept="image/*"></div>
 <hr><p id=tryLabel></p><div class=row><select id=example dir=ltr></select><button id=trySign></button></div>

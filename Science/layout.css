@@ -1,5 +1,4 @@
 #query{flex:1;font-size:16px;padding:8px;outline:none}
-#lookupError:not(:empty){position:absolute;top:62px;inset-inline:0;background:#16181c;padding:14px;z-index:5;border-radius:12px}
 #ground{position:relative;flex:1;text-align:center}
 
 #menu{max-height:calc(100dvh - 155px);padding:16px}
@@ -205,7 +204,6 @@
 #placeActions:not([hidden])+#clear{margin-inline-start:0}
 #grip .row{gap:4px}
 #code{min-width:0}
-#placeNotice:not(:empty){padding:5px 0;color:var(--muted);font-size:14px}
 #placeLink{width:100%;padding:10px;border:1px solid var(--edge);border-radius:8px}
 #results #clearRecent{font-size:13px;width:auto;min-height:40px}
 #grip:has(#placeActions:not([hidden])){
@@ -320,7 +318,7 @@
 
 /* Keep the live instruction and estimates in the collapsed navigation sheet. */
 #panel[data-size=mini]:has(#guide:not([hidden],.preview)) #grip{padding-top:32px}
-#panel[data-size=mini]:has(#guide:not([hidden],.preview)) :is(#code,#placeActions,#placeNotice,#location){display:none}
+#panel[data-size=mini]:has(#guide:not([hidden],.preview)) :is(#code,#placeActions,#location){display:none}
 #panel[data-size=mini]:has(#guide:not([hidden],.preview)) #sheet{
  inset-inline:0 40px;width:auto;min-height:30px;height:30px;text-align:end
 }
@@ -352,9 +350,12 @@
 }
 #recenter.tracking svg circle{fill:currentColor}
 #recenter.stale{color:var(--muted)}
-#locationAlert:empty{display:none}
-#locationAlert{
- position:fixed;z-index:6;inset-inline:0;margin:auto;top:136px;width:fit-content;
+#notices{position:fixed;z-index:6;inset-inline:0;top:136px;pointer-events:none}
+.toast:empty{display:none}
+.toast.error{border-color:#e7b38f66}
+#scanNotice{max-width:100%;margin-block:8px}
+.toast{
+ margin:auto;width:fit-content;
  max-width:min(90vw,380px);padding:10px 15px;pointer-events:none;
  background:#20252d;color:var(--paper);border:1px solid var(--line);
  border-radius:14px;font-size:14px;text-align:center;box-shadow:0 4px 16px #0003

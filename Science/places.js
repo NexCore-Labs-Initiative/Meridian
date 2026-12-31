@@ -40,7 +40,7 @@ function savedSections(matches,result){
 function updatePlaceActions(){
  const id=list[1].value
  $('placeActions').hidden=!id
- $('placeNotice').textContent=''
+ notify('placeNotice','')
  $('placeLink').hidden=true
  const saved=placeLists.favorites.includes(id)
  $('savePlace').ariaPressed=String(saved)
@@ -53,7 +53,7 @@ async function shareDestination(){
  if(!validPlace(id))return
  const url='https://nexcore-labs-initiative.github.io/Meridian/?place='+encodeURIComponent(id)
  const title='Meridian · '+$('code').textContent
- $('placeNotice').textContent=''
+ notify('placeNotice','')
  $('placeLink').hidden=true
  if(navigator.share){
   try{await navigator.share({title,url});return}
@@ -61,10 +61,10 @@ async function shareDestination(){
  }
  try{
   await navigator.clipboard.writeText(url)
-  if(list[1].value===id)$('placeNotice').textContent=L('تم نسخ رابط الوجهة','Destination link copied')
+  if(list[1].value===id)notify('placeNotice',L('تم نسخ رابط الوجهة','Destination link copied'))
  }catch{
   if(list[1].value!==id)return
-  $('placeNotice').textContent=L('انسخ رابط الوجهة','Copy the destination link')
+  notify('placeNotice',L('تعذّر النسخ التلقائي. انسخ الرابط المحدد.','Couldn’t copy automatically. Copy the selected link.'),true)
   $('placeLink').value=url
   $('placeLink').hidden=false
   $('placeLink').select()
@@ -84,14 +84,14 @@ function initPlaces(){
   const ids=placeLists.favorites
   saveList('favorites',ids.includes(id)?ids.filter(v=>v!==id):[id,...ids])
   updatePlaceActions()
-  $('placeNotice').textContent=sessionOnly?L('التغيير لهذه الجلسة فقط','Change applies to this session only'):
-   placeLists.favorites.includes(id)?L('أُضيفت إلى المفضلة','Saved to favorites'):L('أُزيلت من المفضلة','Removed from favorites')
+  notify('placeNotice',sessionOnly?L('التغيير لهذه الجلسة فقط','Change applies to this session only'):
+   placeLists.favorites.includes(id)?L('أُضيفت إلى المفضلة','Saved to favorites'):L('أُزيلت من المفضلة','Removed from favorites'),sessionOnly)
  }
  $('sharePlace').onclick=shareDestination
  const id=new URLSearchParams(location.search).get('place')
  if(validPlace(id)){
   list[1].value=id
   list[1].onchange()
- }else if(id)$('lookupError').textContent=L('الوجهة غير متاحة','Destination unavailable')
+ }else if(id)notify('lookupError',L('الوجهة غير متاحة','Destination unavailable'),true)
  updatePlaceActions()
 }

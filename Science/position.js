@@ -1,9 +1,7 @@
 const labZone=n=>Object.keys(labGroups).find(zone=>labGroups[zone].includes(n))
-let directionsLocation=false,alertTimer
+let directionsLocation=false
 function locationMessage(message=''){
- clearTimeout(alertTimer)
- $('locationAlert').textContent=message
- if(message)alertTimer=setTimeout(()=>{$('locationAlert').textContent=''},4200)
+ notify('locationAlert',message,true)
 }
 function updateLocationButton(){
  const button=$('locate'),center=$('recenter')
