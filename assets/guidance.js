@@ -48,6 +48,8 @@ function guidance(){
  $('eta').textContent=eta===null?'—':displayDigits(Math.floor(eta/60)+':'+String(eta%60).padStart(2,'0'))
  $('timeLabel').textContent=L('وقت تقديري · د:ث','Estimate · min:sec')
  $('instruction').textContent=steps[0]||''
+ const upcoming=steps[1]||(steps.length===1?L('الوصول إلى باب ','Arrive at door ')+roomLabel(room(n)):'')
+ $('nextCue').textContent=trip&&upcoming?displayDigits(L('بعدها · ','Next · ')+upcoming.replace(' m · ',L(' م · ',' m · '))):''
  $('position').textContent=(trip?L('موقعك الافتراضي · ','Virtual position · '):L('البداية · ','From · '))+place(here)
  $('from').textContent=trip?L('إعادة البدء من','Restart from'):L('نقطة البداية','Start from')
  $('action').textContent=arrived?L('إعادة الرحلة','Restart'):trip?L('الخطوة التالية','Next step'):L('ابدأ الرحلة','Start walk')

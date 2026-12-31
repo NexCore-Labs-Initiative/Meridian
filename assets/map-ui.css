@@ -147,3 +147,7 @@ aside:not(.open):not(.pending) #details,aside.pending:not(.open) #details sectio
  #map :is(.street,.arcade-labels,.map-palm,.value,[data-lab] .minor){transition:opacity .2s ease}
  #plan [data-lab] .number{transition:transform .2s ease,font-size .2s ease}
 }
+
+#nextCue{display:block;font-family:inherit;font-size:13px;line-height:1.4;color:var(--muted);margin-top:3px}
+#nextCue:empty{display:none}
+#controls #nextCue{margin-block:-2px 8px}

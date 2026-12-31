@@ -16,8 +16,10 @@ try{for(const width of [390,1360])for(const sci of [true,false]){
  }
  const x=sci?'#clear':'#end',status=sci?'#stepCount':'#eta',prev=await p.innerText(status)
  if(sci&&width===390){await p.touchscreen.tap(150,160);await p.waitForSelector('#panel[data-size=mini]')}
+ assert.equal(await p.isVisible('#nextCue'),true)
+ assert.match(await p.innerText('#nextCue'),width===390?/^بعدها/:/^Next/)
  const size=await p.getAttribute('#panel','data-size')
- const snapshot=()=>p.evaluate(()=>[document.documentElement.lang,document.querySelector('#panel').dataset.size,...['cue','stepCount','tripStats','eta','status','instruction'].map(id=>document.getElementById(id)?.textContent)])
+ const snapshot=()=>p.evaluate(()=>[document.documentElement.lang,document.querySelector('#panel').dataset.size,...['cue','nextCue','stepCount','tripStats','eta','status','instruction'].map(id=>document.getElementById(id)?.textContent)])
  const before=await snapshot()
  await p.reload()
  assert.deepEqual(await snapshot(),before)

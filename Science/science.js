@@ -233,6 +233,8 @@ function guidance(route,a,b,zone){
   $('tripProgress').value=stepIndex+1
   $('turnIcon').textContent=step.icon
   $('cue').textContent=displayDigits(step.text)
+  const upcoming=next===steps.at(-1)?L('الوصول إلى ','Arrive at ')+target:next?.text
+  $('nextCue').textContent=upcoming?displayDigits(L('بعدها · ','Next · ')+upcoming):''
   $('previousStep').disabled=!stepIndex
   $('previousStep').hidden=steps.length===1
   $('nextStep').textContent=next?L('التالي','Next'):L('إنهاء الرحلة','End trip')
