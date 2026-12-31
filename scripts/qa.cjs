@@ -17,6 +17,6 @@ if(suite!=='browser'){
  run('core/lab.mjs','--campus','--holdout')
 }
 if(suite!=='core'){
- for(const name of ['signs','location','gestures','walk'])run('tests/'+name+'.cjs')
+ for(const name of ['location','gestures','resume'])run('tests/'+name+'.cjs')
  for(const name of ['test','live.test','viewport.test','privacy.test','calibrate.test','offline.test'])run('Science/'+name+'.cjs')
 }

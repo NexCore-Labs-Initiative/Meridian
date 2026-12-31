@@ -1,21 +1,17 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
 ;(async()=>{const b=await chromium.launch({channel:'msedge'})
-try{for(const width of [390,1360])for(const sci of [true,false]){
+try{for(const width of [390,1360]){
  const p=await b.newPage({viewport:{width,height:850},isMobile:width===390,hasTouch:width===390,reducedMotion:'reduce'})
  p.setDefaultTimeout(2200)
  p.on('pageerror',e=>{throw e})
- await p.goto(require('url').pathToFileURL(require('path').resolve(__dirname,'..',sci?'index.html':'palm.html')).href)
+ await p.goto(require('url').pathToFileURL(require('path').resolve(__dirname,'..','index.html')).href)
  const hit=id=>width===390?p.tap(id):p.click(id)
  if(width===390)await hit('#lang')
- if(sci){
  await p.selectOption('#start','W',{force:true})
  await p.selectOption('#end','CS',{force:true})
  await hit('#startNavigation');await hit('#nextStep')
- }else{
- await p.fill('#q','A204');await p.press('#q','Enter');await p.selectOption('#start','0');await hit('#action');await hit('#action')
- }
- const x=sci?'#clear':'#end',status=sci?'#stepCount':'#eta',prev=await p.innerText(status)
- if(sci&&width===390){await p.touchscreen.tap(150,160);await p.waitForSelector('#panel[data-size=mini]')}
+ const x='#clear',status='#stepCount',prev=await p.innerText(status)
+ if(width===390){await p.touchscreen.tap(150,160);await p.waitForSelector('#panel[data-size=mini]')}
  assert.equal(await p.isVisible('#nextCue'),true)
  assert.match(await p.innerText('#nextCue'),width===390?/^بعدها/:/^Next/)
  const size=await p.getAttribute('#panel','data-size')
@@ -34,6 +30,6 @@ try{for(const width of [390,1360])for(const sci of [true,false]){
  assert.equal(await p.isVisible('#panel'),false)
  await p.reload()
  assert.equal(await p.isVisible('#panel'),false)
- console.log(width,sci?'Science':'Palm','reload and end passed')
+ console.log(width,'Science','reload and end passed')
  await p.close()
 }}finally{await b.close()}})()

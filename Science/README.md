@@ -71,7 +71,7 @@ Run **node Science/test.cjs** from the repository root with Playwright and Edge 
 
 افتح نسخة GitHub Pages على الإنترنت، ثم افتح الطبقات وانتظر «الخريطة جاهزة بدون إنترنت». افتح الرابط نفسه من المتصفح نفسه عند انقطاع الشبكة. قد يؤدي حذف بيانات الموقع أو إخلاء مساحة التخزين إلى الحاجة لزيارة جديدة. يظل تحديد الموقع تابعًا للجهاز والأذونات، ولا تشمل النسخة المحفوظة نموذج فناء النخيل.
 
-Open the published site online and wait for “Map ready offline” under Layers. Reopen it in the same browser. The worker stores only static Science files, excluding location data, search history and camera frames. Browser storage eviction or clearing site data requires another online visit. Device location availability varies. Palm Court is outside the offline package.
+Open the published site online and wait for “Map ready offline” under Layers. Reopen it in the same browser. The worker stores only static Science files, excluding location data, search history and camera frames. Browser storage eviction or clearing site data requires another online visit. Device location availability varies.
 
 GitHub Pages renders the build revision into sw.js. A plain static server skips this build step. Run `node Science/offline.test.cjs` from the repository root with Playwright and Edge to simulate the Pages build locally. Set SCIENCE_URL to the published root URL to test production. A complete new cache replaces the previous version on activation. Reopen the map to use an updated build.
 
@@ -127,7 +127,7 @@ A new service worker waits for the old clients to close. Save pending measuremen
 | Run locally | Clone the repository and open [index.html](../index.html) for the map. Use the published HTTPS site for installation and offline testing. |
 | Implementation | [Ground plan](../Science/ground.js) · [Route data and guidance](../Science/science.js) · [Shortest paths](../assets/routing.js) · [Positioning](../Science/position.js) |
 | Original requirements | [English](../docs/SRS.en.md) · [العربية](../docs/SRS.ar.md) |
-| Earlier experiments | [Palm Court guide](../docs/Palm-Court.md) · [3D courtyard preview](../docs/phase01/view.jpg) |
+| Earlier experiments | [Archived floor plans](../docs/phase04/MAB-02/README.md) · [3D courtyard preview](../docs/phase01/view.jpg) |
 | Visual identity | [Logo kit, editable SVG files and icons](../brand/README.md) |
 
 ## Feedback

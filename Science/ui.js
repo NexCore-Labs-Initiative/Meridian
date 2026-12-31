@@ -115,7 +115,7 @@ function labels(){
  const switchLabel=L('التبديل إلى الإنجليزية','Switch to Arabic')
  $('lang').setAttribute('aria-label',switchLabel)
  const copy={heading:L('كلية العلوم','College of Science'),tag:L('جامعة السلطان قابوس  /  مخطط تجريبي','SQU  /  Pilot floor plan'),
- ground:L('الطابق الأرضي','Ground'),locate:L('موقعي','Locate'),layerName:L('الطبقات','Layers'),landmarkText:L('أسماء المعالم','Landmark labels'),routeText:L('خط المسار','Route line'),manual:L('اختر المسار','Plan a route'),from:L('من','From'),to:L('إلى','To'),demo:L('فناء النخيل','Palm Court'),forget:L('إخفاء موقعي','Clear location'),
+ ground:L('الطابق الأرضي','Ground'),locate:L('موقعي','Locate'),layerName:L('الطبقات','Layers'),landmarkText:L('أسماء المعالم','Landmark labels'),routeText:L('خط المسار','Route line'),manual:L('اختر المسار','Plan a route'),from:L('من','From'),to:L('إلى','To'),forget:L('إخفاء موقعي','Clear location'),
  legend:L('N / S / W / E مداخل · D درج · L درج ومصعد · Q منطقة مختبرات. مخطط غير رسمي، لا يُستخدم للطوارئ.','N / S / W / E entrances · D stairs · L stairs & lift · Q lab zone. Unofficial. Do not use for emergencies.')}
  for(const [id,label] of Object.entries(copy))$(id).textContent=label
  $('query').placeholder=L('ابحث…','Search…')

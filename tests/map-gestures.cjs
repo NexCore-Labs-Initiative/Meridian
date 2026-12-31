@@ -3,8 +3,8 @@ const fs=require('node:fs')
 const vm=require('node:vm')
 const path=require('node:path')
 const context=vm.createContext({window:{addEventListener(){}},matchMedia:()=>({matches:false}),ResizeObserver:class{observe(){}},cancelAnimationFrame(){}})
-for(const file of ['map-gestures','controls']){
- vm.runInContext(fs.readFileSync(path.join(__dirname,'../assets/'+file+'.js'),'utf8'),context)
+for(const file of ['../assets/map-gestures.js','gesture-fixture.js']){
+ vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),context)
 }
 const handlers={}
 const map={

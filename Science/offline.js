@@ -40,7 +40,6 @@ $('installApp').onclick=async()=>{
 function offlineLabel(){
  installLabel()
  const status=$('offlineState')
- $('demo').hidden=!navigator.onLine
  status.hidden=location.protocol==='file:'
  status.textContent=offlineReady?
   (navigator.onLine?L('الخريطة جاهزة بدون إنترنت','Map ready offline'):L('بدون إنترنت · خريطة محفوظة','Offline · Saved map')):
