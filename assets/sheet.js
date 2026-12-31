@@ -195,3 +195,30 @@ $('clearSearch').onclick=()=>{
  clearResults(true)
  if($('lookupError'))$('lookupError').textContent=''
 }
+
+// Keep a single reload checkpoint in this tab. Never persist sensor readings.
+;(()=>{
+ const key='meridian:trip:1:'+location.pathname
+ window.addEventListener('pagehide',()=>{
+  try{
+   sessionStorage.removeItem(key)
+   if(closingPanel)return
+   const progress=tripCheckpoint()
+   if(progress)sessionStorage.setItem(key,JSON.stringify({progress,ar,size:panel.dataset.size}))
+  }catch{} // Navigation still works with storage disabled.
+ },true)
+ window.addEventListener('DOMContentLoaded',()=>{
+  let saved
+  try{
+   const raw=sessionStorage.getItem(key)
+   sessionStorage.removeItem(key)
+   if(!raw||performance.getEntriesByType('navigation')[0]?.type!=='reload')return
+   saved=JSON.parse(raw)
+  }catch{return}
+  if(!saved?.progress||!sizes.includes(saved.size)||typeof saved.ar!=='boolean')return
+  if(!resumeTrip(saved.progress,saved.ar))return
+  setSheet(saved.size)
+  draw()
+  document.dispatchEvent(new Event('meridian:language'))
+ },{once:true})
+})()

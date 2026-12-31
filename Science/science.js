@@ -497,3 +497,26 @@ bindUI()
 render()
 if(phoneMap.matches)overview()
 phoneMap.addEventListener('change',()=>{if($('panel').hidden){stopZoom();overview()}})
+
+function tripCheckpoint(){
+ if(!navigating||$('guide').hidden||$('guide').classList.contains('arrived')||planPoints.liveStart)return null
+ return {from:list[0].value,to:list[1].value,index:stepIndex,total:$('tripProgress').max}
+}
+function resumeTrip({from,to,index,total},arabic){
+ if(!Number.isInteger(index)||index<0||index>=total-1)return false
+ if(!list.every((field,i)=>Array.from(field.options).some(o=>o.value&&o.value===[from,to][i])))return false
+ ar=arabic
+ labels()
+ list[0].value=from
+ list[1].value=to
+ syncLab()
+ render()
+ refreshPosition()
+ offlineLabel()
+ if($('guide').hidden||$('tripProgress').max!==total)return false
+ stepIndex=index
+ navigating=true
+ render()
+ $('stepCenter').click()
+ return true
+}

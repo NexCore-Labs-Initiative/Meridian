@@ -197,3 +197,30 @@ $('scanHere').onclick=()=>$('scan').click()
 $('heat').onchange=draw
 $('toggle').onclick=()=>{on=!on;draw()}
 setup()
+
+function tripCheckpoint(){
+ if(!trip||state.arrived)return null
+ return {origin,n,here:state.here,prev:state.prev,stepFree:A.checked,closed:$('closed').checked,on}
+}
+function resumeTrip(saved,arabic){
+ if(!Number.isInteger(saved.n)||saved.n<0||saved.n>=boxes.length*2)return false
+ const {here,prev}=saved
+ if(!building.points.has(saved.origin)||!building.points.has(here)||here===room(saved.n))return false
+ if(prev!==null&&!building.points.has(prev))return false
+ const restored=Navigation.create(prev??here,room(saved.n))
+ if(prev!==null){
+  if(!restored.update().choices.some(c=>c.to===here))return false
+  restored.move(here)
+ }
+ ar=arabic
+ origin=saved.origin
+ n=saved.n
+ trip=restored
+ f=building.points.get(here).floor
+ A.checked=saved.stepFree===true
+ $('closed').checked=saved.closed===true
+ on=saved.on!==false
+ S.value=building.starts.includes(origin)?String(building.starts.indexOf(origin)):''
+ setup()
+ return true
+}
