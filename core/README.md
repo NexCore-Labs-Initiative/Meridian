@@ -132,3 +132,7 @@ Run `node core/validate-pilot.mjs` for the ground-floor audit and `node core/val
 ## Phase 10.7 · [Multi-building routing](campus-report.md)
 
 Run `node core/campus-benchmark.mjs` for the fictional campus and `node core/lab.mjs --campus` for the 10,000-trip Science compatibility check.
+
+## Phase 11.3C · [GPS bias analysis](../docs/phase11/bias.md)
+
+Run `node scripts/bias.mjs current.json older.json` locally to compare entrance offsets across surveys. Keep private exports outside the checkout. These experiments leave live tracking unchanged.
