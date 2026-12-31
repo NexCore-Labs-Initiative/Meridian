@@ -139,9 +139,8 @@ function draw(){
  $('sheet').textContent=expanded?L('طي','Less'):L('التفاصيل','Details')
 }
 function updatePanel(a,b,route,zone){
- const visible=!!(manualOpen||a||b||!$('location').hidden)
+ const visible=!!(manualOpen||a||b)
  $('panel').hidden=!visible
- $('panel').classList.toggle('location-only',visible&&!manualOpen&&!a&&!b)
  document.body.classList.toggle('selected',visible)
  const point=b||a
  for(const select of list){
@@ -168,7 +167,7 @@ function updatePanel(a,b,route,zone){
 function bindUI(){
  bindPointPicker()
  labels()
- $('fromHere').onclick=()=>$('locate').click()
+ $('fromHere').onclick=()=>startLocation(true)
  $('fromSign').onclick=()=>$('scan').click()
  $('lookup').onkeydown=e=>{
   if(!['ArrowDown','ArrowUp'].includes(e.key))return

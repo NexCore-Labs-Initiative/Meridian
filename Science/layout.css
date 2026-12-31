@@ -343,21 +343,19 @@
  #panel[data-size=mini]:has(#guide:not([hidden],.preview)) #sheet:before{inset-inline-start:calc(50% - 1px)}
 }
 
-/* A location check needs no route form until the user expands it. */
-#panel.location-only #grip .row,
-#panel.location-only:not(.open) #controls > :not(#location),
-#panel.location-only:not(.open) #location > :is(.tracking-row:not(:first-child),#around,#compass){display:none}
-#panel.location-only:not(.open) #location{border:0;padding:0}
-#panel.location-only:not(.open) #fix{margin:0}
-#panel.location-only #forget{min-height:40px}
-@media(min-width:721px){
- #panel.location-only #sheet{position:static;padding-inline:0 8px}
- #panel.location-only #grip{top:0}
+/* Show tracking state in the existing control without moving the viewport. */
+#locate.locating:before{background:none;width:24px;height:24px;border:2px solid #8cbfff44;border-top-color:currentColor;border-radius:50%}
+#locate.locating:after{width:6px;height:6px;background:currentColor;border:0}
+@media(prefers-reduced-motion:no-preference){
+ #locate.locating:before{animation:locatingSpin .85s linear infinite}
+ @keyframes locatingSpin{to{transform:rotate(1turn)}}
 }
-@media(max-width:720px){
- body:has(#panel.location-only:not(.open):not([hidden])){--bottom:calc(136px + env(safe-area-inset-bottom))}
- body:has(#panel.location-only.open:not([hidden])){--bottom:min(420px,48dvh)}
- #panel.location-only.open{height:var(--bottom)}
- #panel.location-only:not(.open){height:auto;padding-top:4px}
- #panel.location-only #grip{padding-top:30px}
+#recenter.tracking svg circle{fill:currentColor}
+#recenter.stale{color:var(--muted)}
+#locationAlert:empty{display:none}
+#locationAlert{
+ position:fixed;z-index:6;inset-inline:0;margin:auto;top:136px;width:fit-content;
+ max-width:min(90vw,380px);padding:10px 15px;pointer-events:none;
+ background:#20252d;color:var(--paper);border:1px solid var(--line);
+ border-radius:14px;font-size:14px;text-align:center;box-shadow:0 4px 16px #0003
 }

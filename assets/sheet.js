@@ -53,8 +53,7 @@ grip.onpointerup=e=>{
  if(drag.active){
    const dy=drag.y-e.clientY
    const step=Math.abs(dy)>32?Math.sign(dy):0
-   const minSize=panel.classList.contains('location-only')?1:0
-   setSheet(sizes[Math.max(minSize,Math.min(2,sizes.indexOf(panel.dataset.size)+step))])
+   setSheet(sizes[Math.max(0,Math.min(2,sizes.indexOf(panel.dataset.size)+step))])
    panel.style.height=''
    draw()
  }else if(e.pointerType==='touch'&&e.target.closest('#sheet')){

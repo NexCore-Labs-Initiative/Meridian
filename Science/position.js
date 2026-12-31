@@ -1,4 +1,24 @@
 const labZone=n=>Object.keys(labGroups).find(zone=>labGroups[zone].includes(n))
+let directionsLocation=false,alertTimer
+function locationMessage(message=''){
+ clearTimeout(alertTimer)
+ $('locationAlert').textContent=message
+ if(message)alertTimer=setTimeout(()=>{$('locationAlert').textContent=''},4200)
+}
+function updateLocationButton(){
+ const button=$('locate'),center=$('recenter')
+ const waiting=active&&!last&&(!issue||issue==='paused')
+ button.hidden=!!last
+ center.hidden=!last
+ button.ariaPressed=String(active)
+ button.classList.toggle('locating',waiting)
+ button.classList.toggle('stale',!!issue&&!waiting)
+ button.textContent=waiting?L('جارٍ تحديد موقعك… اضغط للإلغاء','Locating… Tap to cancel'):
+  active?L('إيقاف التتبّع','Stop tracking'):L('موقعي','Locate')
+ center.classList.toggle('tracking',following)
+ center.classList.toggle('stale',!!issue)
+ center.ariaLabel=following?L('إيقاف التتبّع','Stop tracking'):L('توسيط موقعي','Center on me')
+}
 let requestId=0
 const aligned=window.MeridianLive?.alignedPlane?.(reference)
 function projectFix({latitude,longitude,accuracy},estimate){
@@ -41,6 +61,8 @@ function stopSensors(){
  bearing=null
 }
 function resetFix(){
+ directionsLocation=false
+ locationMessage()
  stopSensors()
  active=following=false
  cancelAnimationFrame(animation)
@@ -53,7 +75,9 @@ function resetFix(){
  refreshPosition()
 }
 function pauseCenter(){
+ const wasFollowing=following
  following=false
+ if(wasFollowing)updateLocationButton()
  cancelAnimationFrame(animation)
  if(last)displayPoint=last.point
  paintDot()
@@ -111,6 +135,7 @@ function recenter(){
  stopZoom()
  if(!last)return
  following=true
+ updateLocationButton()
  movePoint(svg.clientWidth<700?2.65:1.85)
 }
 function orient(event){
@@ -141,13 +166,8 @@ $('compass').onclick=async()=>{
 function refreshPosition(){
  $('scanOrigin').hidden=!scanned
  if(scanned)$('scanOrigin').textContent=displayDigits(L('بداية مؤكدة بالمسح · ','Scan-confirmed start · ')+signName(scanned)+' · '+list[0].value)
- $('location').hidden=!active&&!issue
- $('locate').textContent=active?L('توسيط','Recenter'):L('موقعي','Locate')
- $('locate').ariaPressed=String(active)
- $('locate').classList.toggle('stale',!!issue)
- $('locate').hidden=!!last
- $('recenter').hidden=!last
- $('recenter').ariaLabel=L('توسيط موقعي','Center on me')
+ $('location').hidden=!directionsLocation||(!active&&!issue)
+ updateLocationButton()
  $('forget').textContent=active?L('إيقاف','Stop'):L('إغلاق','Dismiss')
  $('scanNearby').textContent=L('مسح لوحة','Scan sign')
  $('nearTitle').textContent=L('بالقرب منك','Nearby')
@@ -197,6 +217,7 @@ function refreshPosition(){
 }
 function invalidate(reason){
  liveCore?.interrupt(Date.now())
+ const notify=reason!==issue&&reason!=='paused'
  issue=reason
  cancelAnimationFrame(animation)
  if(last){
@@ -204,6 +225,7 @@ function invalidate(reason){
   if(following){[cx,cy]=displayPoint;view(zoom)}
  }
  refreshPosition();paintDot()
+ if(notify&&!directionsLocation)locationMessage($('fix').textContent)
 }
 function beginWatch(){
  if(!isSecureContext||!navigator.geolocation?.watchPosition){
@@ -214,7 +236,8 @@ function beginWatch(){
  function failed(e){
   if(token!==requestId)return
   if(e.code===1){
-   resetFix();invalidate('denied')
+   const routeRequest=directionsLocation
+   resetFix();directionsLocation=routeRequest;invalidate('denied')
   }else invalidate('weak')
  }
  function received(fix){
@@ -245,6 +268,7 @@ function beginWatch(){
   const match=projectFix(fix.coords,result)
   if(!match){invalidate('weak');return}
   const first=!last
+  if(issue)locationMessage()
   issue=''
   last={...match,time,point:result?.point??mapPosition(match.px,match.py)}
   if(result?.rerouted){resetProgress();render()}
@@ -263,16 +287,22 @@ function beginWatch(){
 $('around').ontoggle=()=>{if($('around').open&&matchMedia('(max-width:720px)').matches)setSheet('full')}
 $('forget').onclick=()=>{resetFix();render()}
 $('scanNearby').onclick=()=>$('scan').click()
-$('recenter').onclick=recenter
-$('locate').onclick=()=>{
- if(active){recenter();return}
- resetFix()
- active=following=true
+function startLocation(forDirections=false){
+ if(!active){
+  resetFix()
+  active=following=true
+ }
+ directionsLocation=forDirections
  refreshPosition()
- if($('panel').hidden||$('panel').dataset.size==='mini')setSheet('medium')
- render()
- beginWatch()
+ if(forDirections){
+  setSheet('medium')
+  $('panel').scrollTop=0
+ }
+ if(watch===null)beginWatch()
+ else if(last)recenter()
 }
+$('recenter').onclick=()=>following?resetFix():recenter()
+$('locate').onclick=()=>active?resetFix():startLocation()
 document.addEventListener('visibilitychange',()=>{
  if(!active)return
  if(document.hidden){stopSensors();invalidate('paused');releaseTracking()}
