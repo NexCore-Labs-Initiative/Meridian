@@ -1,3 +1,5 @@
 exclude:
   - Science/test.cjs
   - tests
+  - docs/phase04/README.md
+  - docs/phase04/MAB-02/README.md
