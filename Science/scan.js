@@ -18,6 +18,7 @@
  }
  for(const code of SignReader.codes)$('example').add(new Option(code,code))
  function stop(){
+   feedback.classList.remove('loading')
    clearTimeout(poll)
    clearTimeout(fallback)
    $('camera').hidden=false
@@ -101,6 +102,7 @@
  async function openCamera(){
    const token=clear()
    $('camera').hidden=true
+   feedback.classList.add('loading')
    feedback.textContent=L('بانتظار الكاميرا…','Waiting for camera…')
    try{
      const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280}}})
@@ -108,6 +110,7 @@
      video.srcObject=stream;video.hidden=false
      await video.play()
      if(token!==epoch)return
+     feedback.classList.remove('loading')
      autoScan(token)
    }catch{
      if(token!==epoch)return

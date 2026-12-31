@@ -359,3 +359,21 @@
  background:#20252d;color:var(--paper);border:1px solid var(--line);
  border-radius:14px;font-size:14px;text-align:center;box-shadow:0 4px 16px #0003
 }
+
+/* Keep the map and camera controls usable while waiting. */
+#mapLoading{
+ position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+ direction:inherit;text-align:center;color:var(--muted)
+}
+#map:has(#drawing:not(:empty)) #mapLoading{display:none}
+#mapLoading:empty::before,#feedback.loading::before{
+ content:"";display:inline-block;box-sizing:border-box;width:24px;height:24px;
+ border:2px solid #8cbfff44;border-top-color:#8cbfff;border-radius:50%
+}
+#feedback.loading::before{width:16px;height:16px;vertical-align:-2px;margin-inline-end:8px}
+@media(prefers-reduced-motion:no-preference){
+ #mapLoading:empty::before,#feedback.loading::before{
+  animation:loadingFade .16s ease .16s backwards,locatingSpin .85s linear infinite
+ }
+ @keyframes loadingFade{from{opacity:0}to{opacity:1}}
+}
